@@ -21,3 +21,15 @@ cd frontend
 pnpm i
 pnpm run dev
 ```
+
+Setup key file
+
+```bash
+cd utils
+```
+
+create a key.ts
+
+```typescript
+export const MAPBOX_ACCESS_TOKEN = <PUBLIC_MAPBOX_TOKEN>
+```
