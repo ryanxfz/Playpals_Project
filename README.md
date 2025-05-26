@@ -11,3 +11,13 @@ cd backend
 pnpm i
 pnpm run dev
 ```
+
+### Frontend
+
+Setup project for frontend
+
+```bash
+cd frontend
+pnpm i
+pnpm run dev
+```
