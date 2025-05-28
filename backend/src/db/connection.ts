@@ -1,6 +1,7 @@
-const { MongoClient, ServerApiVersion } = require('mongodb');
+import { MongoClient, ServerApiVersion } from 'mongodb';
 import dotenv from 'dotenv';
 
+// Load environment variables
 dotenv.config();
 
 const uri = process.env.DATABASE_URI;
@@ -18,16 +19,38 @@ const client = new MongoClient(uri, {
   }
 });
 
-async function run() {
+let clientPromise: Promise<MongoClient>;
+
+// Initialize connection
+async function connect() {
   try {
-    // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
-    // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
-    console.log("Pinged your deployment. You successfully connected to MongoDB!");
-  } finally {
-    // Ensures that the client will close when you finish/error
-    await client.close();
+    if (!clientPromise) {
+      clientPromise = client.connect();
+      
+      // Verify connection works
+      const connectedClient = await clientPromise;
+      await connectedClient.db("admin").command({ ping: 1 });
+      console.log("Successfully connected to MongoDB!");
+    }
+    return clientPromise;
+  } catch (error) {
+    console.error("Error connecting to MongoDB:", error);
+    throw error;
   }
 }
-run().catch(console.dir);
+
+// Get a database instance
+export async function getDb(dbName: string) {
+  const connectedClient = await connect();
+  return connectedClient.db(dbName);
+}
+
+// Get a collection from a specific database
+export async function getCollection(dbName: string, collectionName: string) {
+  const db = await getDb(dbName);
+  return db.collection(collectionName);
+}
+
+connect().catch(console.dir);
+
+export default client;

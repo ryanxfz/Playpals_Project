@@ -12,6 +12,12 @@ pnpm i
 pnpm run dev
 ```
 
+Setup environment variables. Create an .env file
+
+```typescript
+DATABASE_URI= <MONGODB_URI>
+```
+
 ### Frontend
 
 Setup project for frontend
