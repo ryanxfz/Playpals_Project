@@ -1,6 +1,5 @@
 import Map from "react-map-gl/mapbox";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { MAPBOX_ACCESS_TOKEN } from "../utils/key";
 
 interface MapComponentProps {
   width?: number;
@@ -21,7 +20,7 @@ export default function MapComponent({
 }: MapComponentProps) {
   return (
     <Map
-      mapboxAccessToken={MAPBOX_ACCESS_TOKEN}
+      mapboxAccessToken={import.meta.env.VITE_MAPBOX_ACCESS_TOKEN}
       initialViewState={{
         longitude,
         latitude,
