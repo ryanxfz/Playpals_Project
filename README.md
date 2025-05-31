@@ -28,10 +28,10 @@ pnpm i
 pnpm run dev
 ```
 
-Setup key file
+Setup .env file
 
 ```bash
-cd utils
+VITE_MAPBOX_ACCESS_TOKEN:<MAPBOX_KEY>
 ```
 
 create a key.ts
