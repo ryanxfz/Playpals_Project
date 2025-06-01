@@ -15,4 +15,6 @@ export const activitySchema = z.object({
     hostId: objectId
 })
 
-export type Activity = z.infer<typeof activitySchema>;
+export type Activity = z.infer<typeof activitySchema> & {
+    _activityId?: ObjectId
+};

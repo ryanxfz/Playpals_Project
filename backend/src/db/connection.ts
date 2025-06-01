@@ -5,6 +5,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const uri = process.env.DATABASE_URI;
+export const DATABASE_NAME = process.env.DATABASE_NAME || 'playpals';
 
 if (!uri) {
   throw new Error('Please define DATABASE_URI in .env file');

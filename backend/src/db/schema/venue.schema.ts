@@ -1,4 +1,5 @@
 import { z } from "zod"; 
+import { ObjectId } from 'mongodb';
 
 export const geoPointSchema = z.object({
     latitude: z.number().min(-90).max(90),
@@ -11,4 +12,6 @@ export const venueSchema = z.object({
     location: geoPointSchema
 })
 
-export type Venue = z.infer<typeof venueSchema>;
+export type Venue = z.infer<typeof venueSchema> & {
+    _venueId?: ObjectId
+};
