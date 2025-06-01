@@ -6,7 +6,7 @@ export const geoPointSchema = z.object({
 })
 
 export const venueSchema = z.object({
-    name: z.string(),
+    name: z.string().min(1),
     address: z.string(),
     location: geoPointSchema
 })

@@ -6,12 +6,12 @@ const objectId = z.custom<ObjectId>((val) => val instanceof ObjectId, {
 });
 
 export const activitySchema = z.object({
-    title: z.string(),
-    description: z.string(),
+    title: z.string().min(1),
+    description: z.string().max(200).optional(),
     date: z.string().datetime(),
     sportType: z.string(),
     venue: objectId,
-    maxPlayers: z.number(),
+    maxPlayers: z.number().min(1), //maxPlayers doesn't include the host
     hostId: objectId
 })
 
