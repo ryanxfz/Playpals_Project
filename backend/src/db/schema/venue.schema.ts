@@ -13,5 +13,5 @@ export const venueSchema = z.object({
 })
 
 export type Venue = z.infer<typeof venueSchema> & {
-    _venueId?: ObjectId
+    _id?: ObjectId
 };

@@ -11,5 +11,5 @@ export const userActivitySchema = z.object({
 })
 
 export type UserActivity = z.infer<typeof userActivitySchema> & {
-    _userActivityId?: ObjectId
+    _id?: ObjectId
 };

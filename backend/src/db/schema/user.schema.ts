@@ -9,5 +9,5 @@ export const userSchema = z.object({
 })
 
 export type User = z.infer<typeof userSchema> & {
-    _userId?: ObjectId
+    _id?: ObjectId
 };
