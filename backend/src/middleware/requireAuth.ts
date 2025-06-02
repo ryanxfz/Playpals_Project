@@ -20,10 +20,8 @@ export const requireAuth = async (
 ): Promise<void> => {
   const sessionManager = createSessionManager(req);
   const isAuthenticated = await kindeClient.isAuthenticated(sessionManager);
-  console.log("Session user info:", req.session);
-
+  console.log(req.session)
   if (!isAuthenticated) {
-    console.log('Redirecting to login');
     res.redirect("/login"); // ✅ If not authenticated, redirect to login
     return;
   }
