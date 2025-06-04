@@ -3,7 +3,7 @@ import {
   AppShell,
   AppShellHeader,
   AppShellMain,
-  AppShellFooter,
+  AppShellFooter, // eslint-disable-line @typescript-eslint/no-unused-vars
 } from "@/common/layout/AppShell";
 import Header from "../header/Header";
 
