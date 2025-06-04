@@ -1,3 +1,9 @@
+import ChatSidebar from "@/common/chat/ChatSidebar";
+
 export default function Chat() {
-  return <div>This for chatting with other players.</div>;
+  return (
+    <div className="h-[90vh] bg-gray-50 flex">
+      <ChatSidebar />
+    </div>
+  );
 }
