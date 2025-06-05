@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import MapComponent from "../common/MapComponent";
-import ActivityCard from "@/common/findGames/ActivityCard";
+import ActivityCard from "@/common/findGames/activityCard";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
