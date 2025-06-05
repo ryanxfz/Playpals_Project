@@ -1,17 +1,8 @@
 import { useEffect, useState } from "react";
 import MapComponent from "../common/MapComponent";
-import ActivityCard from "@/components/ui/activityCard";
-/*
-activity:
-activity id
-title
-description
-date
-sportType
-venue
-maxPlayers
-hostId
-*/
+import ActivityCard from "@/common/findGames/ActivityCard";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface Activity {
   id: string;
@@ -29,7 +20,6 @@ interface Activity {
 
 export default function FindGames() {
   const [activities, setActivities] = useState<Activity[]>([]);
-  // @ts-expect-error mapViewState will be used when MapComponent integration is complete
   const [mapViewState, setMapViewState] = useState({
     longitude: 8.6512, // default di lui
     latitude: 49.8728, // default di lui
@@ -90,6 +80,28 @@ export default function FindGames() {
           maxPlayers: 4,
           description: "Spikeball game at my backyard, bring your own ball",
         },
+        {
+          id: "5",
+          name: "Spikeball",
+          longitude: 8.557239319175311,
+          latitude: 49.861905385788866,
+          color: "orange",
+          sport: "Spikeball",
+          time: new Date("2025-06-07T15:00"),
+          maxPlayers: 4,
+          description: "Spikeball game at my backyard, bring your own ball",
+        },
+        {
+          id: "6",
+          name: "Spikeball",
+          longitude: 8.557239319175311,
+          latitude: 49.861905385788866,
+          color: "orange",
+          sport: "Spikeball",
+          time: new Date("2025-06-07T15:00"),
+          maxPlayers: 4,
+          description: "Spikeball game at my backyard, bring your own ball",
+        },
       ];
       setActivities(data);
     };
@@ -120,44 +132,48 @@ export default function FindGames() {
   );
 
   return (
-    <div className="flex flex-row gap-6 p-6">
-      {/* Left Section */}
-      <div className="flex-1">
-        <h1 className="text-2xl font-bold mb-2">Find Local Games</h1>
-        <p className="text-sm text-gray-600 mb-4">
-          Browse and join sports games happening around you.
-        </p>
+    <div className="flex flex-col gap-4">
+      {/* Header Section */}
+      <div className="flex flex-row justify-between items-start">
+        <div>
+          <h1 className="text-2xl font-bold mb-2">Find Local Games</h1>
+          <p className="text-sm text-gray-600 mb-4">
+            Browse and join sports games happening around you.
+          </p>
+        </div>
 
-        {/* Map */}
-        <MapComponent width="100%" height={500} markers={markers} />
-      </div>
-
-      {/* Right Section */}
-      <div className="w-1/3">
         {/* Search Bar */}
-        <div className="mb-4">
-          <input
+        <div className="w-80">
+          <Input
             type="text"
             placeholder="Search by sport type, name"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full p-2 border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="focus-visible:border-transparent"
           />
         </div>
+      </div>
 
-        <h2 className="text-lg font-bold mb-4">Games Nearby</h2>
+      <div className="flex flex-row gap-6">
+        <div className="flex-1">
+          <MapComponent markers={markers} {...mapViewState} />
+        </div>
 
-        {/* activity card */}
-        <div className="flex flex-col gap-4 overflow-y-auto max-h-[430px]">
-          {filteredActivities.map((activity) => (
-            <ActivityCard
-              key={activity.id}
-              activity={activity}
-              onClick={() =>
-                handleCardClick(activity.longitude, activity.latitude)
-              }
-            />
-          ))}
+        <div className="w-80 flex flex-col">
+          <h2 className="text-lg font-bold mb-4">Games Nearby</h2>
+          <ScrollArea style={{ maxHeight: "calc(100vh - 230px)" }}>
+            <div className="flex flex-col gap-4 pr-4">
+              {filteredActivities.map((activity) => (
+                <ActivityCard
+                  key={activity.id}
+                  activity={activity}
+                  onClick={() =>
+                    handleCardClick(activity.longitude, activity.latitude)
+                  }
+                />
+              ))}
+            </div>
+          </ScrollArea>
         </div>
       </div>
     </div>
