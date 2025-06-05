@@ -2,7 +2,28 @@ import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import ChatItem from "./ChatItem";
 
-export default function ChatSidebar() {
+interface Group {
+  id: number;
+  name: string;
+  members: number;
+  lastMessage: string;
+  time: string;
+  unread: number;
+  icon: string;
+  color: string;
+}
+
+interface ChatSidebarProps {
+  groups: Group[];
+  selectedGroup: Group;
+  onSelectGroup: (group: Group) => void;
+}
+
+export default function ChatSidebar({
+  groups,
+  selectedGroup,
+  onSelectGroup,
+}: ChatSidebarProps) {
   return (
     <div className="w-80 bg-white border-r border-gray-200 flex flex-col pr-4">
       <h1 className="font-semibold mb-3">Chat</h1>
@@ -15,7 +36,11 @@ export default function ChatSidebar() {
         />
       </div>
       <div className="flex-1 overflow-y-auto">
-        <ChatItem />
+        <ChatItem
+          groups={groups}
+          selectedGroup={selectedGroup}
+          onSelectGroup={onSelectGroup}
+        />
       </div>
     </div>
   );
