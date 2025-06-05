@@ -3,7 +3,6 @@ import {
   AppShell,
   AppShellHeader,
   AppShellMain,
-  AppShellFooter,
 } from "@/common/layout/AppShell";
 import Header from "../header/Header";
 
@@ -16,9 +15,9 @@ export default function MainFrame() {
       <AppShellMain paddingTop={80} paddingX="px-12">
         <Outlet />
       </AppShellMain>
-      <AppShellFooter>
+      {/* <AppShellFooter>
         <div>Hello</div>
-      </AppShellFooter>
+      </AppShellFooter> */}
     </AppShell>
   );
 }
