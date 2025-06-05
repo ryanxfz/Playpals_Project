@@ -29,6 +29,7 @@ interface Activity {
 
 export default function FindGames() {
   const [activities, setActivities] = useState<Activity[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [mapViewState, setMapViewState] = useState({
     longitude: 8.6512, // default di lui
     latitude: 49.8728, // default di lui
@@ -58,7 +59,8 @@ export default function FindGames() {
           longitude: 10.5,
           latitude: 51.5,
           color: "blue",
-          description: "Looking for a partner for doubles tennis. Beginners welcome!",
+          description:
+            "Looking for a partner for doubles tennis. Beginners welcome!",
           time: new Date("2025-06-06T09:00"),
           sport: "Tennis",
           maxPlayers: 2,
@@ -70,21 +72,23 @@ export default function FindGames() {
           longitude: 11.0,
           latitude: 52.0,
           color: "purple",
-          description: "3v3 basketball game at the downtown court. All skill levels welcome.",
+          description:
+            "3v3 basketball game at the downtown court. All skill levels welcome.",
           time: new Date("2025-06-06T19:30"),
           sport: "Basketball",
           maxPlayers: 6,
           hostId: "user789",
         },
-        { id: "4", 
-          name: "Spikeball", 
-          longitude: 8.557239319175311, 
-          latitude: 49.861905385788866, 
-          color: "orange", 
+        {
+          id: "4",
+          name: "Spikeball",
+          longitude: 8.557239319175311,
+          latitude: 49.861905385788866,
+          color: "orange",
           sport: "Spikeball",
           time: new Date("2025-06-07T15:00"),
           maxPlayers: 4,
-          description: "Spikeball game at my backyard, bring your own ball" 
+          description: "Spikeball game at my backyard, bring your own ball",
         },
       ];
       setActivities(data);
@@ -109,9 +113,10 @@ export default function FindGames() {
     }));
   };
 
-  const filteredActivities = activities.filter((activity) =>
-    activity.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    activity.sport?.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredActivities = activities.filter(
+    (activity) =>
+      activity.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      activity.sport?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -124,11 +129,7 @@ export default function FindGames() {
         </p>
 
         {/* Map */}
-        <MapComponent
-          width="100%"
-          height={500}
-          markers={markers}
-        />
+        <MapComponent width="100%" height={500} markers={markers} />
       </div>
 
       {/* Right Section */}
@@ -152,7 +153,9 @@ export default function FindGames() {
             <ActivityCard
               key={activity.id}
               activity={activity}
-              onClick={() => handleCardClick(activity.longitude, activity.latitude)}
+              onClick={() =>
+                handleCardClick(activity.longitude, activity.latitude)
+              }
             />
           ))}
         </div>

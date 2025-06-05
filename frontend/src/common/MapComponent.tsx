@@ -2,10 +2,8 @@ import Map, { Marker, Popup } from "react-map-gl/mapbox";
 import "mapbox-gl/dist/mapbox-gl.css";
 
 import { useEffect, useState } from "react";
-import { MAPBOX_ACCESS_TOKEN } from "../utils/key";
 
-
-interface MarkerData{
+interface MarkerData {
   longitude: number;
   latitude: number;
   color?: string;
@@ -33,7 +31,6 @@ export default function MapComponent({
   mapStyle = "mapbox://styles/mapbox/streets-v12",
   markers = [],
 }: MapComponentProps) {
-
   const [userLongitude, setUserLongitude] = useState(longitude);
   const [userLatitude, setUserLatitude] = useState(latitude);
   const [selectedMarker, setSelectedMarker] = useState<MarkerData | null>(null);
@@ -41,16 +38,17 @@ export default function MapComponent({
 
   useEffect(() => {
     //get user location
-    navigator.geolocation.getCurrentPosition((position) => {
-      console.log("User location:", position.coords);
-      setUserLongitude(position.coords.longitude);
-      setUserLatitude(position.coords.latitude);
-    }, 
-    () => {
-      console.warn("Unable to retrieve location. Using default coordinates.");
-    }
-  );
-  }, [])
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        console.log("User location:", position.coords);
+        setUserLongitude(position.coords.longitude);
+        setUserLatitude(position.coords.latitude);
+      },
+      () => {
+        console.warn("Unable to retrieve location. Using default coordinates.");
+      }
+    );
+  }, []);
 
   return (
     <Map
