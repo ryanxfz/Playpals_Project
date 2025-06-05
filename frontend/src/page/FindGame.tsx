@@ -29,7 +29,7 @@ interface Activity {
 
 export default function FindGames() {
   const [activities, setActivities] = useState<Activity[]>([]);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // @ts-expect-error mapViewState will be used when MapComponent integration is complete
   const [mapViewState, setMapViewState] = useState({
     longitude: 8.6512, // default di lui
     latitude: 49.8728, // default di lui
