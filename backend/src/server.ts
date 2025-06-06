@@ -1,6 +1,10 @@
 import express, { Request, Response } from "express";
 import { getDb } from "./db/connection";
 import activityRoutes from "./db/routes/activity.route";
+import sportTypeRoutes from "./db/routes/sporttype.route";
+import userRoutes from "./db/routes/user.route";
+import userActivityRoutes from "./db/routes/useractivity.route";
+import venueRoutes from "./db/routes/venue.route";
 
 
 const app = express();
@@ -22,7 +26,12 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 // Routes list
-app.use("/api/activities", activityRoutes);
+app.use("/api/activity", activityRoutes);
+app.use("/api/sporttype", sportTypeRoutes);
+app.use("/api/user", userRoutes);
+app.use("/api/useractivity", userActivityRoutes);
+app.use("/api/venue", venueRoutes);
+
 
 // Error handling middleware
 app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

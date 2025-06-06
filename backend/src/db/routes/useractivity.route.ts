@@ -90,3 +90,5 @@ router.delete("/:userId/:activityId", async (req: Request, res: Response) => {
         });
     }
 });
+
+export default router;

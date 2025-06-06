@@ -53,3 +53,4 @@ export async function deleteSportType(id: string): Promise<boolean> {
 
     return result.deletedCount === 1;
 }
+
