@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { authenticationItems } from "@/constants";
 import {
@@ -14,24 +14,85 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
+import type { FormEvent } from "react";
+
+interface registerDTO{
+  email: string,
+  name: string,
+  password: string
+}
+async function register(data: registerDTO): Promise<void> {
+  const res = await fetch('/api/user/register', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const error = await res.json();
+    throw new Error(error.message || 'Failed to create trip');
+  }
+}
 
 export default function AuthenticationItems() {
+  //for current route
+  const location = useLocation();
   const signInLabel = authenticationItems[0].label;
   const signUpLabel = authenticationItems[1].label;
-
   const [dialogType, setDialogType] = useState("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    email: "",
+    name: "",
+    password: ""
+  });
+  // Handle input changes
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+  // Handle form submission
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      if (dialogType === signUpLabel) {
+        await register(formData);
+        setDialogOpen(false);
+      }
+      else if (dialogType === signInLabel) {
+        console.log("Signing in with:", {
+          email: formData.email,
+          password: formData.password
+        });
+      }
+    } catch (err) {
+      if (err instanceof Error) {
+        console.log(err);
+      } 
+    }
+  };
 
   const handleOpen = (label: string) => {
     setDialogType(label);
+    setDialogOpen(true);
+    // Reset form when dialog opens
+    setFormData({
+      email: "",
+      name: "",
+      password: ""
+    });
   };
-
   return (
-    <Dialog>
+    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
       <div className="flex items-center space-x-3">
         {authenticationItems.map((item) => (
           <DialogTrigger asChild>
             <Button key={item.href} asChild variant={item.variant} size={"sm"}>
-              <Link to={item.href} onClick={() => handleOpen(item.label)}>
+              <Link to={location.pathname} onClick={() => handleOpen(item.label)}>
                 {item.label}
               </Link>
             </Button>
@@ -46,11 +107,14 @@ export default function AuthenticationItems() {
           </DialogHeader>
           <div className="grid gap-4">
             <div className="grid gap-3">
-              <Label htmlFor="e-mail">E-Mail</Label>
+              <Label htmlFor="email">E-Mail</Label>
               <Input
-                id="e-mail-"
-                name="e-mail"
+                id="email"
+                name="email"
                 className="focus-visible:border-transparent"
+                value={formData.email}
+                onChange={handleInputChange}
+                required
               />
             </div>
 
@@ -61,6 +125,9 @@ export default function AuthenticationItems() {
                   id="name"
                   name="name"
                   className="focus-visible:border-transparent"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  required
                 />
               </div>
             )}
@@ -72,6 +139,9 @@ export default function AuthenticationItems() {
                 name="password"
                 type="password"
                 className="focus-visible:border-transparent"
+                value={formData.password}
+                onChange={handleInputChange}
+                required
               />
             </div>
             {dialogType === signInLabel && (
@@ -91,7 +161,7 @@ export default function AuthenticationItems() {
             <DialogClose asChild>
               <Button variant="outline">Cancel</Button>
             </DialogClose>
-            <Button type="submit">
+            <Button type="submit" onClick={handleSubmit}>
               {dialogType == signInLabel ? signInLabel : signUpLabel}
             </Button>
           </DialogFooter>
