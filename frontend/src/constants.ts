@@ -1,4 +1,4 @@
-import { Landing, Chat, FindGame, HostGame } from "./page";
+import { Landing, Chat, FindGame, HostGame, Profile } from "./page";
 
 export const routes = {
   landing: {
@@ -21,6 +21,10 @@ export const routes = {
     Element: Chat,
     label: "Chat",
   },
+  profile: {
+    path: "/profile",
+    Element: Profile,
+  },
 };
 
 export const navigationItems = [
@@ -35,6 +39,10 @@ export const navigationItems = [
   {
     label: "Chat",
     href: routes.chat.path,
+  },
+  {
+    label: "Profile",
+    href: routes.profile.path,
   },
 ];
 
