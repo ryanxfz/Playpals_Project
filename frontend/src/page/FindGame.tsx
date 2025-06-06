@@ -161,7 +161,7 @@ export default function FindGames() {
 
         <div className="w-80 flex flex-col">
           <h2 className="text-lg font-bold mb-4">Games Nearby</h2>
-          <ScrollArea style={{ maxHeight: "calc(100vh - 230px)" }}>
+          <ScrollArea style={{ maxHeight: "calc(100vh - 300px)" }}>
             <div className="flex flex-col gap-4 pr-4">
               {filteredActivities.map((activity) => (
                 <ActivityCard
