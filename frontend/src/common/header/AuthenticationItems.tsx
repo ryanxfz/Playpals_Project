@@ -74,6 +74,18 @@ export default function AuthenticationItems() {
                 className="focus-visible:border-transparent"
               />
             </div>
+            {dialogType === signInLabel && (
+              <div className="text-sm text-muted-foreground">
+                No account yet?{" "}
+                <button
+                  type="button"
+                  onClick={() => setDialogType(signUpLabel)}
+                  className="text-primary underline hover:opacity-80"
+                  >
+                  Sign up now
+                </button>
+              </div>
+            )}
           </div>
           <DialogFooter>
             <DialogClose asChild>
