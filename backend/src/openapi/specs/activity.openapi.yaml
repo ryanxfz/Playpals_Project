@@ -1,0 +1,386 @@
+paths:
+  /api/activity:
+    get:
+      tags:
+        - Activities
+      summary: Get all activities
+      description: Retrieve a list of all activities
+      responses:
+        '200':
+          description: Successfully retrieved activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    post:
+      tags:
+        - Activities
+      summary: Create a new activity
+      description: Create a new sports activity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateActivityRequest'
+      responses:
+        '201':
+          description: Activity created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/activity/{id}:
+    get:
+      tags:
+        - Activities
+      summary: Get activity by ID
+      description: Retrieve a specific activity by its ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Activity ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully retrieved activity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+        '404':
+          description: Activity not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    put:
+      tags:
+        - Activities
+      summary: Update activity
+      description: Update an existing activity
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Activity ID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateActivityRequest'
+      responses:
+        '200':
+          description: Activity updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Activity not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    delete:
+      tags:
+        - Activities
+      summary: Delete activity
+      description: Delete an activity by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Activity ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Activity deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Activity deleted successfully"
+        '404':
+          description: Activity not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/activity/host/{hostId}:
+    get:
+      tags:
+        - Activities
+      summary: Get activities by host
+      description: Retrieve all activities hosted by a specific user
+      parameters:
+        - name: hostId
+          in: path
+          required: true
+          description: Host user ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully retrieved activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/activity/sport/{sportType}:
+    get:
+      tags:
+        - Activities
+      summary: Get activities by sport type
+      description: Retrieve all activities of a specific sport type
+      parameters:
+        - name: sportType
+          in: path
+          required: true
+          description: Sport type name
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully retrieved activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/activity/search/{name}:
+    get:
+      tags:
+        - Activities
+      summary: Search activities by name
+      description: Retrieve activities that contain the specified name
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Search term for activity name
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully retrieved activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Activity:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: Activity ID
+        name:
+          type: string
+          description: Activity name
+        description:
+          type: string
+          description: Activity description
+        sportType:
+          type: string
+          description: Type of sport
+        hostId:
+          type: string
+          description: ID of the activity host
+        venue:
+          type: object
+          properties:
+            name:
+              type: string
+            address:
+              type: string
+            coordinates:
+              type: object
+              properties:
+                lat:
+                  type: number
+                lng:
+                  type: number
+        dateTime:
+          type: string
+          format: date-time
+          description: Activity date and time
+        maxParticipants:
+          type: integer
+          description: Maximum number of participants
+        currentParticipants:
+          type: integer
+          description: Current number of participants
+        status:
+          type: string
+          enum: [active, cancelled, completed]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateActivityRequest:
+      type: object
+      required:
+        - name
+        - sportType
+        - hostId
+        - venue
+        - dateTime
+        - maxParticipants
+      properties:
+        name:
+          type: string
+          description: Activity name
+        description:
+          type: string
+          description: Activity description
+        sportType:
+          type: string
+          description: Type of sport
+        hostId:
+          type: string
+          description: ID of the activity host
+        venue:
+          type: object
+          properties:
+            name:
+              type: string
+            address:
+              type: string
+            coordinates:
+              type: object
+              properties:
+                lat:
+                  type: number
+                lng:
+                  type: number
+        dateTime:
+          type: string
+          format: date-time
+          description: Activity date and time
+        maxParticipants:
+          type: integer
+          description: Maximum number of participants
+
+    UpdateActivityRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Activity name
+        description:
+          type: string
+          description: Activity description
+        sportType:
+          type: string
+          description: Type of sport
+        venue:
+          type: object
+          properties:
+            name:
+              type: string
+            address:
+              type: string
+            coordinates:
+              type: object
+              properties:
+                lat:
+                  type: number
+                lng:
+                  type: number
+        dateTime:
+          type: string
+          format: date-time
+          description: Activity date and time
+        maxParticipants:
+          type: integer
+          description: Maximum number of participants
+        status:
+          type: string
+          enum: [active, cancelled, completed]
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message

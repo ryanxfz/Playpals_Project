@@ -1,0 +1,251 @@
+paths:
+  /api/sporttype:
+    get:
+      tags:
+        - Sport Types
+      summary: Get all sport types
+      description: Retrieve a list of all available sport types
+      responses:
+        '200':
+          description: Successfully retrieved sport types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SportType'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    post:
+      tags:
+        - Sport Types
+      summary: Create a new sport type
+      description: Create a new sport type
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSportTypeRequest'
+      responses:
+        '201':
+          description: Sport type created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SportType'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/sporttype/{id}:
+    get:
+      tags:
+        - Sport Types
+      summary: Get sport type by ID
+      description: Retrieve a specific sport type by its ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Sport type ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully retrieved sport type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SportType'
+        '404':
+          description: Sport type not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    put:
+      tags:
+        - Sport Types
+      summary: Update sport type
+      description: Update an existing sport type
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Sport type ID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSportTypeRequest'
+      responses:
+        '200':
+          description: Sport type updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SportType'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Sport type not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    delete:
+      tags:
+        - Sport Types
+      summary: Delete sport type
+      description: Delete a sport type by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Sport type ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Sport type deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Sport type deleted successfully"
+        '404':
+          description: Sport type not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    SportType:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: Sport type ID
+        name:
+          type: string
+          description: Sport type name
+        description:
+          type: string
+          description: Sport type description
+        category:
+          type: string
+          description: Sport category (e.g., team, individual, water, indoor, outdoor)
+        equipment:
+          type: array
+          items:
+            type: string
+          description: Required equipment for this sport
+        minPlayers:
+          type: integer
+          description: Minimum number of players required
+        maxPlayers:
+          type: integer
+          description: Maximum number of players allowed
+        duration:
+          type: integer
+          description: Typical duration in minutes
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateSportTypeRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          description: Sport type name
+        description:
+          type: string
+          description: Sport type description
+        category:
+          type: string
+          description: Sport category
+        equipment:
+          type: array
+          items:
+            type: string
+          description: Required equipment
+        minPlayers:
+          type: integer
+          description: Minimum number of players
+        maxPlayers:
+          type: integer
+          description: Maximum number of players
+        duration:
+          type: integer
+          description: Typical duration in minutes
+
+    UpdateSportTypeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Sport type name
+        description:
+          type: string
+          description: Sport type description
+        category:
+          type: string
+          description: Sport category
+        equipment:
+          type: array
+          items:
+            type: string
+          description: Required equipment
+        minPlayers:
+          type: integer
+          description: Minimum number of players
+        maxPlayers:
+          type: integer
+          description: Maximum number of players
+        duration:
+          type: integer
+          description: Typical duration in minutes

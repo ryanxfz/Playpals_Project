@@ -1,0 +1,407 @@
+paths:
+  /api/venue:
+    get:
+      tags:
+        - Venues
+      summary: Get all venues
+      description: Retrieve a list of all venues
+      responses:
+        '200':
+          description: Successfully retrieved venues
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Venue'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    post:
+      tags:
+        - Venues
+      summary: Create a new venue
+      description: Create a new venue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVenueRequest'
+      responses:
+        '201':
+          description: Venue created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/venue/name:
+    get:
+      tags:
+        - Venues
+      summary: Search venues by name
+      description: Get venues that contain the specified name
+      parameters:
+        - name: name
+          in: query
+          required: true
+          description: Name to search for
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully retrieved venues
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Venue'
+        '400':
+          description: Name query parameter is required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/venue/address:
+    get:
+      tags:
+        - Venues
+      summary: Search venues by address
+      description: Get venues that contain the specified address
+      parameters:
+        - name: name
+          in: query
+          required: true
+          description: Address to search for
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully retrieved venues
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Venue'
+        '400':
+          description: Address query parameter is required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/venue/{id}:
+    get:
+      tags:
+        - Venues
+      summary: Get venue by ID
+      description: Retrieve a specific venue by its ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Venue ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully retrieved venue
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+        '404':
+          description: Venue not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    put:
+      tags:
+        - Venues
+      summary: Update venue
+      description: Update an existing venue
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Venue ID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateVenueRequest'
+      responses:
+        '200':
+          description: Venue updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Venue not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    delete:
+      tags:
+        - Venues
+      summary: Delete venue
+      description: Delete a venue by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Venue ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Venue deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Venue deleted successfully"
+        '404':
+          description: Venue not found or already deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Venue:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: Venue ID
+        name:
+          type: string
+          description: Venue name
+        address:
+          type: string
+          description: Venue address
+        coordinates:
+          type: object
+          properties:
+            lat:
+              type: number
+              description: Latitude
+            lng:
+              type: number
+              description: Longitude
+        facilities:
+          type: array
+          items:
+            type: string
+          description: Available facilities
+        capacity:
+          type: integer
+          description: Maximum capacity
+        contactInfo:
+          type: object
+          properties:
+            phone:
+              type: string
+            email:
+              type: string
+            website:
+              type: string
+        operatingHours:
+          type: object
+          properties:
+            monday:
+              type: string
+            tuesday:
+              type: string
+            wednesday:
+              type: string
+            thursday:
+              type: string
+            friday:
+              type: string
+            saturday:
+              type: string
+            sunday:
+              type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateVenueRequest:
+      type: object
+      required:
+        - name
+        - address
+      properties:
+        name:
+          type: string
+          description: Venue name
+        address:
+          type: string
+          description: Venue address
+        coordinates:
+          type: object
+          properties:
+            lat:
+              type: number
+              description: Latitude
+            lng:
+              type: number
+              description: Longitude
+        facilities:
+          type: array
+          items:
+            type: string
+          description: Available facilities
+        capacity:
+          type: integer
+          description: Maximum capacity
+        contactInfo:
+          type: object
+          properties:
+            phone:
+              type: string
+            email:
+              type: string
+            website:
+              type: string
+        operatingHours:
+          type: object
+          properties:
+            monday:
+              type: string
+            tuesday:
+              type: string
+            wednesday:
+              type: string
+            thursday:
+              type: string
+            friday:
+              type: string
+            saturday:
+              type: string
+            sunday:
+              type: string
+
+    UpdateVenueRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Venue name
+        address:
+          type: string
+          description: Venue address
+        coordinates:
+          type: object
+          properties:
+            lat:
+              type: number
+              description: Latitude
+            lng:
+              type: number
+              description: Longitude
+        facilities:
+          type: array
+          items:
+            type: string
+          description: Available facilities
+        capacity:
+          type: integer
+          description: Maximum capacity
+        contactInfo:
+          type: object
+          properties:
+            phone:
+              type: string
+            email:
+              type: string
+            website:
+              type: string
+        operatingHours:
+          type: object
+          properties:
+            monday:
+              type: string
+            tuesday:
+              type: string
+            wednesday:
+              type: string
+            thursday:
+              type: string
+            friday:
+              type: string
+            saturday:
+              type: string
+            sunday:
+              type: string
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message

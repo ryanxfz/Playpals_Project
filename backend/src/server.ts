@@ -1,5 +1,6 @@
 import express, { Request, Response } from "express";
 import { connectToMongoDB } from "./db/connection";
+import { setupSwagger } from "./openapi/swagger.config";
 import activityRoutes from "./db/routes/activity.route";
 import sportTypeRoutes from "./db/routes/sporttype.route";
 import userRoutes from "./db/routes/user.route";
@@ -43,6 +44,9 @@ app.get("/db-test", async (req: Request, res: Response) => {
     });
   }
 });
+
+// Setup Swagger documentation
+setupSwagger(app);
 
 // Routes list
 app.use("/api/activity", activityRoutes);
