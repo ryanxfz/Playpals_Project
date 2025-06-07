@@ -91,5 +91,6 @@ export async function deleteActivity(id: string): Promise<boolean> {
 getActivities with ... amount of free space (can be done here or in frontend)
 getActivitiesByVenue
 getActivitiesByDateTime
+getActivitiesByStatus
 ...
 */
