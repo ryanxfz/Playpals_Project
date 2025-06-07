@@ -80,6 +80,9 @@ importers:
       tailwindcss:
         specifier: ^4.1.8
         version: 4.1.8
+      tanstack:
+        specifier: ^1.0.0
+        version: 1.0.0
       zod:
         specifier: ^3.25.55
         version: 3.25.55
@@ -1956,6 +1959,9 @@ packages:
   tailwindcss@4.1.8:
     resolution: {integrity: sha512-kjeW8gjdxasbmFKpVGrGd5T4i40mV5J2Rasw48QARfYeQ8YS9x02ON9SFWax3Qf616rt4Cp3nVNIj6Hd1mP3og==}
 
+  tanstack@1.0.0:
+    resolution: {integrity: sha512-BUpDmwGlWHk2F183Uu1+k85biSLrpSh/zA9ephJwmZ9ze+XDEw3JOyN9vhcbFqrQFrf5yuWImt+0Kn4fUNgzTg==}
+
   tapable@2.2.2:
     resolution: {integrity: sha512-Re10+NauLTMCudc7T5WLFLAwDhQ0JWdrMK+9B2M8zR5hRExKmsRDCBA7/aV/pNJFltmBFO5BAMlQFi/vq3nKOg==}
     engines: {node: '>=6'}
@@ -3816,6 +3822,8 @@ snapshots:
   tailwind-merge@3.3.0: {}
 
   tailwindcss@4.1.8: {}
+
+  tanstack@1.0.0: {}
 
   tapable@2.2.2: {}
 
