@@ -32,11 +32,5 @@ pnpm run dev
 Setup .env file
 
 ```bash
-VITE_MAPBOX_ACCESS_TOKEN:<MAPBOX_KEY>
-```
-
-create a key.ts
-
-```typescript
-export const MAPBOX_ACCESS_TOKEN = <PUBLIC_MAPBOX_TOKEN>
+VITE_MAPBOX_ACCESS_TOKEN=<MAPBOX_KEY>
 ```
