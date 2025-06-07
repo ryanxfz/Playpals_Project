@@ -1,87 +1,91 @@
-import { activitySchema, Activity } from '../schema/activity.schema';
-import { getCollection, DATABASE_NAME } from '../connection'
-import { ObjectId } from "mongodb";
-import { userSchema } from '../schema/user.schema';
+import { ActivityModel, IActivity } from '../schema/activity.schema';
+import { ObjectId } from 'mongodb';
 
-export async function createActivity(input: unknown): Promise<Activity> {
-    const parsed = activitySchema.parse(input);
-    const activities = await getCollection(DATABASE_NAME, "Activity");
-    const result = await activities.insertOne(parsed);
-    return {
-        ...parsed,
-        _id: result.insertedId
-    }
+export async function createActivity(input: unknown): Promise<IActivity> {
+    const activity = new ActivityModel(input as any);
+    const savedActivity = await activity.save();
+    return savedActivity;
 }
 
-export async function getAllActivities(): Promise<Activity[]> {
-    const activities = await getCollection(DATABASE_NAME, "Activity");
-    return activities.find({})
-        .toArray() as unknown as Activity[];
+export async function getAllActivities(): Promise<IActivity[]> {
+    const activities = await ActivityModel.find({})
+        .populate('venue', 'name address location')
+        .populate('hostId', 'name email')
+        .lean();
+    return activities as IActivity[];
 }
 
-export async function getActivityById(id: string): Promise<Activity>{
+export async function getActivityById(id: string): Promise<IActivity | null> {
     if (!ObjectId.isValid(id)) {
-        throw new Error('Invalid sport type ID format');
+        throw new Error('Invalid Activity ID format');
     }
-
-    const activities = await getCollection(DATABASE_NAME, "Activity");
-    return activities.findOne({_id: new ObjectId(id)}) as unknown as Activity;
+    
+    const activity = await ActivityModel.findById(id)
+        .populate('venue', 'name address location')
+        .populate('hostId', 'name email')
+        .lean();
+    return activity as IActivity | null;
 }
 
-export async function getAllActivitiesByHost(hostId: string): Promise<Activity[]> {
+export async function getAllActivitiesByHost(hostId: string): Promise<IActivity[]> {
     if (!ObjectId.isValid(hostId)) {
         throw new Error('Invalid host ID format');
     }
     
-    const activities = await getCollection(DATABASE_NAME, "Activity");
-    return activities.find({
-        hostId: hostId
-    }).toArray() as unknown as Activity[];
+    const activities = await ActivityModel.find({ hostId })
+        .populate('venue', 'name address location')
+        .lean();
+    return activities as IActivity[];
 }
 
-export async function getAllActivitiesBySportType(sportTypeId: string): Promise<Activity[]> {
-    if (!ObjectId.isValid(sportTypeId)) {
-        throw new Error('Invalid sport type ID format');
-    }
-
-    const activities = await getCollection(DATABASE_NAME, "Activity");
-    return activities.find({sportTypeId: sportTypeId})
-        .sort({ ["date"]: -1 })
-        .toArray() as unknown as Activity[];
+export async function getAllActivitiesBySportType(sportType: string): Promise<IActivity[]> {
+    const activities = await ActivityModel.find({ 
+        sportType: { $regex: sportType, $options: 'i' } 
+    })
+        .populate('venue', 'name address location')
+        .populate('hostId', 'name email')
+        .lean();
+    return activities as IActivity[];
 }
 
-export async function getAllActivitiesByNameContains(name: string): Promise<Activity[]> {
-    const activities = await getCollection(DATABASE_NAME, "Activity");
-    return activities.find({
-        name: { $regex: name, $options: 'i' }
-    }).toArray() as unknown as Activity[];
+export async function getAllActivitiesByNameContains(name: string): Promise<IActivity[]> {
+    const activities = await ActivityModel.find({
+        title: { $regex: name, $options: 'i' }
+    })
+        .populate('venue', 'name address location')
+        .populate('hostId', 'name email')
+        .lean();
+    return activities as IActivity[];
 }
 
-export async function updateActivity(id: string, input: unknown) : Promise<Activity> {
-    if (!ObjectId.isValid(id)){
+export async function updateActivity(id: string, input: unknown): Promise<IActivity> {
+    if (!ObjectId.isValid(id)) {
         throw new Error('Invalid Activity ID format');
     }
 
-    const parsed = activitySchema.parse(input);
-    const activities = await getCollection(DATABASE_NAME, "Activity");
+    const updatedActivity = await ActivityModel.findByIdAndUpdate(
+        id,
+        input as any,
+        { new: true, runValidators: true }
+    )
+        .populate('venue', 'name address location')
+        .populate('hostId', 'name email')
+        .lean();
 
-    await activities.updateOne(
-        {_id: new ObjectId(id)},
-        { $set: parsed }
-    );
+    if (!updatedActivity) {
+        throw new Error('Activity not found');
+    }
 
-    return getActivityById(id);
+    return updatedActivity as IActivity;
 }
 
 export async function deleteActivity(id: string): Promise<boolean> {
-    if (!ObjectId.isValid(id)){
+    if (!ObjectId.isValid(id)) {
         throw new Error('Invalid Activity ID format');
     }
 
-    const activities = await getCollection(DATABASE_NAME, "Activity");
-    const result = await activities.deleteOne({_id: new ObjectId(id)});
-
-    return result.deletedCount === 1;
+    const result = await ActivityModel.findByIdAndDelete(id);
+    return result !== null;
 }
 /* 
 getActivities with ... amount of free space (can be done here or in frontend)

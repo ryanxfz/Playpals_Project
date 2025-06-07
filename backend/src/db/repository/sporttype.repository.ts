@@ -1,56 +1,50 @@
-import { sportTypeSchema, SportType } from "../schema/sporttype.schema";
-import { getCollection, DATABASE_NAME } from '../connection'
+import { SportTypeModel, ISportType } from '../schema/sporttype.schema';
 import { ObjectId } from "mongodb"
 
-export async function createSportType (input: unknown) : Promise<SportType> {
-    const parsed = sportTypeSchema.parse(input);
-    const sportTypes = await getCollection(DATABASE_NAME, "SportType");
-    const result = await sportTypes.insertOne(parsed);
-    return {
-        ...parsed,
-        _id: result.insertedId
-    }
+export async function createSportType(input: unknown): Promise<ISportType> {
+    const sportType = new SportTypeModel(input as any);
+    const savedSportType = await sportType.save();
+    return savedSportType;
 }
 
-export async function getAllSportTypes(): Promise<SportType[]> {
-    const sportTypes = await getCollection(DATABASE_NAME, "SportType");
-    return sportTypes.find({})
-        .toArray() as unknown as SportType[];
+export async function getAllSportTypes(): Promise<ISportType[]> {
+    const sportTypes = await SportTypeModel.find({}).lean();
+    return sportTypes as ISportType[];
 }
 
-export async function getSportTypeById(id: string): Promise<SportType> {
+export async function getSportTypeById(id: string): Promise<ISportType> {
     if (!ObjectId.isValid(id)){
         throw new Error('Invalid SportType ID format');
     }
     
-    const sportTypes = await getCollection(DATABASE_NAME, "SportType");
-    return sportTypes.findOne({_id: new ObjectId(id)}) as unknown as SportType;
+    const sportType = await SportTypeModel.findById(id).lean();
+    return sportType as ISportType;
 }
 
-export async function updateSportType(id: string, input: unknown): Promise<SportType> {
-    if (!ObjectId.isValid(id)){
+export async function updateSportType(id: string, input: unknown): Promise<ISportType> {
+    if (!ObjectId.isValid(id)) {
         throw new Error('Invalid SportType ID format');
     }
 
-    const parsed = sportTypeSchema.parse(input);
-    const sportTypes = await getCollection(DATABASE_NAME, "SportType");
+    const updatedSportType = await SportTypeModel.findByIdAndUpdate(
+        id,
+        input as any,
+        { new: true, runValidators: true }
+    ).lean();
 
-    await sportTypes.updateOne(
-        {_id: new ObjectId(id)},
-        { $set: parsed }
-    )
+    if (!updatedSportType) {
+        throw new Error('SportType not found');
+    }
 
-    return getSportTypeById(id);
+    return updatedSportType as ISportType;
 }
 
 export async function deleteSportType(id: string): Promise<boolean> {
-    if (!ObjectId.isValid(id)){
+    if (!ObjectId.isValid(id)) {
         throw new Error('Invalid SportType ID format');
     }
 
-    const sportTypes = await getCollection(DATABASE_NAME, "SportType");
-    const result = await sportTypes.deleteOne({ _id: new ObjectId(id)});
-
-    return result.deletedCount === 1;
+    const result = await SportTypeModel.findByIdAndDelete(id);
+    return result !== null;
 }
 

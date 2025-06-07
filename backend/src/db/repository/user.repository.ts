@@ -1,55 +1,49 @@
-import { userSchema, User } from '../schema/user.schema';
-import { getCollection, DATABASE_NAME } from '../connection'
+import { UserModel, IUser } from '../schema/user.schema';
 import { ObjectId } from "mongodb"
  
-export async function createUser(input: unknown): Promise<User> {
-    const parsed = userSchema.parse(input);
-    const users = await getCollection(DATABASE_NAME, "User");
-    const result = await users.insertOne(parsed);
-    return {
-        ...parsed,
-        _id: result.insertedId
+export async function createUser(input: unknown): Promise<IUser> {
+    const user = new UserModel(input as any);
+    const savedUser = await user.save();
+    return savedUser;
+}
+
+export async function getAllUsers(): Promise<IUser[]> {
+    const users = await UserModel.find({}).lean();
+    return users as IUser[];
+}
+
+export async function getUserById(id: string): Promise<IUser> {
+    if (!ObjectId.isValid(id)) {
+        throw new Error('Invalid User ID format');
     }
+    
+    const user = await UserModel.findById(id).lean();
+    return user as IUser;
 }
 
-export async function getAllUsers(): Promise<User[]> {
-    const users = await getCollection(DATABASE_NAME, "User");
-    return users.find({})
-        .toArray() as unknown as User[];
-}
-
-export async function getUserById(id: string): Promise<User> {
-    if (!ObjectId.isValid(id)){
+export async function updateUser(id: string, input: unknown): Promise<IUser> {
+    if (!ObjectId.isValid(id)) {
         throw new Error('Invalid User ID format');
     }
 
-    const users = await getCollection(DATABASE_NAME, "User");
-    return users.findOne({_id: new ObjectId(id)}) as unknown as User;
-}
+    const updatedUser = await UserModel.findByIdAndUpdate(
+        id,
+        input as any,
+        { new: true, runValidators: true }
+    ).lean();
 
-export async function updateUser(id: string, input: unknown): Promise<User> {
-    if (!ObjectId.isValid(id)){
-        throw new Error('Invalid User ID format');
+    if (!updatedUser) {
+        throw new Error('User not found');
     }
 
-    const parsed = userSchema.parse(input);
-    const users = await getCollection(DATABASE_NAME, "User");
-
-    await users.updateOne(
-        {_id: new ObjectId(id)},
-        { $set: parsed }
-    );
-
-    return getUserById(id);
+    return updatedUser as IUser;
 }
 
 export async function deleteUser(id: string): Promise<boolean> {
-    if (!ObjectId.isValid(id)){
+    if (!ObjectId.isValid(id)) {
         throw new Error('Invalid User ID format');
     }
 
-    const users = await getCollection(DATABASE_NAME, "User");
-    const result = await users.deleteOne({ _id: new ObjectId(id)});
-
-    return result.deletedCount === 1;
+    const result = await UserModel.findByIdAndDelete(id);
+    return result !== null;
 }

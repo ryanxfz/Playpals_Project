@@ -21,4 +21,4 @@ const userActivitySchema = new Schema<IUserActivity>(
   }
 );
 
-export default mongoose.model<IUserActivity>("UserActivity", userActivitySchema);
+export const UserActivityModel = mongoose.model<IUserActivity>("UserActivity", userActivitySchema);

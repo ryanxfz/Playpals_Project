@@ -1,72 +1,90 @@
-import { venueSchema, Venue } from '../schema/venue.schema';
-import { getCollection, DATABASE_NAME } from '../connection'
-import { ObjectId } from "mongodb"
- 
-export async function createVenue(input: unknown): Promise<Venue> {
-    const parsed = venueSchema.parse(input);
-    const venues = await getCollection(DATABASE_NAME, "Venue");
-    const result = await venues.insertOne(parsed);
-    return {
-        ...parsed,
-        _id: result.insertedId
+import { VenueModel, IVenue } from '../schema/venue.schema';
+import { ObjectId } from 'mongodb';
+
+export async function createVenue(input: unknown): Promise<IVenue> {
+    const venue = new VenueModel(input as any);
+    const savedVenue = await venue.save();
+    return savedVenue;
+}
+
+export async function getAllVenues(): Promise<IVenue[]> {
+    const venues = await VenueModel.find({}).lean();
+    return venues as IVenue[];
+}
+
+export async function getVenueById(id: string): Promise<IVenue | null> {
+    if (!ObjectId.isValid(id)) {
+        throw new Error('Invalid Venue ID format');
     }
+    
+    const venue = await VenueModel.findById(id).lean();
+    return venue as IVenue | null;
 }
 
-export async function getAllVenues(): Promise<Venue[]> {
-    const venues = await getCollection(DATABASE_NAME, "Venue");
-    return venues.find({})
-        .toArray() as unknown as Venue[];
-}
-
-export async function getVenueById(id: string): Promise<Venue> {
-    if (!ObjectId.isValid(id)){
+export async function updateVenue(id: string, input: unknown): Promise<IVenue> {
+    if (!ObjectId.isValid(id)) {
         throw new Error('Invalid Venue ID format');
     }
 
-    const venues = await getCollection(DATABASE_NAME, "Venue");
-    return venues.findOne({_id: new ObjectId(id)}) as unknown as Venue;
-}
+    const updatedVenue = await VenueModel.findByIdAndUpdate(
+        id,
+        input as any,
+        { new: true, runValidators: true }
+    ).lean();
 
-export async function getVenueByNameContains(name: string): Promise<Venue[]> {
-    const venues = await getCollection(DATABASE_NAME, "Venue");
-    return venues.find({
-        name: { $regex: name, $options: 'i' }
-    }).toArray() as unknown as Venue[];
-}
-
-export async function getVenueByAddressContains(address: string): Promise<Venue[]> {
-    const venues = await getCollection(DATABASE_NAME, "Venue");
-    return venues.find({
-        address: { $regex: address, $options: 'i' }
-    }).toArray() as unknown as Venue[];
-}
-
-//export async function getVenueByLocation (coordinates)
-
-
-export async function updateVenue(id: string, input: unknown): Promise<Venue> {
-    if (!ObjectId.isValid(id)){
-        throw new Error('Invalid Venue ID format');
+    if (!updatedVenue) {
+        throw new Error('Venue not found');
     }
 
-    const parsed = venueSchema.parse(input);
-    const venues = await getCollection(DATABASE_NAME, "Venue");
-
-    await venues.updateOne(
-        {_id: new ObjectId(id)},
-        { $set: parsed }
-    );
-
-    return getVenueById(id);
+    return updatedVenue as IVenue;
 }
 
 export async function deleteVenue(id: string): Promise<boolean> {
-    if (!ObjectId.isValid(id)){
+    if (!ObjectId.isValid(id)) {
         throw new Error('Invalid Venue ID format');
     }
 
-    const venues = await getCollection(DATABASE_NAME, "Venue");
-    const result = await venues.deleteOne({ _id: new ObjectId(id)});
+    const result = await VenueModel.findByIdAndDelete(id);
+    return result !== null;
+}
 
-    return result.deletedCount === 1;
+// Search venues by name
+export async function getVenuesByNameContains(name: string): Promise<IVenue[]> {
+    const venues = await VenueModel.find({
+        name: { $regex: name, $options: 'i' }
+    }).lean();
+    return venues as IVenue[];
+}
+
+// Search venues by address
+export async function getVenuesByAddressContains(address: string): Promise<IVenue[]> {
+    const venues = await VenueModel.find({
+        address: { $regex: address, $options: 'i' }
+    }).lean();
+    return venues as IVenue[];
+}
+
+// Find venues within a certain distance (using MongoDB's geospatial queries)
+export async function getVenuesNearLocation(
+    latitude: number, 
+    longitude: number, 
+    maxDistanceInMeters: number = 5000
+): Promise<IVenue[]> {
+    // Create a 2dsphere index on location for geospatial queries
+    // This should be done once during setup
+    await VenueModel.collection.createIndex({ "location": "2dsphere" });
+
+    const venues = await VenueModel.find({
+        location: {
+            $near: {
+                $geometry: {
+                    type: "Point",
+                    coordinates: [longitude, latitude] // Note: longitude first, then latitude
+                },
+                $maxDistance: maxDistanceInMeters
+            }
+        }
+    }).lean();
+
+    return venues as IVenue[];
 }
