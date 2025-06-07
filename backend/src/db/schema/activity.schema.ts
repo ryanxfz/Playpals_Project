@@ -1,20 +1,55 @@
-import { z } from "zod"; 
-import { ObjectId } from 'mongodb';
+import mongoose, { Schema } from "mongoose";
 
-const objectId = z.custom<ObjectId>((val) => val instanceof ObjectId, {
-  message: "Invalid ObjectId"
-});
+export interface IActivity {
+  title: string;
+  description: string;
+  date: Date;
+  sportType: mongoose.Types.ObjectId;
+  venue: mongoose.Types.ObjectId;
+  maxPlayers: number;
+  hostId: mongoose.Types.ObjectId;
+}
 
-export const activitySchema = z.object({
-    title: z.string().min(1),
-    description: z.string().max(200).optional(),
-    date: z.string().datetime(),
-    sportType: z.string(),
-    venue: objectId,
-    maxPlayers: z.number().min(1), //maxPlayers doesn't include the host
-    hostId: objectId
-})
+const activitySchema = new Schema<IActivity>(
+  {
+    title: {
+      type: String,
+      required: [true, "Add activity title"],
+      maxlength: [50, "Title can't be more than 50 characters"]
+    },
+    description: {
+      type: String,
+      maxlength: [200, "Description can't be mroe than 200 characters"]
+    },
+    date: {
+      type: Date,
+      default: Date.now
+    },
+    sportType: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "SportType",
+      required: true
+    },
+    venue: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Venue",
+      required: true
+    },
+    maxPlayers: {
+      type: Number,
+      min: 0
+    },
+    hostId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true
+    }
+  },
+  {
+    timestamps: true
+  }
+);
 
-export type Activity = z.infer<typeof activitySchema> & {
-    _id?: ObjectId
-};
+export default mongoose.model<IActivity>("Activity", activitySchema);
+
+

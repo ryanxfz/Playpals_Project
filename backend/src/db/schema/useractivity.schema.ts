@@ -1,15 +1,24 @@
-import { z } from 'zod';
-import { ObjectId } from 'mongodb';
+import mongoose, { Schema } from "mongoose";
 
-const objectId = z.custom<ObjectId>((val) => val instanceof ObjectId, {
-  message: "Invalid ObjectId"
-});
+export interface IUserActivity {
+  userId: mongoose.Types.ObjectId;
+  activityId: mongoose.Types.ObjectId;
+}
 
-export const userActivitySchema = z.object({
-    userId: objectId,
-    activityId: objectId
-})
+const userActivitySchema = new Schema<IUserActivity>(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: [true, "Add userId"],
+    },
+    activityId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: [true, "Add activityId"]
+    },
+  },
+  {
+    timestamps: true
+  }
+);
 
-export type UserActivity = z.infer<typeof userActivitySchema> & {
-    _id?: ObjectId
-};
+export default mongoose.model<IUserActivity>("UserActivity", userActivitySchema);

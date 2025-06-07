@@ -1,5 +1,4 @@
 import express, { Request, Response } from "express";
-import { getDb } from "./db/connection";
 import activityRoutes from "./db/routes/activity.route";
 import sportTypeRoutes from "./db/routes/sporttype.route";
 import userRoutes from "./db/routes/user.route";
@@ -37,28 +36,6 @@ app.use("/api/venue", venueRoutes);
 app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error(err.stack);
   res.status(500).json({ error: "Something went wrong!" });
-});
-
-
-// Test MongoDB connection
-app.get("/db-test", async (req: Request, res: Response) => {
-  try {
-    const db = await getDb("admin");
-    
-    await db.command({ ping: 1 });
-    
-    res.json({ 
-      success: true,
-      message: "MongoDB connection successful!" 
-    });
-  } catch (error) {
-    console.error("Database connection failed:", error);
-    res.status(500).json({
-      success: false,
-      message: "Failed to connect to MongoDB",
-      error: error instanceof Error ? error.message : String(error)
-    });
-  }
 });
 
 app.listen(PORT, () => {

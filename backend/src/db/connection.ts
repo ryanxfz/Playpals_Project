@@ -1,57 +1,44 @@
-import { MongoClient, ServerApiVersion } from 'mongodb';
+import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 
 // Load environment variables
 dotenv.config();
 
-const uri = process.env.DATABASE_URI;
+const uri = process.env.DATABASE_URI ?? "";
 export const DATABASE_NAME = process.env.DATABASE_NAME || 'playpals';
 
 if (!uri) {
   throw new Error('Please define DATABASE_URI in .env file');
 }
 
-// Create a MongoClient with a MongoClientOptions object to set the Stable API version
-const client = new MongoClient(uri, {
-  serverApi: {
-    version: ServerApiVersion.v1,
-    strict: true,
-    deprecationErrors: true,
-  }
-});
-
-let clientPromise: Promise<MongoClient>;
-
-// Initialize connection
-async function connect() {
+// Connect to MongoDB using Mongoose
+export async function connectToMongoDB() {
   try {
-    if (!clientPromise) {
-      clientPromise = client.connect();
-      
-      // Verify connection works
-      const connectedClient = await clientPromise;
-      await connectedClient.db("admin").command({ ping: 1 });
-      console.log("Successfully connected to MongoDB!");
+    if (mongoose.connection.readyState === 0) {
+      await mongoose.connect(uri, {
+        dbName: DATABASE_NAME,
+      });
+      console.log('Successfully connected to MongoDB with Mongoose!');
     }
-    return clientPromise;
+    return mongoose.connection;
   } catch (error) {
-    console.error("Error connecting to MongoDB:", error);
+    console.error('Error connecting to MongoDB:', error);
     throw error;
   }
 }
 
-// Get a database instance
-export async function getDb(dbName: string) {
-  const connectedClient = await connect();
-  return connectedClient.db(dbName);
+// Close connection
+export async function closeMongoDB() {
+  try {
+    await mongoose.connection.close();
+    console.log('MongoDB connection closed');
+  } catch (error) {
+    console.error('Error closing MongoDB connection:', error);
+    throw error;
+  }
 }
 
-// Get a collection from a specific database
-export async function getCollection(dbName: string, collectionName: string) {
-  const db = await getDb(dbName);
-  return db.collection(collectionName);
-}
+// Initialize connection
+connectToMongoDB().catch(console.dir);
 
-connect().catch(console.dir);
-
-export default client;
+export default mongoose;

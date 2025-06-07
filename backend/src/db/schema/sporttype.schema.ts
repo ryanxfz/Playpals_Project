@@ -1,10 +1,21 @@
-import { z } from "zod"; 
-import { ObjectId } from 'mongodb';
+import mongoose, { Schema } from "mongoose";
 
-export const sportTypeSchema = z.object({
-    sportName: z.string().min(1),
-})
+export interface ISportType {
+  sportName: string;
+}
 
-export type SportType = z.infer<typeof sportTypeSchema> & {
-    _id?: ObjectId
-};
+const sportTypeSchema = new Schema<ISportType>(
+  {
+    sportName: {
+      type: String,
+      required: [true, "Add sport type name"],
+      maxlength: [50, "Sport name can't be more than 50 characters"]
+    },
+  },
+  {
+    timestamps: true
+  }
+);
+
+export default mongoose.model<ISportType>("SportType", sportTypeSchema);
+

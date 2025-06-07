@@ -1,17 +1,42 @@
-import { z } from "zod"; 
-import { ObjectId } from 'mongodb';
+import mongoose, { Schema } from "mongoose";
 
-const objectId = z.custom<ObjectId>((val) => val instanceof ObjectId, {
-  message: "Invalid ObjectId"
-});
+export interface IUser {
+  name: string;
+  email: string;
+  password: string;
+  bio: string;
+  interests: mongoose.Types.ObjectId[];
+}
 
-export const userSchema = z.object({
-    name: z.string().min(1),
-    email: z.string().email(), // Email formatting rules enforced by Gmail
-    bio: z.string().optional(),
-    interests: objectId.array().optional()
-})
+const userSchema = new Schema<IUser>(
+  {
+    name: {
+      type: String,
+      required: [true, "Add username"],
+    },
+    email: {
+      type: String,
+      required: true
+    },
+    password: {
+      type: String,
+      required: true
+    },
+    bio: {
+      type: String,
+      required: false,
+      maxlength: 200
+    },
+    interests: {
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: "SportType",
+      required: false
+    },
+  },
+  {
+    timestamps: true
+  }
+);
 
-export type User = z.infer<typeof userSchema> & {
-    _id?: ObjectId
-};
+export default mongoose.model<IUser>("User", userSchema);
+

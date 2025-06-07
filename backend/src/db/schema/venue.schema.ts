@@ -1,17 +1,46 @@
-import { z } from "zod"; 
-import { ObjectId } from 'mongodb';
+import mongoose, { Schema } from "mongoose";
 
-export const geoPointSchema = z.object({
-    latitude: z.number().min(-90).max(90),
-    longitude: z.number().min(-180).max(180),
-})
+export interface IGeoPoint {
+  latitude: number;
+  longitude: number;
+}
+export interface IVenue {
+  name: string;
+  address: string;
+  location: IGeoPoint;
+}
 
-export const venueSchema = z.object({
-    name: z.string().min(1),
-    address: z.string(),
-    location: geoPointSchema
-})
+const geoPointSchema = new mongoose.Schema<IGeoPoint>({
+    latitude: {
+        type: Number,
+        required: true,
+        min: -90,
+        max: 90
+    },
+    longitude: {
+        type: Number,
+        required: true,
+        min: -180,
+        max: 180
+    }
+}, {_id: false});
 
-export type Venue = z.infer<typeof venueSchema> & {
-    _id?: ObjectId
-};
+const venueSchema = new mongoose.Schema<IVenue>({
+  name: {
+    type: String,
+    required: true,
+    minlength: 1
+  },
+  address: {
+    type: String,
+    required: true
+  },
+  location: {
+    type: geoPointSchema,
+    required: true
+  }
+}, {
+  timestamps: true
+});
+
+export const VenueModel = mongoose.model<IVenue>('Venue', venueSchema);
