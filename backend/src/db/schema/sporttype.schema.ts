@@ -17,5 +17,5 @@ const sportTypeSchema = new Schema<ISportType>(
   }
 );
 
-export const SportTypeModel = mongoose.model<ISportType>("SportType", sportTypeSchema);
+export const SportTypeModel = mongoose.model<ISportType>("SportType", sportTypeSchema, "SportType");
 

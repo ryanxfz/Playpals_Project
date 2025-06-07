@@ -50,6 +50,6 @@ const activitySchema = new Schema<IActivity>(
   }
 );
 
-export const ActivityModel = mongoose.model<IActivity>("Activity", activitySchema);
+export const ActivityModel = mongoose.model<IActivity>("Activity", activitySchema, "Activity");
 
 

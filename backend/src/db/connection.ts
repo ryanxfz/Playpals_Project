@@ -15,10 +15,10 @@ if (!uri) {
 export async function connectToMongoDB() {
   try {
     if (mongoose.connection.readyState === 0) {
-      await mongoose.connect(uri, {
-        dbName: DATABASE_NAME,
-      });
+      await mongoose.connect(uri);
       console.log('Successfully connected to MongoDB with Mongoose!');
+      console.log(`Database: ${DATABASE_NAME}`);
+      console.log(`Connection state: ${mongoose.connection.readyState}`);
     }
     return mongoose.connection;
   } catch (error) {
@@ -26,6 +26,19 @@ export async function connectToMongoDB() {
     throw error;
   }
 }
+
+// Handle connection events
+mongoose.connection.on('connected', () => {
+  console.log('Mongoose connected to MongoDB');
+});
+
+mongoose.connection.on('error', (err) => {
+  console.error('Mongoose connection error:', err);
+});
+
+mongoose.connection.on('disconnected', () => {
+  console.log('Mongoose disconnected from MongoDB');
+});
 
 // Close connection
 export async function closeMongoDB() {
@@ -37,8 +50,5 @@ export async function closeMongoDB() {
     throw error;
   }
 }
-
-// Initialize connection
-connectToMongoDB().catch(console.dir);
 
 export default mongoose;

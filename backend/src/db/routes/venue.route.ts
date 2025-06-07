@@ -3,8 +3,8 @@ import {
     createVenue,
     getAllVenues,
     getVenueById,
-    getVenueByNameContains,
-    getVenueByAddressContains,
+    getVenuesByNameContains,
+    getVenuesByAddressContains,
     updateVenue,
     deleteVenue
 } from '../repository/venue.repository';
@@ -44,7 +44,7 @@ router.get("/name", async (req: Request, res: Response) => {
     if (!name) {
       res.status(200).status(400).json({ error: "Name query parameter is required" });
     }
-    const venues = await getVenueByNameContains(name);
+    const venues = await getVenuesByNameContains(name);
     res.json(venues);
   } catch (error) {
     console.error("Error searching venues:", error);
@@ -61,7 +61,7 @@ router.get("/address", async (req: Request, res: Response) => {
     if (!name) {
       res.status(200).status(400).json({ error: "Address query parameter is required" });
     }
-    const venues = await getVenueByAddressContains(name);
+    const venues = await getVenuesByAddressContains(name);
     res.json(venues);
   } catch (error) {
     console.error("Error searching venues:", error);

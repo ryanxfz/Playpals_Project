@@ -43,4 +43,4 @@ const venueSchema = new mongoose.Schema<IVenue>({
   timestamps: true
 });
 
-export const VenueModel = mongoose.model<IVenue>('Venue', venueSchema);
+export const VenueModel = mongoose.model<IVenue>('Venue', venueSchema, "Venue");
