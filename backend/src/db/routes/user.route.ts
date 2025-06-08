@@ -1,32 +1,25 @@
 import express, { Request, Response } from "express";
 import {createUser} from "../repository/user.repository";
-import { DATABASE_NAME, getCollection } from "../connection";
 import { comparePasswords, hashPassword } from "../../utils/password";
 import { error } from "console";
 import { signJwt } from "../../utils/jwt";
+import { UserModel } from "../schema/user.schema";
 
 const router = express.Router();
 
 router.post("/register", async (req: Request, res: Response) =>{
     try{
         const {email, name, password} = req.body;
-        const usersCollection = await getCollection(DATABASE_NAME, "User");
-        const existing = await usersCollection.findOne({ email });
+        const existing = await UserModel.findOne({ email });
     
         if (existing) {
             res.status(400).json({ error: "User already exists" });
             return;
         }
         const hashedPassword = await hashPassword(password);
-        const newUser = { email, name, password: hashedPassword };
-
-        const savedUser = await createUser(newUser);
-        res.status(200).json({
-            _id: savedUser._id, 
-            email: savedUser.email, 
-            name: savedUser.name, 
-            password: savedUser.password
-        })
+        const newUser = new UserModel({ email, name, password: hashedPassword });
+        const result = await createUser(newUser);
+        res.status(201).json({result})
     }
     catch(error){
         console.error("Registration error:", error);
@@ -36,8 +29,7 @@ router.post("/register", async (req: Request, res: Response) =>{
 router.post("/login", async (req: Request, res: Response)=>{
     try{
         const {email, password} = req.body;
-        const usersCollection = await getCollection(DATABASE_NAME, "User");
-        const user = await usersCollection.findOne({ email });
+        const user = await UserModel.findOne({ email });
 
         //compare password 
         if(!user || !(await comparePasswords(password, user.password))){

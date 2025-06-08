@@ -22,25 +22,7 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/components/ui/avatar";
-
-interface registerDTO{
-  email: string,
-  name: string,
-  password: string
-}
-async function register(data: registerDTO): Promise<void> {
-  const res = await fetch('/api/user/register', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  });
-  if (!res.ok) {
-    const error = await res.json();
-    throw new Error(error.message || 'Registering failed');
-  }
-}
+import { userService } from "@/services/user.service";
 
 export default function AuthenticationItems() {
   const auth = useAuth();
@@ -70,7 +52,7 @@ export default function AuthenticationItems() {
     e.preventDefault();
     try {
       if (dialogType === signUpLabel) {
-        await register(formData);
+        await userService.createUser(formData);
         toast.success("Registration successful! You can now log in.");
         setDialogOpen(false);
       }

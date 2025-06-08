@@ -1,13 +1,8 @@
-import { userSchema, User } from '../schema/user.schema';
-import { getCollection, DATABASE_NAME } from '../connection'
+import { UserModel, IUser } from '../schema/user.schema';
 import { ObjectId } from "mongodb"
 
-export async function createUser(input: unknown): Promise<User> {
-    const parsed = userSchema.parse(input);
-    const users = await getCollection(DATABASE_NAME, "User");
-    const result = await users.insertOne(parsed);
-    return {
-        ...parsed,
-        _id: result.insertedId
-    }
+export async function createUser(input: unknown): Promise<IUser> {
+    const user = new UserModel(input as any);
+    const savedUser = await user.save();
+    return savedUser;
 }

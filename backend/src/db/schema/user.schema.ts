@@ -1,14 +1,41 @@
-import { z } from "zod"; 
-import { ObjectId } from 'mongodb';
+import mongoose, { Schema } from "mongoose";
 
-export const userSchema = z.object({
-  name: z.string().min(1),
-  email: z.string().email(),
-  password: z.string().min(6), // ensure password is validated
-  bio: z.string().optional(),
-  interests: z.string().array().optional()
-})
+export interface IUser {
+  name: string;
+  email: string;
+  password: string;
+  bio: string;
+  interests: mongoose.Types.ObjectId[];
+}
 
-export type User = z.infer<typeof userSchema> & {
-    _id?: ObjectId
-};
+const userSchema = new Schema<IUser>(
+  {
+    name: {
+      type: String,
+      required: [true, "Add username"],
+    },
+    email: {
+      type: String,
+      required: true
+    },
+    password: {
+      type: String,
+      required: true
+    },
+    bio: {
+      type: String,
+      required: false,
+      maxlength: 200
+    },
+    interests: {
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: "SportType",
+      required: false
+    },
+  },
+  {
+    timestamps: true
+  }
+);
+
+export const UserModel = mongoose.model<IUser>("User", userSchema, "User");
