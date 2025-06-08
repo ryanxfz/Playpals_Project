@@ -1,10 +1,12 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import MainFrame from "@/common/layout/MainFrame";
 import { routes } from "@/constants";
+import { AuthProvider } from "./authContext.tsx";
 
 function App() {
   return (
     <BrowserRouter>
+    <AuthProvider>
       <Routes>
         <Route path="/" element={<MainFrame />}>
           {Object.entries(routes).map(([key, route]) => {
@@ -19,6 +21,7 @@ function App() {
           })}
         </Route>
       </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

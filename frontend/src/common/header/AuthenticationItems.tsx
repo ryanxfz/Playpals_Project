@@ -13,8 +13,15 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
+import { useAuth } from "@/authContext";
+import { toast } from "sonner";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
 
 interface registerDTO{
   email: string,
@@ -31,12 +38,12 @@ async function register(data: registerDTO): Promise<void> {
   });
   if (!res.ok) {
     const error = await res.json();
-    throw new Error(error.message || 'Failed to create trip');
+    throw new Error(error.message || 'Registering failed');
   }
 }
 
 export default function AuthenticationItems() {
-  //for current route
+  const auth = useAuth();
   const location = useLocation();
   const signInLabel = authenticationItems[0].label;
   const signUpLabel = authenticationItems[1].label;
@@ -47,6 +54,9 @@ export default function AuthenticationItems() {
     name: "",
     password: ""
   });
+  useEffect(() => {
+  console.log("Auth state changed:", auth.isAuthenticated, auth.user);
+}, [auth.isAuthenticated, auth.user]);
   // Handle input changes
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -61,18 +71,29 @@ export default function AuthenticationItems() {
     try {
       if (dialogType === signUpLabel) {
         await register(formData);
+        toast.success("Registration successful! You can now log in.");
         setDialogOpen(false);
       }
       else if (dialogType === signInLabel) {
-        console.log("Signing in with:", {
+        const res = await fetch('/api/user/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           email: formData.email,
-          password: formData.password
-        });
+          password: formData.password,
+        }),
+      });
+      if (!res.ok) throw new Error('Login failed');
+
+      const data = await res.json();
+      auth.login(data.token, { email: data.email, name: data.name });
+      setDialogOpen(false);
+      toast.success(`Welcome back, ${data.name}`);
       }
     } catch (err) {
       if (err instanceof Error) {
-        console.log(err);
-      } 
+        toast.error(err.message || "Something went wrong.");
+      }
     }
   };
 
@@ -86,12 +107,27 @@ export default function AuthenticationItems() {
       password: ""
     });
   };
+    if (auth.isAuthenticated) {
+    return (
+      <div className="flex items-center gap-3">
+        <Avatar>
+          <AvatarImage src="https://github.com/shadcn.png" />
+          <AvatarFallback>
+            {auth.user?.name ? auth.user.name[0] : 'U'}
+          </AvatarFallback>
+        </Avatar>
+            <Button variant="outline" size="sm" onClick={auth.logout}>
+              Logout
+          </Button>
+      </div>
+    );
+  }
   return (
     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
       <div className="flex items-center space-x-3">
         {authenticationItems.map((item) => (
-          <DialogTrigger asChild>
-            <Button key={item.href} asChild variant={item.variant} size={"sm"}>
+          <DialogTrigger key={item.href} asChild>
+            <Button  asChild variant={item.variant} size={"sm"}>
               <Link to={location.pathname} onClick={() => handleOpen(item.label)}>
                 {item.label}
               </Link>
@@ -161,7 +197,7 @@ export default function AuthenticationItems() {
             <DialogClose asChild>
               <Button variant="outline">Cancel</Button>
             </DialogClose>
-            <Button type="submit" onClick={handleSubmit}>
+            <Button type="submit" onClick={handleSubmit} >
               {dialogType == signInLabel ? signInLabel : signUpLabel}
             </Button>
           </DialogFooter>

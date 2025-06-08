@@ -45,7 +45,7 @@ router.post("/login", async (req: Request, res: Response)=>{
             return;
         }
         const token = signJwt({ email: user.email, id: user._id }, "1h");
-        res.status(200).json({_token: token});
+        res.status(200).json({_token: token, email: email, name: user.name});
     }catch(error){
         console.error("Login error:", error);
         res.status(500).json({ error: "Login failed" });
