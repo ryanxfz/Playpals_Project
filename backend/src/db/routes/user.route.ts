@@ -1,4 +1,8 @@
 import express, { Request, Response } from "express";
+import { comparePasswords, hashPassword } from "../../utils/password";
+import { error } from "console";
+import { signJwt } from "../../utils/jwt";
+import { UserModel } from "../schema/user.schema";
 import {
     createUser,
     getAllUsers,
@@ -10,17 +14,43 @@ import {
 const router = express.Router();
 
 // Create a user
-router.post("/", async (req: Request, res: Response) => {
-    try {
-        const result = await createUser(req.body);
-        res.status(201).json(result);
-    } catch (error) {
-        console.error("Error creating user");
-        res.status(400).json({
-            error: error instanceof Error ? error.message: "Failed to create a user"
-        });
+router.post("/register", async (req: Request, res: Response) =>{
+  try{
+    const {email, name, password} = req.body;
+    const existing = await UserModel.findOne({ email });
+    
+    if (existing) {
+        res.status(400).json({ error: "User already exists" });
+        return;
     }
-});
+    const hashedPassword = await hashPassword(password);
+    const newUser = new UserModel({ email, name, password: hashedPassword });
+    const result = await createUser(newUser);
+    res.status(201).json({result})
+}
+catch(error){
+    console.error("Registration error:", error);
+    res.status(500).json({ error: "Registration failed" });
+  }
+})
+
+router.post("/login", async (req: Request, res: Response)=>{
+  try{
+    const {email, password} = req.body;
+    const user = await UserModel.findOne({ email });
+
+    //compare password 
+    if(!user || !(await comparePasswords(password, user.password))){
+        res.status(400).json({error: "invalid credentials"})
+        return;
+    }
+    const token = signJwt({ email: user.email, id: user._id }, "1h");
+    res.status(200).json({_token: token, email: email, name: user.name});
+}catch(error){
+    console.error("Login error:", error);
+    res.status(500).json({ error: "Login failed" });
+  }
+})
 
 // Get all users
 router.get("/", async (_req: Request, res: Response) => {

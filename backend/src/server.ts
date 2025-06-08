@@ -43,6 +43,7 @@ app.get("/db-test", async (req: Request, res: Response) => {
   }
 });
 
+
 // Setup Swagger documentation
 setupSwagger(app);
 

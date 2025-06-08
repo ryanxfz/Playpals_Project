@@ -12,7 +12,7 @@ export interface IUser {
 export const userService = {
   // Create user
   async createUser(user: Omit<IUser, '_id' | 'createdAt' | 'updatedAt'>): Promise<IUser> {
-    const response = await fetch(`${API_BASE_URL}/user`, {
+    const response = await fetch(`${API_BASE_URL}/user/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(user),
@@ -20,7 +20,6 @@ export const userService = {
     if (!response.ok) throw new Error('Failed to create user');
     return response.json();
   },
-
   // Get all users
   async getAllUsers(): Promise<IUser[]> {
     const response = await fetch(`${API_BASE_URL}/user`);
