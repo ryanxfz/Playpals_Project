@@ -6,7 +6,6 @@ import sportTypeRoutes from "./db/routes/sporttype.route";
 import userRoutes from "./db/routes/user.route";
 import userActivityRoutes from "./db/routes/useractivity.route";
 import venueRoutes from "./db/routes/venue.route";
-import authRouter from "./db/routes/auth.routes";
 
 const app = express();
 const PORT: number = Number(process.env.PORT) || 3000;
