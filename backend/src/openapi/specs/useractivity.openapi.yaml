@@ -1,0 +1,309 @@
+paths:
+  /api/useractivity:
+    get:
+      tags:
+        - User Activities
+      summary: Get all user activities
+      description: Retrieve a list of all user-activity relationships
+      responses:
+        '200':
+          description: Successfully retrieved user activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserActivity'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    post:
+      tags:
+        - User Activities
+      summary: Create a new user activity
+      description: Join a user to an activity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserActivityRequest'
+      responses:
+        '201':
+          description: User activity created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserActivity'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/useractivity/user/{userid}:
+    get:
+      tags:
+        - User Activities
+      summary: Get all joined activities for a user
+      description: Retrieve all activities that a specific user has joined
+      parameters:
+        - name: userid
+          in: path
+          required: true
+          description: User ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully retrieved joined activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+        '404':
+          description: Joined activities not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/useractivity/activity/{activityid}:
+    get:
+      tags:
+        - User Activities
+      summary: Get all joined users for an activity
+      description: Retrieve all users that have joined a specific activity
+      parameters:
+        - name: activityid
+          in: path
+          required: true
+          description: Activity ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully retrieved joined users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '404':
+          description: Joined users not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/useractivity/{userId}/{activityId}:
+    delete:
+      tags:
+        - User Activities
+      summary: Remove user from activity
+      description: Remove a user from an activity (leave activity)
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: User ID
+          schema:
+            type: string
+        - name: activityId
+          in: path
+          required: true
+          description: Activity ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: User removed from activity successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "User removed from activity successfully"
+        '404':
+          description: User activity not found or already deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    UserActivity:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: UserActivity ID
+        userId:
+          type: string
+          description: User ID
+        activityId:
+          type: string
+          description: Activity ID
+        joinedAt:
+          type: string
+          format: date-time
+          description: When the user joined the activity
+        status:
+          type: string
+          enum: [joined, cancelled, completed]
+          description: Status of the user's participation
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateUserActivityRequest:
+      type: object
+      required:
+        - userId
+        - activityId
+      properties:
+        userId:
+          type: string
+          description: User ID
+        activityId:
+          type: string
+          description: Activity ID
+        status:
+          type: string
+          enum: [joined, cancelled, completed]
+          description: Status of the user's participation
+          default: joined
+
+    Activity:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: Activity ID
+        name:
+          type: string
+          description: Activity name
+        description:
+          type: string
+          description: Activity description
+        sportType:
+          type: string
+          description: Type of sport
+        hostId:
+          type: string
+          description: ID of the activity host
+        venue:
+          type: object
+          properties:
+            name:
+              type: string
+            address:
+              type: string
+            coordinates:
+              type: object
+              properties:
+                lat:
+                  type: number
+                lng:
+                  type: number
+        dateTime:
+          type: string
+          format: date-time
+          description: Activity date and time
+        maxParticipants:
+          type: integer
+          description: Maximum number of participants
+        currentParticipants:
+          type: integer
+          description: Current number of participants
+        status:
+          type: string
+          enum: [active, cancelled, completed]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: User ID
+        email:
+          type: string
+          format: email
+          description: User email address
+        name:
+          type: string
+          description: User full name
+        username:
+          type: string
+          description: Unique username
+        profilePicture:
+          type: string
+          description: URL to user's profile picture
+        bio:
+          type: string
+          description: User biography
+        preferences:
+          type: object
+          properties:
+            sports:
+              type: array
+              items:
+                type: string
+              description: Preferred sports
+            location:
+              type: string
+              description: Preferred location
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message

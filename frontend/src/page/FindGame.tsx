@@ -1,3 +1,181 @@
-export default function FindGame() {
-  return <div>This for finding a game.</div>;
+import { useEffect, useState } from "react";
+import MapComponent from "../common/MapComponent";
+import ActivityCard from "@/find/ActivityCard";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
+interface Activity {
+  id: string;
+  name: string;
+  longitude: number;
+  latitude: number;
+  color?: string;
+  description?: string;
+  time?: Date;
+  sport?: string;
+  maxPlayers?: number;
+  hostId?: string;
+  venue?: string;
+}
+
+export default function FindGames() {
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [mapViewState, setMapViewState] = useState({
+    longitude: 8.6512, // default di lui
+    latitude: 49.8728, // default di lui
+    zoom: 13,
+  });
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    // mocked data
+    const fetchActivities = async () => {
+      const data = [
+        {
+          id: "1",
+          name: "Long Run",
+          longitude: 10.0,
+          latitude: 51.0,
+          color: "green",
+          description: "A 10km long run, pace 6:30min/km",
+          time: new Date("2025-06-05T17:00"),
+          sport: "Running",
+          maxPlayers: 10,
+          hostId: "user123",
+        },
+        {
+          id: "2",
+          name: "City Courts Doubles",
+          longitude: 10.5,
+          latitude: 51.5,
+          color: "blue",
+          description:
+            "Looking for a partner for doubles tennis. Beginners welcome!",
+          time: new Date("2025-06-06T09:00"),
+          sport: "Tennis",
+          maxPlayers: 2,
+          hostId: "user456",
+        },
+        {
+          id: "3",
+          name: "Downtown Court 3v3",
+          longitude: 11.0,
+          latitude: 52.0,
+          color: "purple",
+          description:
+            "3v3 basketball game at the downtown court. All skill levels welcome.",
+          time: new Date("2025-06-06T19:30"),
+          sport: "Basketball",
+          maxPlayers: 6,
+          hostId: "user789",
+        },
+        {
+          id: "4",
+          name: "Spikeball",
+          longitude: 8.557239319175311,
+          latitude: 49.861905385788866,
+          color: "orange",
+          sport: "Spikeball",
+          time: new Date("2025-06-07T15:00"),
+          maxPlayers: 4,
+          description: "Spikeball game at my backyard, bring your own ball",
+        },
+        {
+          id: "5",
+          name: "Spikeball",
+          longitude: 8.557239319175311,
+          latitude: 49.861905385788866,
+          color: "orange",
+          sport: "Spikeball",
+          time: new Date("2025-06-07T15:00"),
+          maxPlayers: 4,
+          description: "Spikeball game at my backyard, bring your own ball",
+        },
+        {
+          id: "6",
+          name: "Spikeball",
+          longitude: 8.557239319175311,
+          latitude: 49.861905385788866,
+          color: "orange",
+          sport: "Spikeball",
+          time: new Date("2025-06-07T15:00"),
+          maxPlayers: 4,
+          description: "Spikeball game at my backyard, bring your own ball",
+        },
+      ];
+      setActivities(data);
+    };
+
+    fetchActivities();
+  }, []);
+
+  const markers = activities.map((activity) => ({
+    longitude: activity.longitude,
+    latitude: activity.latitude,
+    color: activity.color,
+    label: activity.name,
+    description: activity.description,
+  }));
+
+  const handleCardClick = (longitude: number, latitude: number) => {
+    setMapViewState((prevState) => ({
+      ...prevState,
+      longitude,
+      latitude,
+    }));
+  };
+
+  const filteredActivities = activities.filter(
+    (activity) =>
+      activity.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      activity.sport?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Header Section */}
+      <div className="flex flex-row justify-between items-start">
+        <div>
+          <h1 className="text-2xl font-bold mb-2">Find Local Games</h1>
+          <p className="text-sm text-gray-600 mb-4">
+            Browse and join sports games happening around you.
+          </p>
+        </div>
+
+        {/* Search Bar */}
+        <div className="w-80">
+          <Input
+            type="text"
+            placeholder="Search by sport type, name"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="focus-visible:border-transparent"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-row gap-6">
+        <div className="flex-1">
+          <MapComponent markers={markers} {...mapViewState} />
+        </div>
+
+        <div className="w-80 flex flex-col">
+          <h2 className="text-lg font-bold mb-4">Games Nearby</h2>
+          <ScrollArea style={{ maxHeight: "calc(100vh - 300px)" }}>
+            <div className="flex flex-col gap-4 pr-4">
+              {filteredActivities.map((activity) => (
+                <ActivityCard
+                  key={activity.id}
+                  activity={activity}
+                  onClick={() =>
+                    handleCardClick(activity.longitude, activity.latitude)
+                  }
+                />
+              ))}
+            </div>
+          </ScrollArea>
+        </div>
+      </div>
+    </div>
+  );
 }

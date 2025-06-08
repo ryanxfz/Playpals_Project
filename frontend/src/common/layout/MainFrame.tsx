@@ -15,9 +15,11 @@ export default function MainFrame() {
       <AppShellMain paddingTop={80} paddingX="px-12">
         <Outlet />
       </AppShellMain>
+
       {/* <AppShellFooter>
         <div>Hello</div>
       </AppShellFooter> */}
+
     </AppShell>
   );
 }

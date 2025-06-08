@@ -1,6 +1,12 @@
 import express, { Request, Response } from "express";
 import { connectToMongoDB } from "./db/connection";
+import { setupSwagger } from "./openapi/swagger.config";
+import activityRoutes from "./db/routes/activity.route";
+import sportTypeRoutes from "./db/routes/sporttype.route";
 import userRoutes from "./db/routes/user.route";
+import userActivityRoutes from "./db/routes/useractivity.route";
+import venueRoutes from "./db/routes/venue.route";
+import authRouter from "./db/routes/auth.routes";
 
 const app = express();
 const PORT: number = Number(process.env.PORT) || 3000;
@@ -38,13 +44,24 @@ app.get("/db-test", async (req: Request, res: Response) => {
   }
 });
 
+
+// Setup Swagger documentation
+setupSwagger(app);
+
+// Routes list
+app.use("/api/activity", activityRoutes);
+app.use("/api/sporttype", sportTypeRoutes);
 app.use("/api/user", userRoutes);
+app.use("/api/useractivity", userActivityRoutes);
+app.use("/api/venue", venueRoutes);
 
 // Error handling middleware
 app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error(err.stack);
   res.status(500).json({ error: "Something went wrong!" });
 });
+
+// Start server only after MongoDB connection
 async function startServer() {
   try {
     // Wait for MongoDB connection
