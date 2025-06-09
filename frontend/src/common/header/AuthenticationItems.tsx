@@ -17,11 +17,7 @@ import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
 import { useAuth } from "@/authContext";
 import { toast } from "sonner";
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { userService } from "@/services/user.service";
 
 export default function AuthenticationItems() {
@@ -34,17 +30,17 @@ export default function AuthenticationItems() {
   const [formData, setFormData] = useState({
     email: "",
     name: "",
-    password: ""
+    password: "",
   });
   useEffect(() => {
-  console.log("Auth state changed:", auth.isAuthenticated, auth.user);
-}, [auth.isAuthenticated, auth.user]);
+    console.log("Auth state changed:", auth.isAuthenticated, auth.user);
+  }, [auth.isAuthenticated, auth.user]);
   // Handle input changes
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: value,
     }));
   };
   // Handle form submission
@@ -55,22 +51,21 @@ export default function AuthenticationItems() {
         await userService.createUser(formData);
         toast.success("Registration successful! You can now log in.");
         setDialogOpen(false);
-      }
-      else if (dialogType === signInLabel) {
-        const res = await fetch('/api/user/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-        }),
-      });
-      if (!res.ok) throw new Error('Login failed');
+      } else if (dialogType === signInLabel) {
+        const res = await fetch("/api/user/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: formData.email,
+            password: formData.password,
+          }),
+        });
+        if (!res.ok) throw new Error("Login failed");
 
-      const data = await res.json();
-      auth.login(data.token, { email: data.email, name: data.name });
-      setDialogOpen(false);
-      toast.success(`Welcome back, ${data.name}`);
+        const data = await res.json();
+        auth.login(data.token, { email: data.email, name: data.name });
+        setDialogOpen(false);
+        toast.success(`Welcome back, ${data.name}`);
       }
     } catch (err) {
       if (err instanceof Error) {
@@ -86,31 +81,34 @@ export default function AuthenticationItems() {
     setFormData({
       email: "",
       name: "",
-      password: ""
+      password: "",
     });
   };
-    if (auth.isAuthenticated) {
+  if (auth.isAuthenticated) {
     return (
       <div className="flex items-center gap-3">
         <Avatar>
           <AvatarImage src="https://github.com/shadcn.png" />
           <AvatarFallback>
-            {auth.user?.name ? auth.user.name[0] : 'U'}
+            {auth.user?.name ? auth.user.name[0] : "U"}
           </AvatarFallback>
         </Avatar>
-            <Button variant="outline" size="sm" onClick={auth.logout}>
-              Logout
-          </Button>
+        <Button variant="outline" size="sm" onClick={auth.logout}>
+          Logout
+        </Button>
       </div>
     );
   }
   return (
     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
       <div className="flex items-center space-x-3">
-        {authenticationItems.map((item) => (
-          <DialogTrigger key={item.href} asChild>
-            <Button  asChild variant={item.variant} size={"sm"}>
-              <Link to={location.pathname} onClick={() => handleOpen(item.label)}>
+        {authenticationItems.map((item, index) => (
+          <DialogTrigger key={index} asChild>
+            <Button asChild variant={item.variant} size={"sm"}>
+              <Link
+                to={location.pathname}
+                onClick={() => handleOpen(item.label)}
+              >
                 {item.label}
               </Link>
             </Button>
@@ -169,7 +167,7 @@ export default function AuthenticationItems() {
                   type="button"
                   onClick={() => setDialogType(signUpLabel)}
                   className="text-primary underline hover:opacity-80"
-                  >
+                >
                   Sign up now
                 </button>
               </div>
@@ -179,7 +177,7 @@ export default function AuthenticationItems() {
             <DialogClose asChild>
               <Button variant="outline">Cancel</Button>
             </DialogClose>
-            <Button type="submit" onClick={handleSubmit} >
+            <Button type="submit" onClick={handleSubmit}>
               {dialogType == signInLabel ? signInLabel : signUpLabel}
             </Button>
           </DialogFooter>
