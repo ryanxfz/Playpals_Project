@@ -1,55 +1,66 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { authApi } from "@/api/auth.api";
 
 interface User {
+  _id?: string;
   email: string;
   name: string;
 }
+
 interface AuthContextType {
   user: User | null;
   token: string | null;
   login: (token: string, user: User) => void;
   logout: () => void;
   isAuthenticated: boolean;
+  isLoading: boolean;
 }
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
-  // Load from localStorage on mount
+  // Use TanStack Query to get current user
+  const { data: user, isLoading } = useQuery({
+    queryKey: ["user", "current"],
+    queryFn: () => authApi.getCurrentUser(token!),
+    enabled: !!token,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Load token from localStorage on mount
   useEffect(() => {
     const storedToken = localStorage.getItem("token");
-    const storedUser = localStorage.getItem("user");
-
-    if (storedToken && storedUser) {
+    if (storedToken) {
       setToken(storedToken);
-      setUser(JSON.parse(storedUser));
     }
   }, []);
 
   const login = (newToken: string, userInfo: User) => {
     setToken(newToken);
-    setUser(userInfo);
     localStorage.setItem("token", newToken);
-    localStorage.setItem("user", JSON.stringify(userInfo));
+
+    queryClient.setQueryData(["user", "current"], userInfo);
   };
 
   const logout = () => {
     setToken(null);
-    setUser(null);
     localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    queryClient.clear();
   };
 
   return (
     <AuthContext.Provider
       value={{
-        user,
+        user: user || null,
         token,
         login,
         logout,
-        isAuthenticated: !!token,
+        isAuthenticated: !!token && !!user,
+        isLoading,
       }}
     >
       {children}
@@ -57,7 +68,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Hook to use AuthContext
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

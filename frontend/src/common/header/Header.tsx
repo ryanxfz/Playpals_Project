@@ -1,7 +1,7 @@
 import PlayPalsLogo from "@/assets/PlayPals.png";
 import NavItems from "./NavItems";
 import { Link } from "react-router-dom";
-import AuthenticationItems from "./AuthenticationItems";
+import AuthenticationItems from "../auth/AuthenticationItems";
 
 export default function Header() {
   return (

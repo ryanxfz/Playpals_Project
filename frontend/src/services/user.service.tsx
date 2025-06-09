@@ -1,3 +1,5 @@
+// for user management in user profile (not for authentication)
+
 import { API_BASE_URL } from "../constants";
 
 export interface IUser {
