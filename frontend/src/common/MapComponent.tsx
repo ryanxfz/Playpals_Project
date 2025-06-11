@@ -1,12 +1,15 @@
 import Map, { Marker, Popup } from "react-map-gl/mapbox";
 import "mapbox-gl/dist/mapbox-gl.css";
+import sportIcons from "../constants/sportIcons";
 
 import { useEffect, useState } from "react";
+
+//TODO: marker clustering
 
 interface MarkerData {
   longitude: number;
   latitude: number;
-  color?: string;
+  sport: string;
   label?: string;
   description?: string;
 }
@@ -82,7 +85,6 @@ export default function MapComponent({
         mapboxAccessToken={import.meta.env.VITE_MAPBOX_ACCESS_TOKEN}
         {...viewState}
         onMove={(evt) => setViewState(evt.viewState)}
-        // KEY CHANGE: Pass width and height as props (now "100%")
         style={{ width, height }}
         mapStyle={mapStyle}
       >
@@ -95,10 +97,16 @@ export default function MapComponent({
           >
             <div
               style={{
-                backgroundColor: marker.color || "red",
+                backgroundImage: `url(${sportIcons[marker.sport] || ""})`,
+                backgroundColor: "white",
+                backgroundSize: "80%",
+                backgroundPosition: "center",
+                backgroundRepeat: "no-repeat",
+                width: "25px",
+                height: "25px",
                 borderRadius: "50%",
-                width: "10px",
-                height: "10px",
+                border: "1.5px solid red",
+                boxShadow: "0 0 2px rgba(0, 0, 0, 0.5)",
                 cursor: "pointer",
               }}
               title={marker.label || ""}
@@ -119,6 +127,7 @@ export default function MapComponent({
                 borderRadius: "50%",
                 width: "10px",
                 height: "10px",
+                border: "2px solid white",
                 cursor: "pointer",
               }}
               title="Your Location"
