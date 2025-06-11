@@ -121,13 +121,29 @@ export default function MapComponent({
             latitude={userLatitude}
             onClick={() => setShowUserPopup(true)}
           >
+            <style>
+            {`
+              @keyframes blink {
+                0% {
+                  border-color: white;
+                }
+                50% {
+                  border-color: red;
+                }
+                100% {
+                  border-color: white;
+                }
+              }
+            `}
+            </style>
             <div
               style={{
                 backgroundColor: "blue",
                 borderRadius: "50%",
-                width: "10px",
-                height: "10px",
+                width: "12px",
+                height: "12px",
                 border: "2px solid white",
+                animation: "blink 1.5s infinite",
                 cursor: "pointer",
               }}
               title="Your Location"
