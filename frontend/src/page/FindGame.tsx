@@ -34,10 +34,10 @@ export default function FindGames() {
         {
           id: "1",
           name: "Long Run",
-          longitude: 10.0,
-          latitude: 51.0,
+          longitude: 8.651811,
+          latitude: 49.830330,
           color: "green",
-          description: "A 10km long run, pace 6:30min/km",
+          description: "A 10km trail run, pace 6:30min/km",
           time: new Date("2025-06-05T17:00"),
           sport: "Running",
           maxPlayers: 10,
@@ -46,11 +46,11 @@ export default function FindGames() {
         {
           id: "2",
           name: "Road cycling",
-          longitude: 10.5,
-          latitude: 51.5,
+          longitude: 8.631331,
+          latitude: 49.872948,
           color: "blue",
           description:
-            "Looking for someone to go on a long ride with, about 50km",
+            "Looking for cycling buddies for a ride from Darmstadt to Mainz.",
           time: new Date("2025-06-06T09:00"),
           sport: "Cycling",
           maxPlayers: 2,
@@ -58,12 +58,12 @@ export default function FindGames() {
         },
         {
           id: "3",
-          name: "Downtown Court 3v3",
-          longitude: 11.0,
-          latitude: 52.0,
+          name: "Burgerpark Pickup",
+          longitude: 8.664685,
+          latitude: 49.884979,
           color: "purple",
           description:
-            "3v3 basketball game at the downtown court. All skill levels welcome.",
+            "Pickup game at Burgerpark. All skill levels welcome.",
           time: new Date("2025-06-06T19:30"),
           sport: "Basketball",
           maxPlayers: 6,
@@ -101,6 +101,17 @@ export default function FindGames() {
           time: new Date("2025-06-07T15:00"),
           maxPlayers: 4,
           description: "Spikeball game at my backyard, bring your own ball",
+        },
+        {
+          id: "7",
+          name: "Ping Pong in Campus",
+          longitude: 8.638510,
+          latitude: 49.866674,
+          color: "orange",
+          sport: "Table Tennis",
+          time: new Date("2025-06-07T15:00"),
+          maxPlayers: 4,
+          description: "Jemand Lust auf eine Runde Ping Pong nach der Vorlesung?",
         },
       ];
       setActivities(data);
