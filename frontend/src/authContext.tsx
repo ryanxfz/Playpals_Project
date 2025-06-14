@@ -29,6 +29,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     queryFn: () => authApi.getCurrentUser(token!),
     enabled: !!token,
     staleTime: 5 * 60 * 1000,
+    retry: 1
   });
 
   // Load token from localStorage on mount
