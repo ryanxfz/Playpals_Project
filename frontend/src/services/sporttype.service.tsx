@@ -2,7 +2,7 @@ import { API_BASE_URL } from "../constants";
 
 export interface ISportType {
   _id?: string;
-  name: string;
+  sportName: string;
   description?: string;
   createdAt?: Date;
   updatedAt?: Date;

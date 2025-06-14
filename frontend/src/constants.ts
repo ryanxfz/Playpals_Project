@@ -40,10 +40,6 @@ export const navigationItems = [
     label: "Chat",
     href: routes.chat.path,
   },
-  // {
-  //   label: "Profile",
-  //   href: routes.profile.path,
-  // },
 ];
 
 export const authenticationItems = [
