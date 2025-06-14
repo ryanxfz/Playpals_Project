@@ -6,7 +6,7 @@ import { Edit, Mail, User, Loader2 } from "lucide-react";
 import { useAuth } from "@/authContext";
 
 export default function ProfileCard() {
-    const { token, user, isAuthenticated, isLoading } = useAuth();
+    const { user, isAuthenticated, isLoading } = useAuth();
 
     if (isLoading) {
         return (
@@ -20,7 +20,7 @@ export default function ProfileCard() {
         return (
             <Card className="w-full max-w-md mx-auto p-6">
                 <div className="text-center text-gray-500">
-                    Please log in to view your profile
+                    Please in to view your profile
                 </div>
             </Card>
         );
@@ -86,7 +86,7 @@ export default function ProfileCard() {
                 {/* Edit Button */}
                 <Button className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5">
                     <Edit className="h-4 w-4 mr-2" />
-                    Edit Profile
+                    Edit 
                 </Button>
             </div>
         </Card>

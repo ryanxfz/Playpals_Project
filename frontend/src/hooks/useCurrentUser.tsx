@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { authApi } from "@/api/auth.api";
+import { authApi } from "@/services/auth.service";
 
 export const useCurrentUser = (token?: string) => {
   return useQuery({

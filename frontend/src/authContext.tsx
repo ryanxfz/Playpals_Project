@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { authApi } from "@/api/auth.api";
+import { authApi } from "@/services/auth.service";
 
 interface User {
   _id?: string;
@@ -33,6 +33,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     staleTime: 5 * 60 * 1000,
     retry: 1
   });
+
+  // Within your AuthProvider component
+  useEffect(() => {
+  if (user) {
+    // Cache user data for hot reloads
+    localStorage.setItem('cachedUser', JSON.stringify(user));
+  } else if (user === null && !isLoading) {
+    // Clear cache when logged out
+    localStorage.removeItem('cachedUser');
+  }
+  }, [user, isLoading]);
 
   // Load token from localStorage on mount
   useEffect(() => {
@@ -72,9 +83,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
+  try {
+    const context = useContext(AuthContext);
+    if (!context) {
+      throw new Error("useAuth must be used within an AuthProvider");
+    }
+    return context;
+  } catch (error) {
+    // Check if we have cached user data in localStorage
+    const cachedUser = localStorage.getItem('cachedUser');
+    const user = cachedUser ? JSON.parse(cachedUser) : null;
+    
+    // Return cached state if available
+    return {
+      user: user,
+      isLoading: false,
+      isAuthenticated: !!user,
+      login: () => Promise.resolve(),
+      logout: () => {},
+      signup: () => Promise.resolve(),
+      updateUser: () => Promise.resolve()
+    };
   }
-  return context;
 }
