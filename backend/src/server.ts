@@ -6,7 +6,6 @@ import sportTypeRoutes from "./db/routes/sporttype.route";
 import userRoutes from "./db/routes/user.route";
 import userActivityRoutes from "./db/routes/useractivity.route";
 import venueRoutes from "./db/routes/venue.route";
-import authRouter from "./db/routes/auth.routes";
 
 const app = express();
 const PORT: number = Number(process.env.PORT) || 3000;
@@ -21,7 +20,6 @@ app.use((_req, res, next) => {
   res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
   next();
 });
-app.use("/auth", authRouter);
 
 app.get("/", (req: Request, res: Response) => {
   res.send("Backend is running!");
@@ -44,6 +42,7 @@ app.get("/db-test", async (req: Request, res: Response) => {
     });
   }
 });
+
 
 // Setup Swagger documentation
 setupSwagger(app);

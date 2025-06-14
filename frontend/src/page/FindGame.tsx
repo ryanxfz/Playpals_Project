@@ -45,14 +45,14 @@ export default function FindGames() {
         },
         {
           id: "2",
-          name: "City Courts Doubles",
+          name: "Road cycling",
           longitude: 10.5,
           latitude: 51.5,
           color: "blue",
           description:
-            "Looking for a partner for doubles tennis. Beginners welcome!",
+            "Looking for someone to go on a long ride with, about 50km",
           time: new Date("2025-06-06T09:00"),
-          sport: "Tennis",
+          sport: "Cycling",
           maxPlayers: 2,
           hostId: "user456",
         },
@@ -112,7 +112,7 @@ export default function FindGames() {
   const markers = activities.map((activity) => ({
     longitude: activity.longitude,
     latitude: activity.latitude,
-    color: activity.color,
+    sport: activity.sport ?? "",
     label: activity.name,
     description: activity.description,
   }));

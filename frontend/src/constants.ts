@@ -58,3 +58,5 @@ export const authenticationItems = [
     variant: "default" as const,
   },
 ];
+
+export const API_BASE_URL = "/api";

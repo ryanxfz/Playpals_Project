@@ -16,7 +16,9 @@ Setup environment variables. Create an .env file
 
 ```typescript
 DATABASE_URI= <MONGODB_URI>
-DATABASE_NAME=PlayPals
+DATABASE_NAME=playpals
+JWT_SECRET=<SECRET>
+
 ```
 
 ### Frontend

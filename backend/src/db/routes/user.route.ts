@@ -1,25 +1,77 @@
 import express, { Request, Response } from "express";
+import { comparePasswords, hashPassword } from "../../utils/password";
+import { signJwt } from "../../utils/jwt";
+import { UserModel } from "../schema/user.schema";
 import {
-    createUser,
-    getAllUsers,
-    getUserById,
-    updateUser,
-    deleteUser
-} from '../repository/user.repository';
+  createUser,
+  getAllUsers,
+  getUserById,
+  updateUser,
+  deleteUser,
+} from "../repository/user.repository";
 
 const router = express.Router();
 
 // Create a user
-router.post("/", async (req: Request, res: Response) => {
-    try {
-        const result = await createUser(req.body);
-        res.status(201).json(result);
-    } catch (error) {
-        console.error("Error creating user");
-        res.status(400).json({
-            error: error instanceof Error ? error.message: "Failed to create a user"
-        });
+router.post("/register", async (req: Request, res: Response) => {
+  try {
+    const { email, name, password } = req.body;
+    const existing = await UserModel.findOne({ email });
+
+    if (existing) {
+      res.status(400).json({ error: "User already exists" });
+      return;
     }
+    const hashedPassword = await hashPassword(password);
+    const newUser = new UserModel({ email, name, password: hashedPassword });
+    const result = await createUser(newUser);
+    const token = signJwt({ email: result.email, id: result._id }, "1h");
+
+    res.status(201).json({
+      success: true,
+      message: "Registration successful",
+      data: {
+        token: token,
+        user: {
+          _id: result._id,
+          email: result.email,
+          name: result.name,
+        },
+      },
+    });
+  } catch (error) {
+    console.error("Registration error:", error);
+    res.status(500).json({ error: "Registration failed" });
+  }
+});
+
+router.post("/login", async (req: Request, res: Response) => {
+  try {
+    const { email, password } = req.body;
+    const user = await UserModel.findOne({ email });
+
+    //compare password
+    if (!user || !(await comparePasswords(password, user.password))) {
+      res.status(400).json({ error: "invalid credentials" });
+      return;
+    }
+    const token = signJwt({ email: user.email, id: user._id }, "1h");
+    res.status(200).json({
+      success: true,
+      message: "Login successful",
+      data: {
+        token: token,
+        user: {
+          _id: user._id,
+          email: user.email,
+          name: user.name,
+        },
+      },
+    });
+  } catch (error) {
+    console.error("Login error:", error);
+    res.status(500).json({ error: "Login failed" });
+  }
 });
 
 // Get all users
@@ -29,55 +81,57 @@ router.get("/", async (_req: Request, res: Response) => {
     res.status(200).json(users);
   } catch (error) {
     console.error("Error fetching users:", error);
-    res.status(500).json({ 
-      error: "Failed to fetch users" 
+    res.status(500).json({
+      error: "Failed to fetch users",
     });
   }
 });
 
 // Get user by id
 router.get("/:id", async (req: Request, res: Response) => {
-    try {
-        const result = await getUserById(req.params.id);
-        if (!result) {
-            res.status(404).json({ error: "User not found" });
-        }
-        res.status(200).json(result);
-    } catch (error) {
-        console.error("Error fetching user:", error);
-        res.status(400).json({
-            error: error instanceof Error ? error.message : "Failed to fetch user"
-        });
+  try {
+    const result = await getUserById(req.params.id);
+    if (!result) {
+      res.status(404).json({ error: "User not found" });
     }
+    res.status(200).json(result);
+  } catch (error) {
+    console.error("Error fetching user:", error);
+    res.status(400).json({
+      error: error instanceof Error ? error.message : "Failed to fetch user",
+    });
+  }
 });
 
 // Update user
 router.put("/:id", async (req: Request, res: Response) => {
-    try {
-        const updatedUser = await updateUser(req.params.id, req.body);
-        res.status(200).json(updatedUser);
-    } catch (error) {
-        console.error("Error updating user:", error);
-        res.status(400).json({
-            error: error instanceof Error ? error.message : "Failed to update user"
-        });
-    }
+  try {
+    const updatedUser = await updateUser(req.params.id, req.body);
+    res.status(200).json(updatedUser);
+  } catch (error) {
+    console.error("Error updating user:", error);
+    res.status(400).json({
+      error: error instanceof Error ? error.message : "Failed to update user",
+    });
+  }
 });
 
 // Delete user
 router.delete("/:id", async (req: Request, res: Response) => {
-    try {
-        const result = await deleteUser(req.params.id);
-        if (!result) {
-            res.status(404).json({ error: "User not found or already deleted" });
-        }
-        res.status(200).json({ success: true, message: "User deleted successfully" });
-    } catch (error) {
-        console.error("Error deleting user:", error);
-        res.status(400).json({
-            error: error instanceof Error ? error.message : "Failed to delete user"
-        });
+  try {
+    const result = await deleteUser(req.params.id);
+    if (!result) {
+      res.status(404).json({ error: "User not found or already deleted" });
     }
+    res
+      .status(200)
+      .json({ success: true, message: "User deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting user:", error);
+    res.status(400).json({
+      error: error instanceof Error ? error.message : "Failed to delete user",
+    });
+  }
 });
 
 export default router;

@@ -1,6 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 
 export interface IUser {
+  _id: mongoose.Types.ObjectId;
   name: string;
   email: string;
   password: string;
@@ -16,27 +17,26 @@ const userSchema = new Schema<IUser>(
     },
     email: {
       type: String,
-      required: true
+      required: true,
     },
     password: {
       type: String,
-      required: true
+      required: true,
     },
     bio: {
       type: String,
       required: false,
-      maxlength: 200
+      maxlength: 200,
     },
     interests: {
       type: [mongoose.Schema.Types.ObjectId],
       ref: "SportType",
-      required: false
+      required: false,
     },
   },
   {
-    timestamps: true
+    timestamps: true,
   }
 );
 
 export const UserModel = mongoose.model<IUser>("User", userSchema, "User");
-
