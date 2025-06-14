@@ -34,15 +34,13 @@ export default function ProfileCard() {
     return ( 
         <Card className="w-full max-w-md mx-auto bg-gradient-to-br from-white to-gray-50 shadow-xl border-0 overflow-hidden">
             {/* Header Background */}
-            <div className="h-24 bg-gradient-to-r from-blue-500 to-purple-600 relative">
-                <div className="absolute -bottom-12 left-1/2 transform -translate-x-1/2">
+                <div className=" relative -bottom-12 left-1/2 transform -translate-x-1/2">
                     <Avatar className="h-24 w-24 shadow-2xl border-4 border-white ring-2 ring-blue-200">
                         <AvatarFallback className="text-3xl font-bold bg-gradient-to-br from-blue-500 to-purple-600 text-white">
                             {getInitials(user.name)}
                         </AvatarFallback>
                     </Avatar>
                 </div>
-            </div>
 
             {/* Content */}
             <div className="pt-16 px-6 pb-6 space-y-6">
@@ -62,7 +60,7 @@ export default function ProfileCard() {
                         <h2 className="font-semibold">About Me</h2>
                     </div>
                     <p className="text-gray-600 text-sm leading-relaxed bg-gray-50 p-3 rounded-lg">
-                        I like sports and I like to meet new friends. Always looking for new adventures and exciting activities!
+                        {user.bio}
                     </p>
                 </div>
 

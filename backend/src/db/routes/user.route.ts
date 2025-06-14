@@ -1,6 +1,6 @@
 import express, { Request, Response } from "express";
 import { comparePasswords, hashPassword } from "../../utils/password";
-import { signJwt } from "../../utils/jwt";
+import { signJwt, verifyJwt } from "../../utils/jwt";
 import { UserModel } from "../schema/user.schema";
 import {
   createUser,
@@ -83,6 +83,40 @@ router.get("/", async (_req: Request, res: Response) => {
     console.error("Error fetching users:", error);
     res.status(500).json({
       error: "Failed to fetch users",
+    });
+  }
+});
+
+router.get("/me", async (req: Request, res: Response) => {
+  try {
+    // Get token 
+    const authHeader = req.headers.authorization ?? "";
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      res.status(401).json({ error: "No token provided" });
+    }
+
+    const token = authHeader.split(' ')[1];
+    
+    // Verify token
+    const decoded = verifyJwt(token);
+    if (!decoded || typeof decoded === 'string') {
+      res.status(401).json({ error: "Invalid token" });
+      return;
+    }
+
+    // Get user from database
+    const user = await getUserById(decoded.id);
+    if (!user) {
+      res.status(404).json({ error: "User not found" });
+    }
+
+    // Return user without password
+    const { password, ...userWithoutPassword } = user;
+    res.status(200).json(userWithoutPassword);
+  } catch (error) {
+    console.error("Error fetching current user:", error);
+    res.status(400).json({
+      error: error instanceof Error ? error.message : "Failed to fetch user"
     });
   }
 });

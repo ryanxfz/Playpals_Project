@@ -7,6 +7,8 @@ export interface IUser {
   password?: string;
   createdAt?: string;
   updatedAt?: string;
+  bio?: string;
+  interests?: string[];
 }
 
 export interface AuthResponse {

@@ -7,13 +7,19 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SignInModal } from "./SignInModal";
 import { SignUpModal } from "./SignUpModal";
 import { Loader2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 type ModalType = "Sign In" | "Sign Up" | null;
 
 export default function AuthenticationItems() {
   const auth = useAuth();
+  const navigate = useNavigate();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [modalType, setModalType] = useState<ModalType>(null);
+
+  const handleLogout = () => {
+    auth.logout();
+    navigate(routes.landing.path);
+  }
 
   const handleOpen = (type: ModalType) => {
     setModalType(type);
@@ -77,7 +83,7 @@ export default function AuthenticationItems() {
         <span className="text-sm text-muted-foreground hidden sm:inline">
           {auth.user?.name}
         </span>
-        <Button variant="outline" size="sm" onClick={auth.logout}>
+        <Button variant="outline" size="sm" onClick={handleLogout}>
           Logout
         </Button>
       </div>
