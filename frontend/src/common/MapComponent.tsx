@@ -2,7 +2,8 @@ import Map, { Marker, Popup } from "react-map-gl/mapbox";
 import "mapbox-gl/dist/mapbox-gl.css";
 import sportIcons from "../constants/sportIcons";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
+import { useSportVenues } from "@/hooks/useGeocoding";
 
 //TODO: marker clustering
 
@@ -22,6 +23,7 @@ interface MapComponentProps {
   zoom?: number;
   mapStyle?: string;
   markers?: MarkerData[];
+  showSportVenues?: boolean;
 }
 
 export default function MapComponent({
@@ -33,6 +35,7 @@ export default function MapComponent({
   zoom = 13,
   mapStyle = "mapbox://styles/mapbox/streets-v12",
   markers = [],
+  showSportVenues = false,
 }: MapComponentProps) {
   const [viewState, setViewState] = useState({
     longitude,
@@ -44,6 +47,23 @@ export default function MapComponent({
   const [selectedMarker, setSelectedMarker] = useState<MarkerData | null>(null);
   const [showUserPopup, setShowUserPopup] = useState(false);
   const [locationLoaded, setLocationLoaded] = useState(false);
+
+  const { venues, fetchVenues } = useSportVenues();
+
+  const debouncedBounds = useMemo(() => {
+    const offset = 0.03;
+    return {
+      north: Math.round((viewState.latitude + offset) * 1000) / 1000,
+      south: Math.round((viewState.latitude - offset) * 1000) / 1000,
+      east: Math.round((viewState.longitude + offset) * 1000) / 1000,
+      west: Math.round((viewState.longitude - offset) * 1000) / 1000,
+      latitude: viewState.latitude,
+      longitude: viewState.longitude,
+    };
+  }, [
+    Math.round(viewState.latitude * 1000),
+    Math.round(viewState.longitude * 1000),
+  ]);
 
   useEffect(() => {
     //get user location
@@ -79,6 +99,18 @@ export default function MapComponent({
     );
   }, [zoom]);
 
+  useEffect(() => {
+    if (locationLoaded && showSportVenues && viewState.zoom >= 13) {
+      fetchVenues(debouncedBounds);
+    }
+  }, [
+    debouncedBounds.latitude,
+    debouncedBounds.longitude,
+    locationLoaded,
+    showSportVenues,
+    fetchVenues,
+  ]);
+
   return (
     <div className="w-full h-full overflow-hidden rounded-lg border shadow-md">
       <Map
@@ -88,6 +120,7 @@ export default function MapComponent({
         style={{ width, height }}
         mapStyle={mapStyle}
       >
+        {/* Main markers (red border) */}
         {markers.map((marker, index) => (
           <Marker
             key={index}
@@ -96,62 +129,58 @@ export default function MapComponent({
             onClick={() => setSelectedMarker(marker)}
           >
             <div
+              className="w-6 h-6 bg-white rounded-full border-2 border-red-500 shadow-sm cursor-pointer bg-center bg-no-repeat"
               style={{
                 backgroundImage: `url(${sportIcons[marker.sport] || ""})`,
-                backgroundColor: "white",
                 backgroundSize: "80%",
-                backgroundPosition: "center",
-                backgroundRepeat: "no-repeat",
-                width: "25px",
-                height: "25px",
-                borderRadius: "50%",
-                border: "1.5px solid red",
-                boxShadow: "0 0 2px rgba(0, 0, 0, 0.5)",
-                cursor: "pointer",
               }}
               title={marker.label || ""}
             />
           </Marker>
         ))}
 
-        {/*marker for user location*/}
+        {/* Sport venues markers */}
+        {showSportVenues &&
+          venues.map((venue, index) => (
+            <Marker
+              key={`venue-${index}`}
+              longitude={venue.longitude}
+              latitude={venue.latitude}
+              onClick={() => setSelectedMarker(venue)}
+            >
+              <div
+                className={`
+                  w-5 h-5 rounded-full border shadow-sm cursor-pointer opacity-80 bg-center bg-no-repeat
+                  ${
+                    venue.source === "mapbox"
+                      ? "bg-blue-200 border-blue-500"
+                      : "bg-green-200 border-green-500"
+                  }
+                `}
+                style={{
+                  backgroundImage: `url(${sportIcons[venue.sport] || ""})`,
+                  backgroundSize: "70%",
+                }}
+                title={venue.label || "Sport Venue"}
+              />
+            </Marker>
+          ))}
+
+        {/* User location marker */}
         {locationLoaded && (
           <Marker
             longitude={userLongitude}
             latitude={userLatitude}
             onClick={() => setShowUserPopup(true)}
           >
-            <style>
-            {`
-              @keyframes blink {
-                0% {
-                  border-color: white;
-                }
-                50% {
-                  border-color: red;
-                }
-                100% {
-                  border-color: white;
-                }
-              }
-            `}
-            </style>
             <div
-              style={{
-                backgroundColor: "blue",
-                borderRadius: "50%",
-                width: "12px",
-                height: "12px",
-                border: "2px solid white",
-                animation: "blink 1.5s infinite",
-                cursor: "pointer",
-              }}
+              className="w-3 h-3 bg-primary rounded-full border-2 border-white animate-blink cursor-pointer"
               title="Your Location"
             />
           </Marker>
         )}
 
-        {/*popup for user location*/}
+        {/* User location popup */}
         {showUserPopup && (
           <Popup
             longitude={userLongitude}
@@ -159,13 +188,13 @@ export default function MapComponent({
             closeOnClick={false}
             onClose={() => setShowUserPopup(false)}
           >
-            <div>
-              <h3>You are here!</h3>
+            <div className="p-2">
+              <h3 className="font-semibold text-sm">You are here!</h3>
             </div>
           </Popup>
         )}
 
-        {/*popup info for marker*/}
+        {/* Marker info popup */}
         {selectedMarker && (
           <Popup
             longitude={selectedMarker.longitude}
@@ -173,9 +202,13 @@ export default function MapComponent({
             closeOnClick={false}
             onClose={() => setSelectedMarker(null)}
           >
-            <div>
-              <h3>{selectedMarker.label}</h3>
-              <p>{selectedMarker.description}</p>
+            <div className="p-2 max-w-xs">
+              <h3 className="font-semibold text-sm mb-1">
+                {selectedMarker.label}
+              </h3>
+              <p className="text-xs text-gray-600">
+                {selectedMarker.description}
+              </p>
             </div>
           </Popup>
         )}

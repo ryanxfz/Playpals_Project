@@ -54,7 +54,7 @@ export default function HostGame() {
         <div className="lg:col-span-2">
           <Card className="h-full p-0">
             <CardContent className="p-0 h-full">
-              <MapComponent height="100%" />
+              <MapComponent height="100%" showSportVenues={true} />
             </CardContent>
           </Card>
         </div>
