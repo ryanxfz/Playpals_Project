@@ -4,8 +4,6 @@ export interface GeocodingOptions {
   types?: string;
   language?: string;
 }
-
-// Mapbox API response types
 export interface MapboxGeometry {
   type: string;
   coordinates: [number, number];
@@ -13,20 +11,31 @@ export interface MapboxGeometry {
 
 export interface MapboxProperties {
   name?: string;
-  full_address?: string;
-  place_formatted?: string;
+  address?: string;
   category?: string;
   maki?: string;
 }
 
 export interface MapboxFeature {
+  id: string;
   type: "Feature";
-  geometry: MapboxGeometry;
+  place_type: string[];
+  relevance: number;
   properties: MapboxProperties;
+  text: string;
+  place_name: string;
+  center: [number, number];
+  geometry: MapboxGeometry;
+  context?: Array<{
+    id: string;
+    text: string;
+    short_code?: string;
+  }>;
 }
 
 export interface MapboxResponse {
   type: "FeatureCollection";
+  query: string[];
   features: MapboxFeature[];
   attribution?: string;
 }
@@ -46,18 +55,15 @@ export class GeocodingService {
     const {
       country = "DE",
       limit = 20,
-      types = "poi",
-      language = "de",
+      types = "place,poi,address",
+      language = "en",
     } = options;
 
     const params = new URLSearchParams({
-      // Fixed: was URLSearchParamas
-      q: query,
+      access_token: this.accessToken,
       country,
       limit: limit.toString(),
-      types,
       language,
-      access_token: this.accessToken,
     });
 
     if (proximity) {
@@ -67,11 +73,20 @@ export class GeocodingService {
       );
     }
 
+    // Filter by types if specified
+    if (types && types !== "poi") {
+      params.append("types", types);
+    }
+
+    // Use v5 API which is more stable
+    const encodedQuery = encodeURIComponent(query);
     const response = await fetch(
-      `https://api.mapbox.com/search/geocode/v6/forward?${params}`
+      `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodedQuery}.json?${params}`
     );
 
     if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Mapbox API Error:", response.status, errorText);
       throw new Error(`Geocoding API error: ${response.status}`);
     }
 
@@ -89,22 +104,27 @@ export class GeocodingService {
     },
     options: GeocodingOptions = {}
   ): Promise<MapboxFeature[]> {
-    const { country = "DE", limit = 20, types = "poi" } = options;
+    const { country = "DE", limit = 20, types = "place,poi,address" } = options;
 
     const params = new URLSearchParams({
-      q: query,
+      access_token: this.accessToken,
       country,
       limit: limit.toString(),
-      types,
       bbox: `${bounds.west},${bounds.south},${bounds.east},${bounds.north}`,
-      access_token: this.accessToken,
     });
 
+    if (types) {
+      params.append("types", types);
+    }
+
+    const encodedQuery = encodeURIComponent(query);
     const response = await fetch(
-      `https://api.mapbox.com/search/geocode/v6/forward?${params}`
+      `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodedQuery}.json?${params}`
     );
 
     if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Mapbox API Error:", response.status, errorText);
       throw new Error(`Geocoding API error: ${response.status}`);
     }
 
@@ -117,21 +137,24 @@ export class GeocodingService {
     latitude: number,
     options: GeocodingOptions = {}
   ): Promise<MapboxFeature[]> {
-    const { types = "place,poi", language = "en" } = options;
+    const { types = "place,poi,address", language = "en" } = options;
 
     const params = new URLSearchParams({
-      longitude: longitude.toString(),
-      latitude: latitude.toString(),
-      types,
-      language,
       access_token: this.accessToken,
+      language,
     });
 
+    if (types) {
+      params.append("types", types);
+    }
+
     const response = await fetch(
-      `https://api.mapbox.com/search/geocode/v6/reverse?${params}`
+      `https://api.mapbox.com/geocoding/v5/mapbox.places/${longitude},${latitude}.json?${params}`
     );
 
     if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Mapbox API Error:", response.status, errorText);
       throw new Error(`Reverse geocoding API error: ${response.status}`);
     }
 

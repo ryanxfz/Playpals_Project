@@ -60,10 +60,7 @@ export default function MapComponent({
       latitude: viewState.latitude,
       longitude: viewState.longitude,
     };
-  }, [
-    Math.round(viewState.latitude * 1000),
-    Math.round(viewState.longitude * 1000),
-  ]);
+  }, [viewState.latitude, viewState.longitude]);
 
   useEffect(() => {
     //get user location
@@ -104,8 +101,8 @@ export default function MapComponent({
       fetchVenues(debouncedBounds);
     }
   }, [
-    debouncedBounds.latitude,
-    debouncedBounds.longitude,
+    debouncedBounds,
+    viewState.zoom,
     locationLoaded,
     showSportVenues,
     fetchVenues,

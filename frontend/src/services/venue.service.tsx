@@ -5,8 +5,8 @@ export interface IVenue {
   name: string;
   address: string;
   location: {
-    type: "Point";
-    coordinates: [number, number]; // [longitude, latitude]
+    latitude: number;
+    longitude: number;
   };
   createdAt?: Date;
   updatedAt?: Date;

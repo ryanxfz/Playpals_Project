@@ -1,3 +1,4 @@
+import { geocodingService } from "@/services/geocoding.service";
 import { useState, useCallback, useRef } from "react";
 
 export interface MarkerData {
@@ -50,6 +51,20 @@ interface OSMResponse {
   version: number;
   generator: string;
   elements: OSMElement[];
+}
+
+interface GeocodingResult {
+  latitude: number;
+  longitude: number;
+  display_name: string;
+  full_address?: string;
+  place_name?: string;
+}
+
+interface UseGeocodingReturn {
+  geocodeAddress: (address: string) => Promise<GeocodingResult | null>;
+  isGeocoding: boolean;
+  geocodingError: string | null;
 }
 
 export const useSportVenues = (): UseSportVenuesReturn => {
@@ -223,6 +238,67 @@ const determineSportTypeFromOSM = (tags: OSMTags): string => {
   }
 
   return "General";
+};
+
+export const useGeocoding = (): UseGeocodingReturn => {
+  const [isGeocoding, setIsGeocoding] = useState(false);
+  const [geocodingError, setGeocodingError] = useState<string | null>(null);
+
+  const geocodeAddress = useCallback(
+    async (address: string): Promise<GeocodingResult | null> => {
+      if (!address.trim()) {
+        return null;
+      }
+
+      setIsGeocoding(true);
+      setGeocodingError(null);
+
+      try {
+        // Mapbox geocoding service
+        const results = await geocodingService.searchPlaces(
+          address,
+          undefined,
+          {
+            country: "DE",
+            limit: 1,
+            types: "address,poi,address",
+            language: "en",
+          }
+        );
+
+        if (results && results.length > 0) {
+          const result = results[0];
+          const [longitude, latitude] = result.center;
+
+          return {
+            latitude,
+            longitude,
+            display_name: result.place_name || result.text || address,
+            full_address: result.place_name,
+            place_name: result.text,
+          };
+        } else {
+          setGeocodingError("Address not found");
+          return null;
+        }
+      } catch (error) {
+        console.error("Geocoding error:", error);
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to geocode address";
+        setGeocodingError(errorMessage);
+        return null;
+      } finally {
+        setIsGeocoding(false);
+      }
+    },
+    []
+  );
+
+  return {
+    geocodeAddress,
+    isGeocoding,
+    geocodingError,
+  };
 };
 
 const removeDuplicatesVenues = (venues: MarkerData[]): MarkerData[] => {

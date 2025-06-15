@@ -4,6 +4,8 @@ import { useForm } from "react-hook-form";
 import { format } from "date-fns";
 import { Calendar as CalendarIcon, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import {
   Card,
   CardContent,
@@ -20,7 +22,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Select, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -29,6 +37,10 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useSportTypes, useCreateGame } from "@/hooks/useActivities";
+import { useGeocoding } from "@/hooks/useGeocoding";
 
 const gameSchema = z.object({
   title: z
@@ -51,6 +63,27 @@ const gameSchema = z.object({
 type GameFormData = z.infer<typeof gameSchema>;
 
 export default function GameForm() {
+  const [selectedLocation, setSelectedLocation] = useState<{
+    latitude: number;
+    longitude: number;
+    display_name: string;
+    full_address?: string;
+  } | null>(null);
+
+  const [locationSearchTimeout, setLocationSearchTimeout] =
+    useState<NodeJS.Timeout | null>(null);
+
+  const token = localStorage.getItem("token");
+
+  const { data: currentUser } = useCurrentUser(token || undefined);
+  const {
+    data: sportTypes = [],
+    isLoading: sportTypesLoading,
+    error: SportTypesError,
+  } = useSportTypes();
+  const createGameMutation = useCreateGame();
+  const { geocodeAddress, isGeocoding, geocodingError } = useGeocoding();
+
   const form = useForm<GameFormData>({
     resolver: zodResolver(gameSchema),
     defaultValues: {
@@ -62,6 +95,112 @@ export default function GameForm() {
       maxPlayers: 2,
     },
   });
+
+  const handleLocationChange = async (address: string) => {
+    if (locationSearchTimeout) {
+      clearTimeout(locationSearchTimeout);
+    }
+
+    if (address.length < 5) {
+      setSelectedLocation(null);
+      return;
+    }
+
+    const timeout = setTimeout(async () => {
+      const result = await geocodeAddress(address);
+      if (result) {
+        setSelectedLocation({
+          latitude: result.latitude,
+          longitude: result.longitude,
+          display_name: result.display_name,
+          full_address: result.full_address,
+        });
+      } else {
+        setSelectedLocation(null);
+      }
+    }, 1000);
+
+    setLocationSearchTimeout(timeout);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (locationSearchTimeout) {
+        clearTimeout(locationSearchTimeout);
+      }
+    };
+  }, [locationSearchTimeout]);
+
+  useEffect(() => {
+    if (geocodingError) {
+      toast.error(`Location error: ${geocodingError}`);
+    }
+  }, [geocodingError]);
+
+  const onSubmit = async (data: GameFormData) => {
+    if (!currentUser?._id) {
+      toast.error("You must be logged in to host a game.");
+      return;
+    }
+
+    let coordinates = selectedLocation;
+    if (!coordinates && data.location) {
+      try {
+        const result = await geocodeAddress(data.location);
+        if (result) {
+          coordinates = {
+            latitude: result.latitude,
+            longitude: result.longitude,
+            display_name: result.display_name,
+            full_address: result.full_address,
+          };
+        }
+        toast.success("Location found!");
+      } catch (error) {
+        toast.error("Failed to geocode location: " + error);
+      }
+    }
+
+    const dateTime = new Date(data.date);
+    const [hours, minutes] = data.time.split(":");
+    dateTime.setHours(parseInt(hours), parseInt(minutes));
+
+    const gameData = {
+      venue: {
+        name: data.location,
+        address: data.location,
+        location: {
+          latitude: coordinates?.latitude || 0,
+          longitude: coordinates?.longitude || 0,
+        },
+      },
+      activity: {
+        title: data.title,
+        description: data.description || "",
+        date: dateTime,
+        sportType: data.sport,
+        maxPlayers: data.maxPlayers,
+        hostId: currentUser._id,
+        status: "upcoming" as const,
+      },
+      userId: currentUser._id,
+    };
+
+    createGameMutation.mutate(gameData, {
+      onSuccess: () => {
+        toast.success("Game hosted successfully!");
+        form.reset();
+      },
+      onError: (error) => {
+        console.error("Error hosting game:", error);
+        toast.error("Failed to host game. Please try again.");
+      },
+    });
+  };
+
+  if (SportTypesError) {
+    toast.error("Failed to load sport types");
+  }
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -75,7 +214,7 @@ export default function GameForm() {
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
               control={form.control}
               name="title"
@@ -121,10 +260,22 @@ export default function GameForm() {
                     >
                       <FormControl>
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select a sport" />
+                          <SelectValue
+                            placeholder={
+                              sportTypesLoading
+                                ? "Loading sports..."
+                                : "Select a sport"
+                            }
+                          />
                         </SelectTrigger>
                       </FormControl>
-                      {/* Add Select content here */}
+                      <SelectContent>
+                        {sportTypes.map((sport) => (
+                          <SelectItem key={sport._id} value={sport._id!}>
+                            {sport.sportName}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
                     </Select>
                   </FormItem>
                 )}
@@ -219,7 +370,15 @@ export default function GameForm() {
                 <FormItem>
                   <FormLabel>Location</FormLabel>
                   <FormControl>
-                    <Input placeholder="Search for a location..." {...field} />
+                    <Input
+                      placeholder="Enter address (e.g., Hauptstraße 123, Berlin)"
+                      {...field}
+                      onChange={(e) => {
+                        field.onChange(e);
+                        handleLocationChange(e.target.value);
+                      }}
+                      disabled={isGeocoding}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
