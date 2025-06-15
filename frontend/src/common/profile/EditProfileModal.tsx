@@ -5,9 +5,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-  DialogClose,
 } from "@/components/ui/dialog";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -18,23 +17,12 @@ interface EditProfileModalProps extends IUser {
 
 export const EditProfileModal = (props : EditProfileModalProps) => {
     const { onClose, ...user } = props;
-    const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
-    const [bio, setBio] = useState("");
-    const [interests, setInterests] = useState<string[]>([]);
+    const [name, setName] = useState(user.name || "");
+    const [email, setEmail] = useState(user.email || "");
+    const [bio, setBio] = useState(user.bio || "");
+    const [interests, setInterests] = useState<string[]>(user.interests || []);
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
-
-    // Get the current user data
-    useEffect(() => {
-        if (user) {
-            setName(user.name);
-            setEmail(user.email);
-            setBio(user.bio || "");
-            setInterests(user.interests || []);
-            setPassword(user.password || "");
-        }
-    }, [user])
 
     const handleSubmitEditProfile = (e: React.FormEvent) => {
         e.preventDefault();
@@ -99,7 +87,7 @@ export const EditProfileModal = (props : EditProfileModalProps) => {
             {/* Add interests selector here - you'll need a multi-select component */}
             
             <div className="grid gap-2">
-                <Label htmlFor="edit-password">Password (leave blank to keep current)</Label>
+                <Label htmlFor="edit-password">Change password</Label>
                 <Input
                     id="edit-password"
                     type="password"
