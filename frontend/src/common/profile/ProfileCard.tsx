@@ -8,6 +8,7 @@ import { useQueries } from '@tanstack/react-query';
 import { sportTypeService, type ISportType } from "@/services/sporttype.service";
 import { useNavigate } from "react-router-dom";
 import { routes } from '@/constants';
+import { getInitials } from "@/lib/utils";
 
 export default function ProfileCard() {
     const { user, isAuthenticated, isLoading } = useAuth();
@@ -49,12 +50,7 @@ export default function ProfileCard() {
     const handleLogout = () => {
         auth.logout();
         navigate(routes.landing.path);
-      }
-
-    // Get initials for avatar
-    const getInitials = (name: string) => {
-        return name.split(' ').map(n => n[0]).join('').toUpperCase();
-    };
+    }
 
     return ( 
         <Card className="w-full max-w-md mx-auto shadow-xl overflow-hidden">
