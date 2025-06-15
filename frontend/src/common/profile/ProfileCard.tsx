@@ -4,8 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Edit, Mail, User, Loader2, MessageCircleHeart } from "lucide-react";
 import { useAuth } from "@/authContext";
-import { useQueries } from '@tanstack/react-query';
-import { sportTypeService, type ISportType } from "@/services/sporttype.service";
+import { useGetSportTypesByMultipleIds } from "@/hooks/useSportType.tsx";
 import { useNavigate } from "react-router-dom";
 import { routes } from '@/constants';
 import { getInitials } from "@/lib/utils";
@@ -15,19 +14,13 @@ export default function ProfileCard() {
     const auth = useAuth();
     const navigate = useNavigate();
 
-    const sportTypeQueries = useQueries({
-        queries: (user?.interests as string[] || []).map(id => ({
-            queryKey: ['sportType', id],
-            queryFn: () => sportTypeService.getSportTypeById(id),
-            enabled: !!id && !!user // Only run if we have an ID and user is loaded
-        }))
-    });
-
-    const isLoadingSportTypes = sportTypeQueries.some(query => query.isLoading);
-    
-    const sportTypes = sportTypeQueries
-        .filter(query => query.isSuccess && query.data)
-        .map(query => query.data as unknown as ISportType);
+    const { 
+        sportTypes,
+        isLoading: isLoadingSportTypes 
+    } = useGetSportTypesByMultipleIds(
+        user?.interests as string[] || [],
+        !!user // Only run queries when user is loaded
+    );
 
     if (isLoading) {
         return (
