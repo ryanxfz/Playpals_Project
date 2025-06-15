@@ -1,19 +1,12 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { authApi } from "@/services/auth.service";
-
-interface User {
-  _id?: string;
-  email: string;
-  name: string;
-  bio?: string;
-  interests?: string[];
-}
+import type { IUser } from "@/services/auth.service";
 
 interface AuthContextType {
-  user: User | null;
+  user: IUser | null;
   token: string | null;
-  login: (token: string, user: User) => void;
+  login: (token: string, user: IUser) => void;
   logout: () => void;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -53,7 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const login = (newToken: string, userInfo: User) => {
+  const login = (newToken: string, userInfo: IUser) => {
     setToken(newToken);
     localStorage.setItem("token", newToken);
 

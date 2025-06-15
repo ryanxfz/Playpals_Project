@@ -8,12 +8,18 @@ import { useGetSportTypesByMultipleIds } from "@/hooks/useSportType.tsx";
 import { useNavigate } from "react-router-dom";
 import { routes } from '@/constants';
 import { getInitials } from "@/lib/utils";
+import { EditProfileModal } from "./EditProfileModal";
+import type { IUser } from "@/services/auth.service";
+import { Dialog } from "@/components/ui/dialog";
+import { useState
 
+ } from "react";
 export default function ProfileCard() {
     const { user, isAuthenticated, isLoading } = useAuth();
     const auth = useAuth();
     const navigate = useNavigate();
-
+    const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+    
     const { 
         sportTypes,
         isLoading: isLoadingSportTypes 
@@ -44,6 +50,12 @@ export default function ProfileCard() {
         auth.logout();
         navigate(routes.landing.path);
     }
+
+    const handleEditProfile = (user : IUser) => {
+        return (
+            <EditProfileModal {...user}/>
+        )
+    } 
 
     return ( 
         <Card className="w-full max-w-md mx-auto shadow-xl overflow-hidden">
@@ -134,7 +146,10 @@ export default function ProfileCard() {
                 
                 <div className="space-y-2">
                     {/* Edit Button */}
-                    <Button className="w-full  text-white font-semibold rounded-lg transition-all duration-300 transform hover:-translate-y-0.5">
+                    <Button 
+                        onClick={() => setIsEditProfileOpen(true)} 
+                        className="w-full text-white font-semibold rounded-lg transition-all duration-300 transform hover:-translate-y-0.5"
+                    >
                         <Edit className="h-4 w-4 mr-2" />
                         Edit Profile
                     </Button>
@@ -143,6 +158,10 @@ export default function ProfileCard() {
                     <Button onClick={handleLogout}variant="outline" className="w-full text-primary font-semibold rounded-lg transition-all duration-300 transform hover:-translate-y-0.5">
                         Log out
                     </Button>
+
+                    <Dialog open={isEditProfileOpen} onOpenChange={setIsEditProfileOpen}>
+                        {user && <EditProfileModal {...user} onClose={() => setIsEditProfileOpen(false)} />}
+                    </Dialog>   
                 </div>
             </div>
         </Card>
