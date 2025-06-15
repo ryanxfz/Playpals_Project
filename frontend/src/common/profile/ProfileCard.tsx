@@ -9,7 +9,6 @@ import { useNavigate } from "react-router-dom";
 import { routes } from '@/constants';
 import { getInitials } from "@/lib/utils";
 import { EditProfileModal } from "./EditProfileModal";
-import type { IUser } from "@/services/auth.service";
 import { Dialog } from "@/components/ui/dialog";
 import { useState
 
@@ -50,12 +49,6 @@ export default function ProfileCard() {
         auth.logout();
         navigate(routes.landing.path);
     }
-
-    const handleEditProfile = (user : IUser) => {
-        return (
-            <EditProfileModal {...user}/>
-        )
-    } 
 
     return ( 
         <Card className="w-full max-w-md mx-auto shadow-xl overflow-hidden">
