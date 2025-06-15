@@ -2,7 +2,7 @@ import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon, Clock } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -95,6 +95,19 @@ export default function GameForm() {
       maxPlayers: 2,
     },
   });
+
+  const watchedValues = form.watch();
+  const { title, sport, date, time, location, maxPlayers } = watchedValues;
+
+  const isFormValid =
+    title?.length >= 3 &&
+    sport?.length > 0 &&
+    date &&
+    time?.length > 0 &&
+    location?.length >= 3 &&
+    maxPlayers >= 2 &&
+    !form.formState.isSubmitting &&
+    !isGeocoding;
 
   const handleLocationChange = async (address: string) => {
     if (locationSearchTimeout) {
@@ -385,7 +398,23 @@ export default function GameForm() {
               )}
             />
             <div className="flex justify-end">
-              <Button type="submit">Host Game</Button>
+              <Button
+                type="submit"
+                disabled={!isFormValid || createGameMutation.isPending}
+                className={cn(
+                  "min-w-[120px]",
+                  !isFormValid && "cursor-not-allowed opacity-50"
+                )}
+              >
+                {createGameMutation.isPending ? (
+                  <div className="flex items-center space-x-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Creating...</span>
+                  </div>
+                ) : (
+                  "Host Game"
+                )}
+              </Button>
             </div>
           </form>
         </Form>
