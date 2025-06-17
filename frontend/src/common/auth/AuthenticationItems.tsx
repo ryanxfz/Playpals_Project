@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { authenticationItems, routes } from "@/constants";
 import { Dialog } from "@/components/ui/dialog";
 import { useState } from "react";
-import { useAuth } from "@/authContext";
+import { useAuth } from "@/common/auth/authContext";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { SignInModal } from "./SignInModal";
 import { SignUpModal } from "./SignUpModal";
