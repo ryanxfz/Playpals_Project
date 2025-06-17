@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Edit, Mail, User, Loader2, MessageCircleHeart } from "lucide-react";
-import { useAuth } from "@/common/auth/authContext";
+import { useAuth } from "../auth/authContext"; 
 import { useGetSportTypesByMultipleIds } from "@/hooks/useSportType.tsx";
 import { useNavigate } from "react-router-dom";
 import { routes } from '@/constants';

@@ -20,7 +20,7 @@ export const EditProfileModal = (props : EditProfileModalProps) => {
     const [name, setName] = useState(user.name || "");
     const [email, setEmail] = useState(user.email || "");
     const [bio, setBio] = useState(user.bio || "");
-    const [interests, setInterests] = useState<string[]>(user.interests || []);
+    //const [interests, setInterests] = useState<string[]>(user.interests || []);
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
 

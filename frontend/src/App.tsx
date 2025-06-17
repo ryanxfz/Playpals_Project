@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import MainFrame from "@/common/layout/MainFrame";
 import { routes } from "@/constants";
-import { AuthProvider } from "./common/auth/AuthContext.tsx";
+import { AuthProvider } from "./common/auth/authContext.tsx";
 
 function App() {
   return (
