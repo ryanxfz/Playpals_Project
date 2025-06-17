@@ -28,6 +28,8 @@ export function useGetSportTypesByMultipleIds(sportTypeIds: string[] = [], enabl
     }))
   });
 
+  console.log("Sporttype ids: ", sportTypeIds);
+
   // Check if any queries are still loading
   const isLoading = sportTypeQueries.some(query => query.isLoading);
   

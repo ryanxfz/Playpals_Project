@@ -72,7 +72,7 @@ export const authApi = {
     if (!response.ok) {
       throw new Error("Failed to fetch user");
     }
-
+    console.log('fetched data user/me: ', response);
     return response.json();
   },
 };

@@ -69,7 +69,7 @@ export default function AuthenticationItems() {
         <Link to={routes.profile.path}>
           <Avatar className="h-10 w-10">
               <AvatarFallback className="text-md font-bold bg-primary text-primary-foreground">
-                  {getInitials(auth.user?.name)}
+                  {getInitials(auth.user?.name || '')}
               </AvatarFallback>
           </Avatar>
         </Link>

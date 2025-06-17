@@ -14,18 +14,21 @@ import { useState
 
  } from "react";
 export default function ProfileCard() {
-    const { user, isAuthenticated, isLoading } = useAuth();
     const auth = useAuth();
+    const { user, isAuthenticated, isLoading } = auth;
     const navigate = useNavigate();
     const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+
+    console.log("user", user);
     
-    const { 
-        sportTypes,
-        isLoading: isLoadingSportTypes 
+    const {
+    sportTypes,
+    isLoading: isLoadingSportTypes,
     } = useGetSportTypesByMultipleIds(
-        user?.interests as string[] || [],
-        !!user // Only run queries when user is loaded
+    user?.interests || [],
+    !!user?.interests?.length // only fetch when interests are loaded
     );
+
 
     if (isLoading) {
         return (

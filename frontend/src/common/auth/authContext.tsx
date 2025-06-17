@@ -1,7 +1,9 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { authApi } from "@/services/auth.service";
 import type { IUser } from "@/services/auth.service";
+import { useCallback } from "react";
+import { userService } from "@/services/user.service";
 
 interface AuthContextType {
   user: IUser | null;
@@ -16,53 +18,71 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
+  const [user, setUser] = useState<IUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const queryClient = useQueryClient();
 
-  // Use TanStack Query to get current user
-  const { data: user, isLoading } = useQuery({
-    queryKey: ["user", "current"],
-    queryFn: () => authApi.getCurrentUser(token!),
-    enabled: !!token,
-    staleTime: 5 * 60 * 1000,
-    retry: 1
-  });
-
-  // Within your AuthProvider component
-  useEffect(() => {
-  if (user) {
-    // Cache user data for hot reloads
-    localStorage.setItem('cachedUser', JSON.stringify(user));
-  } else if (user === null && !isLoading) {
-    // Clear cache when logged out
-    localStorage.removeItem('cachedUser');
-  }
-  }, [user, isLoading]);
-
-  // Load token from localStorage on mount
   useEffect(() => {
     const storedToken = localStorage.getItem("token");
+    const cachedUser = localStorage.getItem("cachedUser");
+
     if (storedToken) {
       setToken(storedToken);
+      if (cachedUser) {
+        setUser(JSON.parse(cachedUser));
+        console.log("User from cached storage: ", cachedUser);
+        setIsLoading(false);
+      } else {
+        // fetch user from API
+        authApi.getCurrentUser(storedToken)
+          .then(fetchedUser => {
+            setUser(fetchedUser);
+            console.log("User fetched from api: ", fetchedUser);
+            localStorage.setItem("cachedUser", JSON.stringify(fetchedUser));
+          })
+          .finally(() => setIsLoading(false));
+      }
+    } else {
+      setIsLoading(false);
     }
   }, []);
 
-  const login = (newToken: string, userInfo: IUser) => {
+const login = useCallback(async (newToken: string, basicUserInfo: IUser) => {
+  try {
     setToken(newToken);
+    setUser(basicUserInfo);
     localStorage.setItem("token", newToken);
-
-    queryClient.setQueryData(["user", "current"], userInfo);
-  };
+    localStorage.setItem("cachedUser", JSON.stringify(basicUserInfo));
+    
+    if (basicUserInfo._id) {
+      setIsLoading(true);
+      
+      const completeUserData = await userService.getUserById(basicUserInfo._id);
+      
+      setUser(completeUserData as unknown as IUser);
+      localStorage.setItem("cachedUser", JSON.stringify(completeUserData));
+      queryClient.setQueryData(["user", "current"], completeUserData);
+      console.log("Complete user data fetched after login:", completeUserData);
+    }
+  } catch (error) {
+    console.error("Failed to fetch complete user data after login:", error);
+  } finally {
+    setIsLoading(false);
+  }
+}, [queryClient]);
 
   const logout = () => {
     setToken(null);
+    setUser(null);
     localStorage.removeItem("token");
+    localStorage.removeItem("cachedUser");
     queryClient.clear();
   };
 
   return (
     <AuthContext.Provider
       value={{
-        user: user || null,
+        user,
         token,
         login,
         logout,
@@ -76,26 +96,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useAuth() {
-  try {
-    const context = useContext(AuthContext);
-    if (!context) {
-      throw new Error("useAuth must be used within an AuthProvider");
-    }
-    return context;
-  } catch (error) {
-    // Check if we have cached user data in localStorage
-    const cachedUser = localStorage.getItem('cachedUser');
-    const user = cachedUser ? JSON.parse(cachedUser) : null;
-    
-    // Return cached state if available
-    return {
-      user: user,
-      isLoading: false,
-      isAuthenticated: !!user,
-      login: () => Promise.resolve(),
-      logout: () => {},
-      signup: () => Promise.resolve(),
-      updateUser: () => Promise.resolve()
-    };
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider");
   }
+  return context;
 }
+
