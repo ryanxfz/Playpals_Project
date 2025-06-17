@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useLogin } from "@/hooks/useLogin";
-import { useAuth } from "@/common/auth/authContext";
+import { useAuth } from "@/common/auth/AuthContext";
 import { Loader2 } from "lucide-react";
 
 interface SignInModalProps {
