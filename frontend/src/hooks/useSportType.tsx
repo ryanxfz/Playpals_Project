@@ -1,12 +1,8 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, useQueries } from '@tanstack/react-query';
 import { sportTypeService } from '../services/sporttype.service';
 import type { ISportType } from '../services/sporttype.service';
-// Query key constants
 const SPORT_TYPES_KEY = 'sportTypes';
 
-/**
- * Hook to fetch all sport types
- */
 export function useGetAllSportTypes() {
   return useQuery({
     queryKey: [SPORT_TYPES_KEY],
@@ -14,9 +10,6 @@ export function useGetAllSportTypes() {
   });
 }
 
-/**
- * Hook to fetch a single sport type by ID
- */
 export function useGetSportTypeById(id?: string) {
   return useQuery({
     queryKey: [SPORT_TYPES_KEY, id],
@@ -26,9 +19,40 @@ export function useGetSportTypeById(id?: string) {
   });
 }
 
-/**
- * Hook to create a new sport type
- */
+export function useGetSportTypesByMultipleIds(sportTypeIds: string[] = [], enabled = true) {
+  const sportTypeQueries = useQueries({
+    queries: sportTypeIds.map(id => ({
+      queryKey: [SPORT_TYPES_KEY, id],
+      queryFn: () => sportTypeService.getSportTypeById(id),
+      enabled: !!id && enabled
+    }))
+  });
+
+  console.log("Sporttype ids: ", sportTypeIds);
+
+  // Check if any queries are still loading
+  const isLoading = sportTypeQueries.some(query => query.isLoading);
+  
+  // Extract successful query results
+  const sportTypes = sportTypeQueries
+    .filter(query => query.isSuccess && query.data)
+    .map(query => query.data as ISportType);
+  
+  // Check if any queries have errors
+  const errors = sportTypeQueries
+    .filter(query => query.isError)
+    .map(query => query.error);
+  
+  const isError = errors.length > 0;
+
+  return {
+    sportTypes,
+    isLoading,
+    isError,
+    errors
+  };
+}
+
 export function useCreateSportType() {
   const queryClient = useQueryClient();
   
@@ -42,9 +66,6 @@ export function useCreateSportType() {
   });
 }
 
-/**
- * Hook to update an existing sport type
- */
 export function useUpdateSportType() {
   const queryClient = useQueryClient();
   
@@ -59,9 +80,6 @@ export function useUpdateSportType() {
   });
 }
 
-/**
- * Hook to delete a sport type
- */
 export function useDeleteSportType() {
   const queryClient = useQueryClient();
   
@@ -74,9 +92,6 @@ export function useDeleteSportType() {
   });
 }
 
-/**
- * Hook to get sport types by an array of IDs
- */
 export function useGetSportTypesByIds(ids?: string[]) {
   const { data: allSportTypes, isLoading, error } = useGetAllSportTypes();
 

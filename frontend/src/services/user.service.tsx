@@ -9,6 +9,8 @@ export interface IUser {
   password?: string;
   createdAt?: Date;
   updatedAt?: Date;
+  bio?: string;
+  interests?: string[];
 }
 
 export const userService = {

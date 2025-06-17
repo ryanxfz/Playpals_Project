@@ -3,30 +3,32 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Edit, Mail, User, Loader2, MessageCircleHeart } from "lucide-react";
-import { useAuth } from "@/authContext";
-import { useQueries } from '@tanstack/react-query';
-import { sportTypeService, type ISportType } from "@/services/sporttype.service";
+import { useAuth } from "@/common/auth/AuthContext";
+import { useGetSportTypesByMultipleIds } from "@/hooks/useSportType.tsx";
+import { useNavigate } from "react-router-dom";
+import { routes } from '@/constants';
+import { getInitials } from "@/lib/utils";
+import { EditProfileModal } from "./EditProfileModal";
+import { Dialog } from "@/components/ui/dialog";
+import { useState
 
+ } from "react";
 export default function ProfileCard() {
-    const { user, isAuthenticated, isLoading } = useAuth();
+    const auth = useAuth();
+    const { user, isAuthenticated, isLoading } = auth;
+    const navigate = useNavigate();
+    const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
 
-    const sportTypeQueries = useQueries({
-        queries: (user?.interests as string[] || []).map(id => ({
-            queryKey: ['sportType', id],
-            queryFn: () => sportTypeService.getSportTypeById(id),
-            enabled: !!id && !!user // Only run if we have an ID and user is loaded
-        }))
-    });
+    console.log("user", user);
     
+    const {
+    sportTypes,
+    isLoading: isLoadingSportTypes,
+    } = useGetSportTypesByMultipleIds(
+    user?.interests || [],
+    !!user?.interests?.length // only fetch when interests are loaded
+    );
 
-    console.log(sportTypeQueries)
-
-
-    const isLoadingSportTypes = sportTypeQueries.some(query => query.isLoading);
-    
-    const sportTypes = sportTypeQueries
-        .filter(query => query.isSuccess && query.data)
-        .map(query => query.data as unknown as ISportType);
 
     if (isLoading) {
         return (
@@ -40,22 +42,22 @@ export default function ProfileCard() {
         return (
             <Card className="w-full max-w-md mx-auto p-6">
                 <div className="text-center text-gray-500">
-                    Please in to view your profile
+                    Please log in to view profile
                 </div>
             </Card>
         );
     }
 
-    // Get initials for avatar
-    const getInitials = (name: string) => {
-        return name.split(' ').map(n => n[0]).join('').toUpperCase();
-    };
+    const handleLogout = () => {
+        auth.logout();
+        navigate(routes.landing.path);
+    }
 
     return ( 
         <Card className="w-full max-w-md mx-auto shadow-xl overflow-hidden">
             {/* Header Background */}
-            <div className="h-24 relative">
-                <div className="h-24 absolute -bottom-12 left-1/2 transform -translate-x-1/2">
+            <div className="h-18 relative">
+                <div className="h-28 absolute -bottom-12 left-1/2 transform -translate-x-1/2">
                     <Avatar className="h-24 w-24 shadow-2xl border-4 border-white ring-2 ring-gray-200">
                         <AvatarFallback className="text-3xl font-bold bg-primary text-primary-foreground">
                             {getInitials(user.name)}
@@ -65,18 +67,34 @@ export default function ProfileCard() {
             </div>
 
             {/* Content */}
-            <div className="pt-16 px-6 pb-6 space-y-6">
+            <div className="pt-8 px-6 pb-0 space-y-5">
                 {/* Name and Email */}
-                <div className="text-center space-y-2">
+                <div className="text-center">
                     <h1 className="text-2xl font-bold text-gray-900">{user.name}</h1>
                     <div className="flex items-center justify-center gap-2 text-gray-600">
                         <Mail className="h-4 w-4" />
                         <p className="text-sm">{user.email}</p>
                     </div>
                 </div>
+                
+            <div className="flex flex-col md:flex-row gap-4 w-full">
+                <Card className="w-full md:w-1/2 rounded-xl h-20 overflow-hidden bg-primary">
+                    <div className="text-white flex flex-col items-center justify-center h-full">
+                        <p className="text-2xl font-bold">10</p> 
+                        <p className="text-xs opacity-90 mt-0.5">Games played</p>
+                    </div>
+                </Card>
+
+                <Card className="w-full md:w-1/2 rounded-xl h-20 overflow-hidden bg-primary">
+                    <div className="text-white flex flex-col items-center justify-center h-full">
+                        <p className="text-2xl font-bold">8</p>
+                        <p className="text-xs opacity-90 mt-0.5">Games hosted</p>
+                    </div>
+                </Card>
+            </div>
 
                 {/* Bio Section */}
-                <div className="space-y-3">
+                <div className="space-y-2">
                     <div className="flex items-center gap-2 text-gray-800">
                         <User className="h-4 w-4" />
                         <h2 className="font-semibold">About Me</h2>
@@ -93,10 +111,10 @@ export default function ProfileCard() {
                 </div>
 
                 {/* Interests Section */}
-                <div className="space-y-3">
+                <div className="space-y-2">
                     <h2 className="font-semibold text-gray-800 flex items-center gap-2">
                         <MessageCircleHeart className="h-4 w-4" />
-                        <h2 className="font-semibold">Interests</h2>
+                        <p className="font-semibold">Interests</p>
                     </h2>
                     
                     {isLoadingSportTypes ? (
@@ -117,16 +135,30 @@ export default function ProfileCard() {
                         </div>
                     ) : (
                         <p className="text-sm text-gray-500 italic">
-                            No interests added yet. Edit your profile to add some.
+                            No  interests added yet. Edit your profile to add some.
                         </p>
                     )}
                 </div>
+                
+                <div className="space-y-2">
+                    {/* Edit Button */}
+                    <Button 
+                        onClick={() => setIsEditProfileOpen(true)} 
+                        className="w-full text-white font-semibold rounded-lg transition-all duration-300 transform hover:-translate-y-0.5"
+                    >
+                        <Edit className="h-4 w-4 mr-2" />
+                        Edit Profile
+                    </Button>
 
-                {/* Edit Button */}
-                <Button className="w-full  text-white font-semibold py-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5">
-                    <Edit className="h-4 w-4 mr-2" />
-                    Edit 
-                </Button>
+                    {/* Log out Button */}
+                    <Button onClick={handleLogout}variant="outline" className="w-full text-primary font-semibold rounded-lg transition-all duration-300 transform hover:-translate-y-0.5">
+                        Log out
+                    </Button>
+
+                    <Dialog open={isEditProfileOpen} onOpenChange={setIsEditProfileOpen}>
+                        {user && <EditProfileModal {...user} onClose={() => setIsEditProfileOpen(false)} />}
+                    </Dialog>   
+                </div>
             </div>
         </Card>
     )
