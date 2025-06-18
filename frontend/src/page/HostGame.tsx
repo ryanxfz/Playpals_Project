@@ -1,8 +1,14 @@
 import GameCard from "@/common/host/GameCard";
 import GameForm from "@/common/host/GameForm";
-import MapComponent from "@/common/MapComponent";
+import MapComponent from "@/common/map/MapComponent";
 import { Card, CardContent } from "@/components/ui/card";
-import { useState } from "react";
+import { useState, useRef } from "react";
+
+interface Location {
+  address: string;
+  latitude: number;
+  longitude: number;
+}
 
 export default function HostGame() {
   const [hostedGames] = useState([
@@ -32,11 +38,26 @@ export default function HostGame() {
       sport: "Basketball",
       status: "Upcoming",
       date: "Dec 8, 2024",
-      time: "7:30 PM",
-      location: "Downtown Court",
-      players: "2/5",
+      time: "7:00 PM",
+      location: "Community Center",
+      players: "6/10",
     },
   ]);
+
+  const gameFormRef = useRef<{
+    handleLocationFromMap: (location: Location) => void;
+  }>(null);
+
+  const handleMapMarkerClick = (location: {
+    address: string;
+    latitude: number;
+    longitude: number;
+  }) => {
+    if (gameFormRef.current) {
+      gameFormRef.current.handleLocationFromMap(location);
+    }
+  };
+
   return (
     <div className="flex flex-col">
       <div className="mb-4">
@@ -49,12 +70,16 @@ export default function HostGame() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 ">
-          <GameForm />
+          <GameForm ref={gameFormRef} />
         </div>
         <div className="lg:col-span-2">
           <Card className="h-full p-0">
             <CardContent className="p-0 h-full">
-              <MapComponent height="100%" showSportVenues={true} />
+              <MapComponent
+                height="100%"
+                showSportVenues={true}
+                onMarkerClick={handleMapMarkerClick}
+              />
             </CardContent>
           </Card>
         </div>

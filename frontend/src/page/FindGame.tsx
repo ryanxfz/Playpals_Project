@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import MapComponent from "../common/MapComponent";
+import MapComponent from "../common/map/MapComponent";
 import ActivityCard from "@/find/ActivityCard";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -35,7 +35,7 @@ export default function FindGames() {
           id: "1",
           name: "Long Run",
           longitude: 8.651811,
-          latitude: 49.830330,
+          latitude: 49.83033,
           color: "green",
           description: "A 10km trail run, pace 6:30min/km",
           time: new Date("2025-06-05T17:00"),
@@ -62,8 +62,7 @@ export default function FindGames() {
           longitude: 8.664685,
           latitude: 49.884979,
           color: "purple",
-          description:
-            "Pickup game at Burgerpark. All skill levels welcome.",
+          description: "Pickup game at Burgerpark. All skill levels welcome.",
           time: new Date("2025-06-06T19:30"),
           sport: "Basketball",
           maxPlayers: 6,
@@ -105,13 +104,14 @@ export default function FindGames() {
         {
           id: "7",
           name: "Ping Pong in Campus",
-          longitude: 8.638510,
+          longitude: 8.63851,
           latitude: 49.866674,
           color: "orange",
           sport: "Table Tennis",
           time: new Date("2025-06-07T15:00"),
           maxPlayers: 4,
-          description: "Jemand Lust auf eine Runde Ping Pong nach der Vorlesung?",
+          description:
+            "Jemand Lust auf eine Runde Ping Pong nach der Vorlesung?",
         },
       ];
       setActivities(data);
