@@ -78,7 +78,7 @@ export default function MapComponent({
             onClick={() => setShowUserPopup(true)}
           >
             <div
-              className="w-3 h-3 bg-primary rounded-full border-2 border-white animate-pulse cursor-pointer shadow-lg"
+              className="w-3 h-3 bg-primary rounded-full border-2 animate-blink cursor-pointer shadow-lg"
               title="Your Location"
             />
           </Marker>
