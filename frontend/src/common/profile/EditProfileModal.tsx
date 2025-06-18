@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { useGetAllSportTypes } from "@/hooks/useSportType";
 interface EditProfileModalProps extends IUser {
   onClose: () => void;
 }
@@ -20,9 +21,8 @@ export const EditProfileModal = (props : EditProfileModalProps) => {
     const [name, setName] = useState(user.name || "");
     const [email, setEmail] = useState(user.email || "");
     const [bio, setBio] = useState(user.bio || "");
-    //const [interests, setInterests] = useState<string[]>(user.interests || []);
-    const [password, setPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
+    const [interests, setInterests] = useState<string[]>(user.interests || []);
+    const { data: allSportTypes } = useGetAllSportTypes();
 
     const handleSubmitEditProfile = (e: React.FormEvent) => {
         e.preventDefault();
@@ -34,7 +34,6 @@ export const EditProfileModal = (props : EditProfileModalProps) => {
         //   email,
         //   bio,
         //   interests,
-        //   password: password ? password : undefined
         // });
         
         onClose(); // Close the modal when done
@@ -85,30 +84,6 @@ export const EditProfileModal = (props : EditProfileModalProps) => {
             </div>
             
             {/* Add interests selector here - you'll need a multi-select component */}
-            
-            <div className="grid gap-2">
-                <Label htmlFor="edit-password">Change password</Label>
-                <Input
-                    id="edit-password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="New password"
-                />
-            </div>
-            
-            {password && (
-                <div className="grid gap-2">
-                    <Label htmlFor="edit-confirm-password">Confirm Password</Label>
-                    <Input
-                        id="edit-confirm-password"
-                        type="password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Confirm new password"
-                    />
-                </div>
-            )}
             
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={onClose}>
