@@ -29,7 +29,7 @@ export interface GameFormRef {
   }) => void;
 }
 
-const GameForm = forwardRef<GameFormRef>((props, ref) => {
+const GameForm = forwardRef<GameFormRef>((_props, ref) => {
   const {
     form,
     sportTypes,
