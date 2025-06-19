@@ -141,18 +141,6 @@ export default function MapComponent({
                     {formatCoordinates(userLatitude, userLongitude)}
                   </span>
                 </div>
-
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="flex-1"
-                    onClick={() => getDirections(userLatitude, userLongitude)}
-                  >
-                    <Navigation className="w-4 h-4" />
-                    Directions
-                  </Button>
-                </div>
               </CardContent>
             </Card>
           </Popup>
