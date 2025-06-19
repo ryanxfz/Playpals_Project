@@ -155,7 +155,7 @@ export const DateField = ({ control }: { control: Control<GameFormData> }) => {
                 <Button
                   variant={"outline"}
                   className={cn(
-                    "w-full pl-3 text-left font-normal border-input",
+                    "w-full pl-3 text-left text-black hover:text-black font-normal border-input",
                     !field.value && "text-muted-foreground"
                   )}
                 >
