@@ -25,6 +25,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const storedToken = localStorage.getItem("token");
     const cachedUser = localStorage.getItem("cachedUser");
+    const tokenExpiration = localStorage.getItem("tokenExpiration");
+
+    if (tokenExpiration && Date.now() > parseInt(tokenExpiration)) {
+      logout();
+      return;
+    }
 
     if (storedToken) {
       setToken(storedToken);
@@ -34,8 +40,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsLoading(false);
       } else {
         // fetch user from API
-        authApi.getCurrentUser(storedToken)
-          .then(fetchedUser => {
+        authApi
+          .getCurrentUser(storedToken)
+          .then((fetchedUser) => {
             setUser(fetchedUser);
             console.log("User fetched from api: ", fetchedUser);
             localStorage.setItem("cachedUser", JSON.stringify(fetchedUser));
@@ -47,29 +54,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-const login = useCallback(async (newToken: string, basicUserInfo: IUser) => {
-  try {
-    setToken(newToken);
-    setUser(basicUserInfo);
-    localStorage.setItem("token", newToken);
-    localStorage.setItem("cachedUser", JSON.stringify(basicUserInfo));
-    
-    if (basicUserInfo._id) {
-      setIsLoading(true);
-      
-      const completeUserData = await userService.getUserById(basicUserInfo._id);
-      
-      setUser(completeUserData as unknown as IUser);
-      localStorage.setItem("cachedUser", JSON.stringify(completeUserData));
-      queryClient.setQueryData(["user", "current"], completeUserData);
-      console.log("Complete user data fetched after login:", completeUserData);
-    }
-  } catch (error) {
-    console.error("Failed to fetch complete user data after login:", error);
-  } finally {
-    setIsLoading(false);
-  }
-}, [queryClient]);
+  const login = useCallback(
+    async (newToken: string, basicUserInfo: IUser) => {
+      try {
+        setToken(newToken);
+        setUser(basicUserInfo);
+
+        const expirationTime = Date.now() + 24 * 60 * 60 * 1000; // in 24 hours token will be expired
+
+        localStorage.setItem("token", newToken);
+        localStorage.setItem("cachedUser", JSON.stringify(basicUserInfo));
+        localStorage.setItem("tokenExpiration", expirationTime.toString());
+
+        if (basicUserInfo._id) {
+          setIsLoading(true);
+
+          const completeUserData = await userService.getUserById(
+            basicUserInfo._id
+          );
+
+          setUser(completeUserData as unknown as IUser);
+          localStorage.setItem("cachedUser", JSON.stringify(completeUserData));
+          queryClient.setQueryData(["user", "current"], completeUserData);
+          console.log(
+            "Complete user data fetched after login:",
+            completeUserData
+          );
+        }
+      } catch (error) {
+        console.error("Failed to fetch complete user data after login:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [queryClient]
+  );
 
   const logout = () => {
     setToken(null);
@@ -102,4 +121,3 @@ export function useAuth() {
   }
   return context;
 }
-
