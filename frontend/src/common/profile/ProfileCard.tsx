@@ -5,8 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Edit, Mail, User, Loader2, MessageCircleHeart } from "lucide-react";
 import { useAuth } from "../auth/authContext"; 
 import { useGetSportTypesByMultipleIds } from "@/hooks/useSportType.tsx";
-import { useNavigate } from "react-router-dom";
-import { routes } from '@/constants';
 import { getInitials } from "@/lib/utils";
 import { EditProfileModal } from "./EditProfileModal";
 import { Dialog } from "@/components/ui/dialog";
@@ -18,7 +16,6 @@ import { useActivitiesByHost } from "@/hooks/useActivities";
 export default function ProfileCard() {
     const auth = useAuth();
     const { user, isAuthenticated, isLoading } = auth;
-    const navigate = useNavigate();
     const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
 
     console.log("user", user);
@@ -56,11 +53,6 @@ export default function ProfileCard() {
                 </div>
             </Card>
         );
-    }
-
-    const handleLogout = () => {
-        auth.logout();
-        navigate(routes.landing.path);
     }
 
     return ( 
@@ -158,11 +150,6 @@ export default function ProfileCard() {
                     >
                         <Edit className="h-4 w-4 mr-2" />
                         Edit Profile
-                    </Button>
-
-                    {/* Log out Button */}
-                    <Button onClick={handleLogout}variant="outline" className="w-full text-primary font-semibold rounded-lg transition-all duration-300 transform hover:-translate-y-0.5">
-                        Log out
                     </Button>
 
                     <Dialog open={isEditProfileOpen} onOpenChange={setIsEditProfileOpen}>
