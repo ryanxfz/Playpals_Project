@@ -13,6 +13,8 @@ import { Dialog } from "@/components/ui/dialog";
 import { useState
 
  } from "react";
+import { useGetJoinedActivities } from "@/hooks/useUserActivity";
+import { useActivitiesByHost } from "@/hooks/useActivities";
 export default function ProfileCard() {
     const auth = useAuth();
     const { user, isAuthenticated, isLoading } = auth;
@@ -21,13 +23,21 @@ export default function ProfileCard() {
 
     console.log("user", user);
     
-    const {
-    sportTypes,
-    isLoading: isLoadingSportTypes,
-    } = useGetSportTypesByMultipleIds(
-    user?.interests || [],
-    !!user?.interests?.length // only fetch when interests are loaded
-    );
+    const { sportTypes, isLoading: isLoadingSportTypes} 
+        = useGetSportTypesByMultipleIds(
+            user?.interests || [],
+            !!user?.interests?.length // only fetch when interests are loaded
+        );
+
+    const { data: joinedActivities }
+        = useGetJoinedActivities(
+            user?._id
+        );
+    
+    const { data: hostedActivities }
+        = useActivitiesByHost(
+            user?._id || ""
+        );
 
 
     if (isLoading) {
@@ -80,14 +90,14 @@ export default function ProfileCard() {
             <div className="flex flex-col md:flex-row gap-4 w-full">
                 <Card className="w-full md:w-1/2 rounded-xl h-20 overflow-hidden bg-primary">
                     <div className="text-white flex flex-col items-center justify-center h-full">
-                        <p className="text-2xl font-bold">10</p> 
+                        <p className="text-2xl font-bold">{joinedActivities?.length || 0}</p> 
                         <p className="text-xs opacity-90 mt-0.5">Games played</p>
                     </div>
                 </Card>
 
                 <Card className="w-full md:w-1/2 rounded-xl h-20 overflow-hidden bg-primary">
                     <div className="text-white flex flex-col items-center justify-center h-full">
-                        <p className="text-2xl font-bold">8</p>
+                        <p className="text-2xl font-bold">{hostedActivities?.length || 0}</p>
                         <p className="text-xs opacity-90 mt-0.5">Games hosted</p>
                     </div>
                 </Card>
