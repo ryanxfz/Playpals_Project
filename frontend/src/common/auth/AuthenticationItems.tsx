@@ -11,7 +11,6 @@ import { Link } from "react-router-dom";
 type ModalType = "Sign In" | "Sign Up" | null;
 import { getInitials } from "@/lib/utils";
 
-
 export default function AuthenticationItems() {
   const auth = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -68,9 +67,9 @@ export default function AuthenticationItems() {
       <div className="flex items-center gap-3">
         <Link to={routes.profile.path}>
           <Avatar className="h-10 w-10">
-              <AvatarFallback className="text-md font-bold bg-primary text-primary-foreground">
-                  {getInitials(auth.user?.name || '')}
-              </AvatarFallback>
+            <AvatarFallback className="text-md font-bold bg-primary text-primary-foreground">
+              {getInitials(auth.user?.name || "")}
+            </AvatarFallback>
           </Avatar>
         </Link>
         <span className="text-sm text-muted-foreground hidden sm:inline">
