@@ -8,7 +8,7 @@ export async function createSportType(input: unknown): Promise<ISportType> {
 }
 
 export async function getAllSportTypes(): Promise<ISportType[]> {
-    const sportTypes = await SportTypeModel.find({}).lean();
+    const sportTypes = await SportTypeModel.find({}).lean().sort({ sportName: 1 });
     return sportTypes as ISportType[];
 }
 
