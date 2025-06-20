@@ -1,6 +1,6 @@
 import React from "react";
 import { cn } from "@/lib/utils";
-import { Toaster } from 'sonner';
+import { Toaster } from "sonner";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -65,7 +65,7 @@ export function AppShellMain({
       style={{ paddingTop, paddingBottom }}
     >
       {children}
-      <Toaster richColors position="top-center" />
+      <Toaster richColors position="bottom-right" />
     </main>
   );
 }
