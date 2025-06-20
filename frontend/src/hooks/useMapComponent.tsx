@@ -43,7 +43,6 @@ export const useMapComponent = (
   useEffect(() => {
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        console.log("User location:", position.coords);
         const userLng = position.coords.longitude;
         const userLat = position.coords.latitude;
 

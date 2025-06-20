@@ -76,10 +76,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(completeUserData as unknown as IUser);
           localStorage.setItem("cachedUser", JSON.stringify(completeUserData));
           queryClient.setQueryData(["user", "current"], completeUserData);
-          console.log(
-            "Complete user data fetched after login:",
-            completeUserData
-          );
         }
       } catch (error) {
         console.error("Failed to fetch complete user data after login:", error);
