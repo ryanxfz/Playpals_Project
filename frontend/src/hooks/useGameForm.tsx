@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { toast } from "sonner";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentUser } from "@/hooks/useUser";
 import { useSportTypes, useCreateGame } from "@/hooks/useActivities";
 import { useGeocoding } from "@/hooks/useGeocoding";
 
