@@ -15,14 +15,6 @@ import { useGetAllSportTypes } from "@/hooks/useSportType";
 import { Badge } from "@/components/ui/badge";
 import { X, Plus } from "lucide-react";
 import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -41,8 +33,6 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [sportSelectorOpen, setSportSelectorOpen] = useState(false);
-  // const { updateUser } = useAuth();
-  // const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { data: allSportTypes, isLoading: sportTypesLoading } =
     useGetAllSportTypes();
@@ -201,55 +191,59 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
           </div>
 
           {/* Add Sport Button/Selector */}
-          <Popover open={sportSelectorOpen} onOpenChange={setSportSelectorOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full justify-start text-left font-normal"
-                disabled={
-                  getAvailableSportTypes().length === 0 || sportTypesLoading
-                }
+            <Popover open={sportSelectorOpen} onOpenChange={setSportSelectorOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full justify-start text-left font-normal"
+                  disabled={
+                    getAvailableSportTypes().length === 0 || sportTypesLoading
+                  }
+                >
+                  <Plus className="mr-2 h-4 w-4" />
+                  {sportTypesLoading
+                    ? "Loading sports..."
+                    : getAvailableSportTypes().length === 0
+                    ? "All sports selected"
+                    : "Add a sport"}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                className="w-[200px] p-0"
+                align="start"
+                side="bottom"
+                sideOffset={4}
               >
-                <Plus className="mr-2 h-4 w-4" />
-                {sportTypesLoading
-                  ? "Loading sports..."
-                  : getAvailableSportTypes().length === 0
-                  ? "All sports selected"
-                  : "Add a sport"}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              className="w-full p-0"
-              align="start"
-              side="bottom"
-              sideOffset={4}
-            >
-              <Command>
-                <CommandInput placeholder="Search sports..." className="h-9" />
-                <CommandList>
-                  <CommandEmpty>No sports found.</CommandEmpty>
-                  <CommandGroup>
+                {sportTypesLoading ? (
+                  <div className="p-4 text-center">
+                    <span className="text-sm">Loading sports...</span>
+                  </div>
+                ) : getAvailableSportTypes().length === 0 ? (
+                  <div className="p-4 text-center">
+                    <span className="text-sm text-muted-foreground">All sports have been selected</span>
+                  </div>
+                ) : (
+                  <div 
+                    className="max-h-[300px] overflow-y-auto custom-scrollbar"
+                    onMouseDown={(e) => e.stopPropagation()} // Prevent drag behavior
+                  >
                     {getAvailableSportTypes().map((sport) => (
-                      <CommandItem
+                      <div
                         key={sport._id}
-                        value={sport.sportName}
-                        onSelect={() => {
-                          addInterest(sport._id!);
-                        }}
+                        className="flex items-center px-3 py-2 text-sm cursor-pointer hover:bg-muted/50 transition-colors"
                         onClick={() => {
                           addInterest(sport._id!);
+                          setSportSelectorOpen(false);
                         }}
-                        className="cursor-pointer"
                       >
                         {sport.sportName}
-                      </CommandItem>
+                      </div>
                     ))}
-                  </CommandGroup>
-                </CommandList>
-              </Command>
-            </PopoverContent>
-          </Popover>
+                  </div>
+                )}
+              </PopoverContent>
+            </Popover>
 
           {/* Helper text */}
           <p className="text-xs text-muted-foreground">
