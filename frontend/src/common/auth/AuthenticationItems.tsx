@@ -15,14 +15,49 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
+// Flag to suppress excessive console warnings during development
+const isDev = process.env.NODE_ENV === "development";
 
 export default function AuthenticationItems() {
   const navigate = useNavigate();
-  const auth = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [modalType, setModalType] = useState<ModalType>(null);
+
+  // For handling auth context safely
+  let auth;
+  let authError = false;
+
+  try {
+    auth = useAuth(); // eslint-disable-line react-hooks/rules-of-hooks
+  } catch (error) {
+    // for development, to handle hot reloads gracefully
+    if (isDev) {
+      console.log(
+        "Auth context temporarily unavailable during hot reload:",
+        error
+      );
+    }
+    authError = true;
+  }
+
+  // Show minimal fallback UI when auth context is temporarily unavailable during hot reload
+  if (authError || !auth) {
+    return (
+      <div
+        className="flex items-center space-x-3 opacity-50"
+        title="Auth refreshing..."
+      >
+        {authenticationItems.map((item, index) => (
+          <Button key={index} variant={item.variant} size="sm" disabled>
+            {item.label}
+          </Button>
+        ))}
+      </div>
+    );
+  }
 
   const handleOpen = (type: ModalType) => {
     setModalType(type);
@@ -41,7 +76,7 @@ export default function AuthenticationItems() {
   const handleLogout = () => {
     auth.logout();
     navigate("/");
-  }
+  };
 
   const renderModalContent = () => {
     switch (modalType) {
@@ -75,60 +110,62 @@ export default function AuthenticationItems() {
   }
 
   // Show user info if authenticated
-  if (auth.isAuthenticated) {
-  return (
-    <div className="flex items-center gap-1">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <div className="flex gap-5">
-            <Button 
-              variant="ghost" 
+  if (auth.isAuthenticated && auth.user) {
+    return (
+      <div className="flex items-center gap-1">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
               className="relative h-10 px-3 py-2 rounded-md transition-all duration-200 font-medium text-black
-                        hover:bg-primary/10 hover:text-primary hover:shadow-sm"
+                        hover:bg-primary/10 hover:text-primary hover:shadow-sm flex items-center gap-2"
             >
               <Avatar className="h-8 w-8">
-                <AvatarFallback 
-                  className="text-md font-bold bg-primary text-white border border-primary"
-                >
-                  {getInitials(auth.user?.name || '')}
+                <AvatarFallback className="text-md font-bold bg-primary text-white border border-primary">
+                  {getInitials(auth.user?.name || "")}
                 </AvatarFallback>
               </Avatar>
-              
-                {auth.user?.name}
-
+              <span>{auth.user?.name}</span>
               <ChevronDownIcon size={16} />
             </Button>
-          </div>
-        </DropdownMenuTrigger>
+          </DropdownMenuTrigger>
 
-        <DropdownMenuContent 
-          className="w-48 bg-white rounded-md border border-zinc-200 shadow-lg py-1 mt-1" 
-          align="end"
-          sideOffset={5}
-        >
-          <DropdownMenuGroup>
-            <DropdownMenuItem asChild className="px-4 py-2.5 hover:bg-zinc-100 focus:bg-zinc-100 cursor-pointer">
-              <Link to={routes.profile.path} className="flex items-center gap-2">
-                <User className="h-4 w-4 text-zinc-500" />
-                <span className="text-sm font-medium">Profile</span>
-              </Link>
-            </DropdownMenuItem>
+          <DropdownMenuContent
+            className="w-48 bg-white rounded-md border border-zinc-200 shadow-lg py-1 mt-1"
+            align="end"
+            sideOffset={5}
+          >
+            <DropdownMenuGroup>
+              <DropdownMenuItem
+                asChild
+                className="px-4 py-2.5 hover:bg-zinc-100 focus:bg-zinc-100 cursor-pointer"
+              >
+                <Link
+                  to={routes.profile.path}
+                  className="flex items-center gap-2"
+                >
+                  <User className="h-4 w-4 text-zinc-500" />
+                  <span className="text-sm font-medium">Profile</span>
+                </Link>
+              </DropdownMenuItem>
 
-            <DropdownMenuItem 
-              onClick={handleLogout}
-              className="px-4 py-2.5 hover:bg-zinc-100 focus:bg-zinc-100 cursor-pointer"
-            >
-              <div className="flex items-center gap-2 text-destructive">
-                <LogOut className="h-4 w-4 text-destructive" />
-                <span className="text-sm font-medium">Log out</span>
-              </div>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
+              <DropdownMenuItem
+                onClick={handleLogout}
+                className="px-4 py-2.5 hover:bg-zinc-100 focus:bg-zinc-100 cursor-pointer"
+              >
+                <div className="flex items-center gap-2 text-destructive">
+                  <LogOut className="h-4 w-4 text-destructive" />
+                  <span className="text-sm font-medium">Log out</span>
+                </div>
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    );
   }
+
+  // Show sign in/sign up buttons for unauthenticated users
   return (
     <>
       <div className="flex items-center space-x-3">
