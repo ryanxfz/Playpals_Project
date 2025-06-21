@@ -3,23 +3,23 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Edit, Mail, User, Loader2, MessageCircleHeart } from "lucide-react";
-import { useAuth } from "../auth/authContext"; 
 import { useGetSportTypesByMultipleIds } from "@/hooks/useSportType.tsx";
 import { getInitials } from "@/lib/utils";
 import { EditProfileModal } from "./EditProfileModal";
 import { Dialog } from "@/components/ui/dialog";
-import { useState
-
- } from "react";
+import { useState } from "react";
 import { useGetJoinedActivities } from "@/hooks/useUserActivity";
 import { useActivitiesByHost } from "@/hooks/useActivities";
-export default function ProfileCard() {
-    const auth = useAuth();
-    const { user, isAuthenticated, isLoading } = auth;
-    const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+import type { IUser } from "@/services/auth.service";
+import { Loader, NotAuthenticated } from "@/page/Profile";
+interface ProfileCardProps {
+    user: IUser | null;
+    isAuthenticated: boolean;
+    isLoading: boolean;
+}
 
-    console.log("user", user);
-    
+export default function ProfileCard({user, isAuthenticated, isLoading} : ProfileCardProps) {
+    const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
     const { sportTypes, isLoading: isLoadingSportTypes} 
         = useGetSportTypesByMultipleIds(
             user?.interests || [],
@@ -36,27 +36,11 @@ export default function ProfileCard() {
             user?._id || ""
         );
 
+    if (isLoading) { return <Loader /> }
 
-    if (isLoading) {
-        return (
-            <Card className="w-full max-w-md mx-auto p-6 flex items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin" />
-            </Card>
-        );
-    }
-
-    if (!isAuthenticated || !user) {
-        return (
-            <Card className="w-full max-w-md mx-auto p-6">
-                <div className="text-center text-gray-500">
-                    Please log in to view profile
-                </div>
-            </Card>
-        );
-    }
-
+    if (!isAuthenticated || !user) {  return <NotAuthenticated />; }
     return ( 
-        <Card className="w-full max-w-md mx-auto shadow-xl overflow-hidden">
+        <Card className="w-full h-full max-w-md mx-auto shadow-sm overflow-hidden">
             {/* Header Background */}
             <div className="h-18 relative">
                 <div className="h-28 absolute -bottom-12 left-1/2 transform -translate-x-1/2">
