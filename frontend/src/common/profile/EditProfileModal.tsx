@@ -29,18 +29,24 @@ interface EditProfileModalProps extends IUser {
 
 export const EditProfileModal = (props: EditProfileModalProps) => {
   const { onClose, ...user } = props;
+
   const [name, setName] = useState(user.name || "");
   const [email, setEmail] = useState(user.email || "");
   const [bio, setBio] = useState(user.bio || "");
   const [interests, setInterests] = useState<string[]>(user.interests || []);
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [sportSelectorOpen, setSportSelectorOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const { mutateAsync: updateUser } = useUpdateUser();
   const auth = useAuth();
   const { updateUserData } = auth;
+
+    const handleClose = () => {
+    setName(user.name || "");
+    setEmail(user.email || "");
+    setBio(user.bio || "");
+    setInterests(user.interests || []);
+    onClose();
+  };
 
   const { data: allSportTypes, isLoading: sportTypesLoading } =
     useGetAllSportTypes();
@@ -48,37 +54,26 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
   const handleSubmitEditProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Form validation
     if (!name.trim() || !email.trim()) {
       toast.error("Name and email are required");
-      return;
-    }
-    
-    // Password validation
-    if (password && password !== confirmPassword) {
-      toast.error("Passwords do not match");
       return;
     }
     
     try {
       setIsSubmitting(true);
       
-      // Prepare update data
       const updateData = {
         name,
         email,
         bio,
         interests,
-        ...(password ? { password } : {})
       };
       
-      // Call the updateUser function from useUpdateUser hook
       await updateUser({
         id: user._id!, 
         user: updateData
       });
 
-      // Update the user in auth context to reflect changes immediately
       if (updateUserData) {
         updateUserData({
           ...user,
@@ -86,7 +81,6 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
           email,
           bio,
           interests,
-          // Don't include password in the user object
         });
       }
       
@@ -100,7 +94,6 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
     }
   };
 
-  // Add an interest
   const addInterest = (sportTypeId: string) => {
     if (!interests.includes(sportTypeId)) {
       setInterests([...interests, sportTypeId]);
@@ -108,18 +101,15 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
     setSportSelectorOpen(false); // Close popover after selection
   };
 
-  // Remove an interest
   const removeInterest = (sportTypeId: string) => {
     setInterests(interests.filter((id) => id !== sportTypeId));
   };
 
-  // Get sport name by ID
   const getSportNameById = (id: string) => {
     const sportType = allSportTypes?.find((sport) => sport._id === id);
     return sportType?.sportName || "Unknown Sport";
   };
 
-  // Get available sports (not already selected)
   const getAvailableSportTypes = () => {
     return (
       allSportTypes?.filter((sport) => !interests.includes(sport._id!)) || []
@@ -278,35 +268,8 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
           </p>
         </div>
 
-        {/* Password Fields */}
-        <div className="grid gap-2">
-          <Label htmlFor="edit-password">
-            Change Password (leave blank to keep current)
-          </Label>
-          <Input
-            id="edit-password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="New password"
-          />
-        </div>
-
-        {password && (
-          <div className="grid gap-2">
-            <Label htmlFor="edit-confirm-password">Confirm Password</Label>
-            <Input
-              id="edit-confirm-password"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Confirm new password"
-            />
-          </div>
-        )}
-
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
+          <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
             Cancel
           </Button>
           <Button type="submit" disabled={isSubmitting}>
