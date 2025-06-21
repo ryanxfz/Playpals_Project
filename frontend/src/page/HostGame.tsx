@@ -5,8 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useRef } from "react";
 import { useAuth } from "@/common/auth/authContext";
 import { useActivitiesByHost } from "@/hooks/useActivities";
-import { useGetSportTypeById } from '@/hooks/useSportType';
-import type { IActivity } from "@/services/activity.service";
+import { useGetSportTypeById } from "@/hooks/useSportType";
+import type { IActivity, ActivityVenue } from "@/services/activity.service";
 import { useVenueById } from "@/hooks/useVenue";
 import { useGetJoinedUsers } from "@/hooks/useUserActivity";
 import { Button } from "@/components/ui/button";
@@ -19,24 +19,39 @@ interface Location {
   longitude: number;
 }
 
+function isVenueObject(venue: ActivityVenue): venue is { _id: string } {
+  return typeof venue === "object" && venue !== null && "_id" in venue;
+}
 
 // Change the prop type to match what's coming from useActivitiesByHost
 const GameCardWrapper = ({ game }: { game: IActivity }) => {
-  const { data : sportType } = useGetSportTypeById(game.sportType);
-  const { data : venue } = useVenueById(game.venue);
-  const { data: joinedUsers } = useGetJoinedUsers(game._id)
-  
+  const { data: sportType } = useGetSportTypeById(game.sportType);
+
+  let venueId = "";
+  if (game.venue) {
+    if (isVenueObject(game.venue)) {
+      venueId = game.venue._id;
+    } else {
+      venueId = String(game.venue);
+    }
+  }
+  const { data: venue } = useVenueById(venueId);
+  const { data: joinedUsers } = useGetJoinedUsers(game._id);
+
   return (
-    <GameCard 
+    <GameCard
       game={{
         id: game._id,
         title: game.title,
         sport: sportType?.sportName || "Sport",
         status: new Date(game.date) < new Date() ? "Completed" : "Upcoming",
         date: new Date(game.date).toLocaleDateString(),
-        time: new Date(game.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+        time: new Date(game.date).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
         location: venue?.address || "Location not specified",
-        players: `${joinedUsers?.length || 0}/${game.maxPlayers || 0}`
+        players: `${joinedUsers?.length || 0}/${game.maxPlayers || 0}`,
       }}
     />
   );
@@ -46,10 +61,8 @@ export default function HostGame() {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const { data: hostedActivities = [] } = useActivitiesByHost(
-      user?._id || ""
-  );
-  
+  const { data: hostedActivities = [] } = useActivitiesByHost(user?._id || "");
+
   const gameFormRef = useRef<{
     handleLocationFromMap: (location: Location) => void;
   }>(null);
@@ -66,7 +79,7 @@ export default function HostGame() {
 
   const handleViewAll = () => {
     navigate(`${routes.profile.path}?tab=hosted`);
-  }
+  };
 
   return (
     <div className="flex flex-col">
@@ -96,17 +109,17 @@ export default function HostGame() {
       </div>
       <div className="my-12">
         <div className="flex justify-between">
-        <h2 className="text-2xl font-bold tracking-tight mb-6">
-          Your Hosted Games
-        </h2>
-        <Button 
-          size="sm" 
-          variant="outline" 
-          onClick={handleViewAll}
-          className="text-xs h-7 px-2 py-0"
-        >
-          View All
-        </Button>
+          <h2 className="text-2xl font-bold tracking-tight mb-6">
+            Your Hosted Games
+          </h2>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handleViewAll}
+            className="text-xs h-7 px-2 py-0"
+          >
+            View All
+          </Button>
         </div>
         {hostedActivities && hostedActivities.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -116,8 +129,12 @@ export default function HostGame() {
           </div>
         ) : (
           <div className="text-center p-8">
-            <h3 className="text-lg font-medium text-gray-500">You have no hosted games</h3>
-            <p className="text-sm text-gray-400 mt-2">Create a new game above to get started</p>
+            <h3 className="text-lg font-medium text-gray-500">
+              You have no hosted games
+            </h3>
+            <p className="text-sm text-gray-400 mt-2">
+              Create a new game above to get started
+            </p>
           </div>
         )}
       </div>

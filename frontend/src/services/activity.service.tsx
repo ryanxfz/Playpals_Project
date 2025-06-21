@@ -1,5 +1,12 @@
 import { API_BASE_URL } from "../constants";
 
+export type ActivityVenue =
+  | string
+  | {
+      _id: string;
+      [key: string]: unknown;
+    };
+
 // Activity interfaces
 export interface IActivity {
   _id?: string;
@@ -7,7 +14,7 @@ export interface IActivity {
   description: string;
   date: Date;
   sportType: string;
-  venue: string;
+  venue: ActivityVenue;
   maxPlayers: number;
   hostId: string;
   status: "upcoming" | "completed" | "cancelled";
