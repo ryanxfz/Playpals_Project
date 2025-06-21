@@ -35,8 +35,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (storedToken) {
       setToken(storedToken);
       if (cachedUser) {
-        setUser(JSON.parse(cachedUser));
-        console.log("User from cached storage: ", cachedUser);
+        try {
+          setUser(JSON.parse(cachedUser));
+          console.log("User from cached storage: ", cachedUser);
+        } catch (error) {
+          console.error("Error parsing cached user:", error);
+          localStorage.removeItem("cachedUser");
+        }
         setIsLoading(false);
       } else {
         // fetch user from API
@@ -46,6 +51,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setUser(fetchedUser);
             console.log("User fetched from api: ", fetchedUser);
             localStorage.setItem("cachedUser", JSON.stringify(fetchedUser));
+          })
+          .catch((error) => {
+            console.error("Error fetching user: ", error);
+            logout();
           })
           .finally(() => setIsLoading(false));
       }
@@ -67,19 +76,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem("tokenExpiration", expirationTime.toString());
 
         if (basicUserInfo._id) {
-          setIsLoading(true);
-
-          const completeUserData = await userService.getUserById(
-            basicUserInfo._id
-          );
-
-          setUser(completeUserData as unknown as IUser);
-          localStorage.setItem("cachedUser", JSON.stringify(completeUserData));
-          queryClient.setQueryData(["user", "current"], completeUserData);
-          console.log(
-            "Complete user data fetched after login:",
-            completeUserData
-          );
+          try {
+            const completeUserData = await userService.getUserById(
+              basicUserInfo._id
+            );
+            setUser(completeUserData as unknown as IUser);
+            localStorage.setItem(
+              "cachedUser",
+              JSON.stringify(completeUserData)
+            );
+            queryClient.setQueryData(["user", "current"], completeUserData);
+          } catch (error) {
+            console.error("Failed to fetch complete user data:", error);
+            // Optionally, you can handle the error by showing a notification or logging it
+          }
         }
       } catch (error) {
         console.error("Failed to fetch complete user data after login:", error);
@@ -95,6 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     localStorage.removeItem("token");
     localStorage.removeItem("cachedUser");
+    localStorage.removeItem("tokenExpiration");
     queryClient.clear();
   };
 

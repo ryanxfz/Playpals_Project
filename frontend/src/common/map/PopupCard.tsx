@@ -113,7 +113,7 @@ export function MarkerPopupCard({
     <BasePopupCard
       onClose={onClose}
       title=""
-      headerClassName="bg-[var(--sport-card)]"
+      headerClassName="bg-sport-card"
       minWidth="300px"
       maxWidth="350px"
     >

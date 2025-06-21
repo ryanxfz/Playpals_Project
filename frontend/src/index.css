@@ -1,3 +1,5 @@
+@import "@fontsource-variable/montserrat";
+
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -39,6 +41,13 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-sport-card: var(--sport-card);
+  --color-section: var(--section);
+  --color-icon-background: var(--icon-background);
+
+  --font-family-sans: "Montserrat Variable", "Montserrat", ui-sans-serif,
+    system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
 }
 
 :root {
@@ -78,6 +87,8 @@
   --soccer: #1dcd9f;
   --tennis: #169976;
   --sport-card: #725cad;
+  --section: #eef2ff;
+  --icon-background: #e0e7ff;
 }
 
 .dark {
@@ -132,11 +143,17 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: "Montserrat Variable", "Montserrat", ui-sans-serif, system-ui,
+      sans-serif;
   }
 }
 
 @layer utilities {
   .animate-blink {
     animation: blink 1.5s infinite;
+  }
+  .font-montserrat {
+    font-family: "Montserrat Variable", "Montserrat", ui-sans-serif, system-ui,
+      sans-serif;
   }
 }
