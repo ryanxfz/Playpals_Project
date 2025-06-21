@@ -42,8 +42,15 @@ export async function getAllJoinedActivities(userId: string): Promise<IUserActiv
         const activityId = (ua.activityId as any)._id.toString();
         return !hostedActivityIds.has(activityId);
     });
+
+    // Sort activities by date (earliest to latest)
+    filteredActivities.sort((a, b) => {
+        const dateA = new Date((a.activityId as any).date).getTime();
+        const dateB = new Date((b.activityId as any).date).getTime();
+        return dateA - dateB; // ascending order (earliest first)
+    });
     
-    return filteredActivities as IUserActivity[];
+    return filteredActivities as IUserActivity[]; 
 }
 
 // Gets all joined users of an activity. Returns the UserActivity object, not only activityId

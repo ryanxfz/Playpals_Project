@@ -34,7 +34,10 @@ export async function getAllActivitiesByHost(hostId: string): Promise<IActivity[
     
     const activities = await ActivityModel.find({ hostId })
         .populate('venue', 'name address location')
-        .lean();
+        .lean()
+        .sort({date : 1});
+
+    
     return activities as IActivity[];
 }
 
