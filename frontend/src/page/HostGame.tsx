@@ -115,7 +115,7 @@ export default function HostGame() {
             ))}
           </div>
         ) : (
-          <div className="text-center p-8 border rounded-md bg-gray-50">
+          <div className="text-center p-8">
             <h3 className="text-lg font-medium text-gray-500">You have no hosted games</h3>
             <p className="text-sm text-gray-400 mt-2">Create a new game above to get started</p>
           </div>
