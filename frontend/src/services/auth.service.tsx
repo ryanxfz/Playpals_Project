@@ -31,6 +31,13 @@ export interface RegisterRequest {
   password: string;
 }
 
+export class AuthError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AuthError";
+  }
+}
+
 export const authApi = {
   login: async (credentials: LoginRequest): Promise<AuthResponse> => {
     const response = await fetch(`${API_BASE_URL}/user/login`, {
@@ -69,10 +76,13 @@ export const authApi = {
         "Content-Type": "application/json",
       },
     });
+    if (response.status === 401) {
+      throw new Error("Unauthorized access - please log in again");
+    }
     if (!response.ok) {
       throw new Error("Failed to fetch user");
     }
-    console.log('fetched data user/me: ', response);
+    console.log("fetched data user/me: ", response);
     return response.json();
   },
 };

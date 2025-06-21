@@ -25,7 +25,7 @@ router.post("/register", async (req: Request, res: Response) => {
     const hashedPassword = await hashPassword(password);
     const newUser = new UserModel({ email, name, password: hashedPassword });
     const result = await createUser(newUser);
-    const token = signJwt({ email: result.email, id: result._id }, "1h");
+    const token = signJwt({ email: result.email, id: result._id }, "24h");
 
     res.status(201).json({
       success: true,
@@ -89,17 +89,17 @@ router.get("/", async (_req: Request, res: Response) => {
 
 router.get("/me", async (req: Request, res: Response) => {
   try {
-    // Get token 
+    // Get token
     const authHeader = req.headers.authorization ?? "";
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
       res.status(401).json({ error: "No token provided" });
     }
 
-    const token = authHeader.split(' ')[1];
-    
+    const token = authHeader.split(" ")[1];
+
     // Verify token
     const decoded = verifyJwt(token);
-    if (!decoded || typeof decoded === 'string') {
+    if (!decoded || typeof decoded === "string") {
       res.status(401).json({ error: "Invalid token" });
       return;
     }
@@ -116,7 +116,7 @@ router.get("/me", async (req: Request, res: Response) => {
   } catch (error) {
     console.error("Error fetching current user:", error);
     res.status(400).json({
-      error: error instanceof Error ? error.message : "Failed to fetch user"
+      error: error instanceof Error ? error.message : "Failed to fetch user",
     });
   }
 });

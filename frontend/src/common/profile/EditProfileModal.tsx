@@ -19,9 +19,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useUpdateUser } from '@/hooks/useUser';
+import { useUpdateUser } from "@/hooks/useUser";
 import { toast } from "sonner";
-import { useAuth } from "../auth/authContext";
+import { useAuth } from "@/hooks/useAuth";
 
 interface EditProfileModalProps extends IUser {
   onClose: () => void;
@@ -40,7 +40,7 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
   const auth = useAuth();
   const { updateUserData } = auth;
 
-    const handleClose = () => {
+  const handleClose = () => {
     setName(user.name || "");
     setEmail(user.email || "");
     setBio(user.bio || "");
@@ -53,25 +53,25 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
 
   const handleSubmitEditProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!name.trim() || !email.trim()) {
       toast.error("Name and email are required");
       return;
     }
-    
+
     try {
       setIsSubmitting(true);
-      
+
       const updateData = {
         name,
         email,
         bio,
         interests,
       };
-      
+
       await updateUser({
-        id: user._id!, 
-        user: updateData
+        id: user._id!,
+        user: updateData,
       });
 
       if (updateUserData) {
@@ -83,7 +83,7 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
           interests,
         });
       }
-      
+
       toast.success("Profile updated successfully");
       onClose();
     } catch (error) {
@@ -207,59 +207,61 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
           </div>
 
           {/* Add Sport Button/Selector */}
-            <Popover open={sportSelectorOpen} onOpenChange={setSportSelectorOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full justify-start text-left font-normal"
-                  disabled={
-                    getAvailableSportTypes().length === 0 || sportTypesLoading
-                  }
-                >
-                  <Plus className="mr-2 h-4 w-4" />
-                  {sportTypesLoading
-                    ? "Loading sports..."
-                    : getAvailableSportTypes().length === 0
-                    ? "All sports selected"
-                    : "Add a sport"}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                className="w-[200px] p-0"
-                align="start"
-                side="bottom"
-                sideOffset={4}
+          <Popover open={sportSelectorOpen} onOpenChange={setSportSelectorOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full justify-start text-left font-normal"
+                disabled={
+                  getAvailableSportTypes().length === 0 || sportTypesLoading
+                }
               >
-                {sportTypesLoading ? (
-                  <div className="p-4 text-center">
-                    <span className="text-sm">Loading sports...</span>
-                  </div>
-                ) : getAvailableSportTypes().length === 0 ? (
-                  <div className="p-4 text-center">
-                    <span className="text-sm text-muted-foreground">All sports have been selected</span>
-                  </div>
-                ) : (
-                  <div 
-                    className="max-h-[300px] overflow-y-auto custom-scrollbar"
-                    onMouseDown={(e) => e.stopPropagation()} // Prevent drag behavior
-                  >
-                    {getAvailableSportTypes().map((sport) => (
-                      <div
-                        key={sport._id}
-                        className="flex items-center px-3 py-2 text-sm cursor-pointer hover:bg-muted/50 transition-colors"
-                        onClick={() => {
-                          addInterest(sport._id!);
-                          setSportSelectorOpen(false);
-                        }}
-                      >
-                        {sport.sportName}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </PopoverContent>
-            </Popover>
+                <Plus className="mr-2 h-4 w-4" />
+                {sportTypesLoading
+                  ? "Loading sports..."
+                  : getAvailableSportTypes().length === 0
+                  ? "All sports selected"
+                  : "Add a sport"}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent
+              className="w-[200px] p-0"
+              align="start"
+              side="bottom"
+              sideOffset={4}
+            >
+              {sportTypesLoading ? (
+                <div className="p-4 text-center">
+                  <span className="text-sm">Loading sports...</span>
+                </div>
+              ) : getAvailableSportTypes().length === 0 ? (
+                <div className="p-4 text-center">
+                  <span className="text-sm text-muted-foreground">
+                    All sports have been selected
+                  </span>
+                </div>
+              ) : (
+                <div
+                  className="max-h-[300px] overflow-y-auto custom-scrollbar"
+                  onMouseDown={(e) => e.stopPropagation()} // Prevent drag behavior
+                >
+                  {getAvailableSportTypes().map((sport) => (
+                    <div
+                      key={sport._id}
+                      className="flex items-center px-3 py-2 text-sm cursor-pointer hover:bg-muted/50 transition-colors"
+                      onClick={() => {
+                        addInterest(sport._id!);
+                        setSportSelectorOpen(false);
+                      }}
+                    >
+                      {sport.sportName}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </PopoverContent>
+          </Popover>
 
           {/* Helper text */}
           <p className="text-xs text-muted-foreground">
@@ -269,7 +271,12 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleClose}
+            disabled={isSubmitting}
+          >
             Cancel
           </Button>
           <Button type="submit" disabled={isSubmitting}>

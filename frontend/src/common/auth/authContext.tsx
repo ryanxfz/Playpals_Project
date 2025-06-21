@@ -1,11 +1,12 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { authApi } from "@/services/auth.service";
 import type { IUser } from "@/services/auth.service";
+import { AuthError } from "@/services/auth.service";
 import { useCallback } from "react";
 import { userService } from "@/services/user.service";
 
-interface AuthContextType {
+export interface AuthContextType {
   user: IUser | null;
   token: string | null;
   login: (token: string, user: IUser) => void;
@@ -15,7 +16,9 @@ interface AuthContextType {
   updateUserData: (updatedUserData: any) => void;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+export const AuthContext = createContext<AuthContextType | undefined>(
+  undefined
+);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
@@ -23,12 +26,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const queryClient = useQueryClient();
 
-  const updateUserData = (updatedUserData : any) => {
-    setUser(current => ({
+  const updateUserData = (updatedUserData: any) => {
+    setUser((current) => ({
       ...current,
-      ...updatedUserData
+      ...updatedUserData,
     }));
   };
+
+  const handleAuthError = useCallback(() => {
+    setToken(null);
+    setUser(null);
+    localStorage.removeItem("token");
+    localStorage.removeItem("cachedUser");
+    localStorage.removeItem("tokenExpiration");
+    queryClient.clear();
+  }, [queryClient]);
 
   useEffect(() => {
     const storedToken = localStorage.getItem("token");
@@ -36,40 +48,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const tokenExpiration = localStorage.getItem("tokenExpiration");
 
     if (tokenExpiration && Date.now() > parseInt(tokenExpiration)) {
-      logout();
+      handleAuthError();
+      setIsLoading(false);
       return;
     }
 
     if (storedToken) {
       setToken(storedToken);
+
       if (cachedUser) {
         try {
           setUser(JSON.parse(cachedUser));
           console.log("User from cached storage: ", cachedUser);
         } catch (error) {
           console.error("Error parsing cached user:", error);
-          localStorage.removeItem("cachedUser");
+          handleAuthError();
+          setIsLoading(false);
+          return;
         }
-        setIsLoading(false);
-      } else {
-        // fetch user from API
-        authApi
-          .getCurrentUser(storedToken)
-          .then((fetchedUser) => {
-            setUser(fetchedUser);
-            console.log("User fetched from api: ", fetchedUser);
-            localStorage.setItem("cachedUser", JSON.stringify(fetchedUser));
-          })
-          .catch((error) => {
-            console.error("Error fetching user: ", error);
-            logout();
-          })
-          .finally(() => setIsLoading(false));
       }
+
+      authApi
+        .getCurrentUser(storedToken)
+        .then((userData) => {
+          setUser(userData);
+          localStorage.setItem("cachedUser", JSON.stringify(userData));
+        })
+        .catch((error) => {
+          console.error("Token validation error:", error);
+          if (error instanceof AuthError) {
+            console.log("AuthError detected, logging out user");
+            handleAuthError();
+          }
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
     } else {
       setIsLoading(false);
     }
-  }, []);
+  }, [handleAuthError]);
 
   const login = useCallback(
     async (newToken: string, basicUserInfo: IUser) => {
@@ -126,18 +144,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         logout,
         isAuthenticated: !!token && !!user,
         isLoading,
-        updateUserData
+        updateUserData,
       }}
     >
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
 }

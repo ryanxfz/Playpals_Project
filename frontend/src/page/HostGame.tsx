@@ -3,7 +3,7 @@ import GameForm from "@/common/host/GameForm";
 import MapComponent from "@/common/map/MapComponent";
 import { Card, CardContent } from "@/components/ui/card";
 import { useRef } from "react";
-import { useAuth } from "@/common/auth/authContext";
+import { useAuth } from "@/hooks/useAuth";
 import { useActivitiesByHost } from "@/hooks/useActivities";
 import { useGetSportTypeById } from "@/hooks/useSportType";
 import type { IActivity, ActivityVenue } from "@/services/activity.service";
