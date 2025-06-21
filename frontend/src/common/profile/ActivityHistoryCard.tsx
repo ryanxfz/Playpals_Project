@@ -20,20 +20,18 @@ export const ActivityHistoryCard = ({user, isAuthenticated, isLoading, joinedAct
 
     return (
     <Card className="w-full h-full max-w-d p-4">
-        <Tabs defaultValue="joined">
+        <Tabs defaultValue="joined" className="h-full flex flex-col">
             <TabsList>
                 <TabsTrigger value="joined">Joined Games</TabsTrigger>
                 <TabsTrigger value="hosted">Hosted Games</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="joined">
+            <TabsContent value="joined" className="flex-grow overflow-hidden">
                 <ActivityHistoryContent activities={joinedActivities} />
-
             </TabsContent>
 
-            <TabsContent value="hosted">
+            <TabsContent value="hosted" className="flex-grow overflow-hidden">
                 <ActivityHistoryContent activities={hostedActivities} />
-
             </TabsContent>
         </Tabs>
     </Card>
