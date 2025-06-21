@@ -3,6 +3,8 @@ import ProfileCard from "@/common/profile/ProfileCard";
 import { useAuth } from "@/common/auth/authContext";
 import { Card } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
+import { useGetJoinedActivities } from "@/hooks/useUserActivity";
+import { useActivitiesByHost } from "@/hooks/useActivities";
 
 export function Loader () {
     return (
@@ -26,6 +28,16 @@ export default function Profile() {
     const auth = useAuth();
     const { user, isAuthenticated, isLoading } = auth;
 
+    const { data: joinedActivities }
+        = useGetJoinedActivities(
+            user?._id
+        );
+    
+    const { data: hostedActivities }
+        = useActivitiesByHost(
+            user?._id || ""
+        );
+
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -34,6 +46,8 @@ export default function Profile() {
                     user={user}
                     isAuthenticated={isAuthenticated}
                     isLoading={isLoading}
+                    joinedActivities={joinedActivities}
+                    hostedActivities={hostedActivities}
                 />
             </div>
             <div className="lg:col-span-3">
@@ -41,6 +55,8 @@ export default function Profile() {
                     user={user}
                     isAuthenticated={isAuthenticated}
                     isLoading={isLoading}
+                    joinedActivities={joinedActivities}
+                    hostedActivities={hostedActivities}
                 />
             </div>
         </div>

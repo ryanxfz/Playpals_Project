@@ -8,32 +8,24 @@ import { getInitials } from "@/lib/utils";
 import { EditProfileModal } from "./EditProfileModal";
 import { Dialog } from "@/components/ui/dialog";
 import { useState } from "react";
-import { useGetJoinedActivities } from "@/hooks/useUserActivity";
-import { useActivitiesByHost } from "@/hooks/useActivities";
 import type { IUser } from "@/services/auth.service";
 import { Loader, NotAuthenticated } from "@/page/Profile";
+import type { IUserActivity } from "@/services/useractivity.service";
+import type { IActivity } from "@/services/activity.service";
 interface ProfileCardProps {
     user: IUser | null;
     isAuthenticated: boolean;
     isLoading: boolean;
+    joinedActivities: IUserActivity[] | undefined;
+    hostedActivities: IActivity[] | undefined;
 }
 
-export default function ProfileCard({user, isAuthenticated, isLoading} : ProfileCardProps) {
+export default function ProfileCard({user, isAuthenticated, isLoading, joinedActivities, hostedActivities} : ProfileCardProps) {
     const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
     const { sportTypes, isLoading: isLoadingSportTypes} 
         = useGetSportTypesByMultipleIds(
             user?.interests || [],
             !!user?.interests?.length // only fetch when interests are loaded
-        );
-
-    const { data: joinedActivities }
-        = useGetJoinedActivities(
-            user?._id
-        );
-    
-    const { data: hostedActivities }
-        = useActivitiesByHost(
-            user?._id || ""
         );
 
     if (isLoading) { return <Loader /> }

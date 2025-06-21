@@ -1,40 +1,41 @@
 import { Card } from '@/components/ui/card'
-import { ScrollArea } from '@radix-ui/react-scroll-area'
 import type { IUser } from '@/services/auth.service';
 import { Loader, NotAuthenticated } from "@/page/Profile";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-
+import { ActivityHistoryContent } from './ActivityHistoryContent';
+import type { IUserActivity } from '@/services/useractivity.service';
+import type { IActivity } from '@/services/activity.service';
 interface ActivityHistoryProps {
     user: IUser | null;
     isAuthenticated: boolean;
     isLoading: boolean;
+    joinedActivities: IUserActivity[] | undefined;
+    hostedActivities: IActivity[] | undefined;
 }
 
-export const ActivityHistoryCard = ({user, isAuthenticated, isLoading} : ActivityHistoryProps) => {
-   // const { data: allActivities }
-    
+export const ActivityHistoryCard = ({user, isAuthenticated, isLoading, joinedActivities, hostedActivities} : ActivityHistoryProps) => {
     if (isLoading) { return <Loader /> }
 
     if (!isAuthenticated || !user) {  return <NotAuthenticated />; }
 
     return (
     <Card className="w-full h-full max-w-d p-4">
-        <ScrollArea style={{ maxHeight: "calc(100vh - 230px)" }}>
-            <Tabs defaultValue="joined">
-                <TabsList>
-                    <TabsTrigger value="joined">Joined Games</TabsTrigger>
-                    <TabsTrigger value="hosted">Hosted Games</TabsTrigger>
-                </TabsList>
+        <Tabs defaultValue="joined">
+            <TabsList>
+                <TabsTrigger value="joined">Joined Games</TabsTrigger>
+                <TabsTrigger value="hosted">Hosted Games</TabsTrigger>
+            </TabsList>
 
-                <TabsContent value="joined">
+            <TabsContent value="joined">
+                <ActivityHistoryContent activities={joinedActivities} />
 
-                </TabsContent>
+            </TabsContent>
 
-                <TabsContent value="hosted">
+            <TabsContent value="hosted">
+                <ActivityHistoryContent activities={hostedActivities} />
 
-                </TabsContent>
-            </Tabs>
-        </ScrollArea>
+            </TabsContent>
+        </Tabs>
     </Card>
     )
 }
