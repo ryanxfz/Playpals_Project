@@ -19,6 +19,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useUpdateUser } from '@/hooks/useUser';
+import { toast } from "sonner";
+import { useAuth } from "../auth/authContext";
 
 interface EditProfileModalProps extends IUser {
   onClose: () => void;
@@ -33,45 +36,68 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [sportSelectorOpen, setSportSelectorOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const { mutateAsync: updateUser } = useUpdateUser();
+  const auth = useAuth();
+  const { updateUserData } = auth;
 
   const { data: allSportTypes, isLoading: sportTypesLoading } =
     useGetAllSportTypes();
 
-  // Inside your EditProfileModal component
-  // use underscore to avoid unused parameter warning
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleSubmitEditProfile = async (_e: React.FormEvent) => {
-    // e.preventDefault();
-    // // Form validation
-    // if (!name.trim() || !email.trim()) {
-    //     toast.error("Name and email are required");
-    //     return;
-    // }
-    // // Password validation
-    // if (password && password !== confirmPassword) {
-    //     toast.error("Passwords do not match");
-    //     return;
-    // }
-    // try {
-    //     setIsSubmitting(true);
-    //     // Prepare update data
-    //     const updateData: Partial<IUser> = {
-    //     name,
-    //     email,
-    //     bio,
-    //     interests,
-    //     ...(password ? { password } : {})
-    //     };
-    //     // Call the updateUser function from auth context
-    //     await updateUser(updateData);
-    //     toast.success("Profile updated successfully");
-    //     onClose();
-    // } catch (error) {
-    //     console.error("Failed to update profile:", error);
-    //     toast.error("Failed to update profile. Please try again.");
-    // } finally {
-    //     setIsSubmitting(false);
-    // }
+  const handleSubmitEditProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Form validation
+    if (!name.trim() || !email.trim()) {
+      toast.error("Name and email are required");
+      return;
+    }
+    
+    // Password validation
+    if (password && password !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+    
+    try {
+      setIsSubmitting(true);
+      
+      // Prepare update data
+      const updateData = {
+        name,
+        email,
+        bio,
+        interests,
+        ...(password ? { password } : {})
+      };
+      
+      // Call the updateUser function from useUpdateUser hook
+      await updateUser({
+        id: user._id!, 
+        user: updateData
+      });
+
+      // Update the user in auth context to reflect changes immediately
+      if (updateUserData) {
+        updateUserData({
+          ...user,
+          name,
+          email,
+          bio,
+          interests,
+          // Don't include password in the user object
+        });
+      }
+      
+      toast.success("Profile updated successfully");
+      onClose();
+    } catch (error) {
+      console.error("Failed to update profile:", error);
+      toast.error("Failed to update profile. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Add an interest
@@ -280,10 +306,12 @@ export const EditProfileModal = (props: EditProfileModalProps) => {
         )}
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button type="submit">Save Changes</Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Saving..." : "Save Changes"}
+          </Button>
         </DialogFooter>
       </form>
     </DialogContent>

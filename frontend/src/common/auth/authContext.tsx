@@ -12,6 +12,7 @@ interface AuthContextType {
   logout: () => void;
   isAuthenticated: boolean;
   isLoading: boolean;
+  updateUserData: (updatedUserData: any) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -21,6 +22,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<IUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const queryClient = useQueryClient();
+
+  const updateUserData = (updatedUserData : any) => {
+    setUser(current => ({
+      ...current,
+      ...updatedUserData
+    }));
+  };
 
   useEffect(() => {
     const storedToken = localStorage.getItem("token");
@@ -118,6 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         logout,
         isAuthenticated: !!token && !!user,
         isLoading,
+        updateUserData
       }}
     >
       {children}
