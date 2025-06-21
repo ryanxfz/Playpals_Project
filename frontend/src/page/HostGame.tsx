@@ -2,7 +2,13 @@ import GameCard from "@/common/host/GameCard";
 import GameForm from "@/common/host/GameForm";
 import MapComponent from "@/common/map/MapComponent";
 import { Card, CardContent } from "@/components/ui/card";
-import { useState, useRef } from "react";
+import { useRef } from "react";
+import { useAuth } from "@/common/auth/authContext";
+import { useActivitiesByHost } from "@/hooks/useActivities";
+import { useGetSportTypeById } from '@/hooks/useSportType';
+import type { IActivity } from "@/services/activity.service";
+import { useVenueById } from "@/hooks/useVenue";
+import { useGetJoinedUsers } from "@/hooks/useUserActivity";
 
 interface Location {
   address: string;
@@ -10,40 +16,37 @@ interface Location {
   longitude: number;
 }
 
-export default function HostGame() {
-  const [hostedGames] = useState([
-    {
-      id: 1,
-      title: "Weekend Soccer Match",
-      sport: "Soccer",
-      status: "Completed",
-      date: "Dec 15, 2024",
-      time: "3:00 PM",
-      location: "Central Park",
-      players: "8/10",
-    },
-    {
-      id: 2,
-      title: "Morning Tennis Doubles",
-      sport: "Tennis",
-      status: "Completed",
-      date: "Dec 22, 2024",
-      time: "9:00 AM",
-      location: "City Courts",
-      players: "3/4",
-    },
-    {
-      id: 3,
-      title: "Friday Night Hoops",
-      sport: "Basketball",
-      status: "Upcoming",
-      date: "Dec 8, 2024",
-      time: "7:00 PM",
-      location: "Community Center",
-      players: "6/10",
-    },
-  ]);
 
+// Change the prop type to match what's coming from useActivitiesByHost
+const GameCardWrapper = ({ game }: { game: IActivity }) => {
+  const { data : sportType } = useGetSportTypeById(game.sportType);
+  const { data : venue } = useVenueById(game.venue);
+  const { data: joinedUsers } = useGetJoinedUsers(game._id)
+  
+  
+  return (
+    <GameCard 
+      game={{
+        id: game._id,
+        title: game.title,
+        sport: sportType?.sportName || "Sport",
+        status: new Date(game.date) < new Date() ? "Completed" : "Upcoming",
+        date: new Date(game.date).toLocaleDateString(),
+        time: new Date(game.date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+        location: venue?.address || "Location not specified",
+        players: `${joinedUsers?.length || 0}/${game.maxPlayers || 0}`
+      }}
+    />
+  );
+};
+
+export default function HostGame() {
+  const { user } = useAuth();
+
+  const { data: hostedActivities = [] } = useActivitiesByHost(
+      user?._id || ""
+  );
+  
   const gameFormRef = useRef<{
     handleLocationFromMap: (location: Location) => void;
   }>(null);
@@ -69,7 +72,7 @@ export default function HostGame() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-1 ">
+        <div className="lg:col-span-1">
           <GameForm ref={gameFormRef} />
         </div>
         <div className="lg:col-span-2">
@@ -88,11 +91,18 @@ export default function HostGame() {
         <h2 className="text-2xl font-bold tracking-tight mb-6">
           Your Hosted Games
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {hostedGames.map((game) => (
-            <GameCard key={game.id} game={game} />
-          ))}
-        </div>
+        {hostedActivities && hostedActivities.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {hostedActivities.map((game) => (
+              <GameCardWrapper key={game._id} game={game} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center p-8 border rounded-md bg-gray-50">
+            <h3 className="text-lg font-medium text-gray-500">You have no hosted games</h3>
+            <p className="text-sm text-gray-400 mt-2">Create a new game above to get started</p>
+          </div>
+        )}
       </div>
     </div>
   );

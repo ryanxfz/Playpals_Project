@@ -3,18 +3,18 @@ import type { IActivity } from '@/services/activity.service';
 import GameCard from '../host/GameCard';
 import { format } from 'date-fns';
 import { useGetSportTypeById } from '@/hooks/useSportType';
+import { useGetJoinedUsers } from '@/hooks/useUserActivity';
 
 interface ActivityHistoryContentProps {
   activities: IUserActivity[] | IActivity[] | undefined;
 }
 
-// Create a separate component for each activity card
 const ActivityCard = ({ activity }: { activity: any }) => {
   const activityData = activity.activityId || activity;
   const date = new Date(activityData.date);
   
-  // Use hooks at the component level
   const { data: sportType } = useGetSportTypeById(activityData.sportType);
+  const { data: joinedUsers } = useGetJoinedUsers(activityData._id)
   
   const getActivityStatus = (date: Date) => {
     const now = new Date();
@@ -32,7 +32,7 @@ const ActivityCard = ({ activity }: { activity: any }) => {
     date: format(date, 'MMM d, yyyy'),
     time: format(date, 'h:mm a'),
     location: activityData.venue?.name || "Location not specified",
-    players: `${activityData.currentPlayers || 0}/${activityData.maxPlayers || 0}`,
+    players: `${joinedUsers?.length || 0}/${activityData.maxPlayers || 0}`,
   };
   
   return <GameCard game={game} />;

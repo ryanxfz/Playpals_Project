@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, Clock, MapPin, Users } from "lucide-react";
 
 interface Game {
-  id: number;
+  id: string | undefined;
   title: string;
   sport: string;
   status: string;

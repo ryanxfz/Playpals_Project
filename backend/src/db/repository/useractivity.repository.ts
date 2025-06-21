@@ -64,6 +64,7 @@ export async function getAllJoinedUsers(activityId: string): Promise<IUserActivi
     })
         .populate('userId', 'name email bio')
         .lean();
+
     return userActivities as IUserActivity[];
 }
 
