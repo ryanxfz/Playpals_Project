@@ -5,8 +5,10 @@ import { Card } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { useGetJoinedActivities } from "@/hooks/useUserActivity";
 import { useActivitiesByHost } from "@/hooks/useActivities";
+import { useSearchParams } from "react-router-dom";
+import { useState, useEffect } from "react";
 
-export function Loader () {
+export function Loader() {
     return (
         <Card className="w-full max-w-md mx-auto p-6 flex items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin" />
@@ -27,17 +29,23 @@ export function NotAuthenticated() {
 export default function Profile() {
     const auth = useAuth();
     const { user, isAuthenticated, isLoading } = auth;
+    const [searchParams] = useSearchParams();
+    const [activeTab, setActiveTab] = useState<string>("joined");
 
-    const { data: joinedActivities }
-        = useGetJoinedActivities(
-            user?._id
-        );
+    useEffect(() => {
+        const tabParam = searchParams.get("tab");
+        if (tabParam === "hosted" || tabParam === "joined") {
+            setActiveTab(tabParam);
+        }
+    }, [searchParams]);
+
+    const { data: joinedActivities } = useGetJoinedActivities(
+        user?._id
+    );
     
-    const { data: hostedActivities }
-        = useActivitiesByHost(
-            user?._id || ""
-        );
-
+    const { data: hostedActivities } = useActivitiesByHost(
+        user?._id || ""
+    );
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -57,6 +65,7 @@ export default function Profile() {
                     isLoading={isLoading}
                     joinedActivities={joinedActivities}
                     hostedActivities={hostedActivities}
+                    activeTab={activeTab}
                 />
             </div>
         </div>

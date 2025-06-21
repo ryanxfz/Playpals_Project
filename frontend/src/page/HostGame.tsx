@@ -9,6 +9,9 @@ import { useGetSportTypeById } from '@/hooks/useSportType';
 import type { IActivity } from "@/services/activity.service";
 import { useVenueById } from "@/hooks/useVenue";
 import { useGetJoinedUsers } from "@/hooks/useUserActivity";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
+import { routes } from "@/constants";
 
 interface Location {
   address: string;
@@ -22,7 +25,6 @@ const GameCardWrapper = ({ game }: { game: IActivity }) => {
   const { data : sportType } = useGetSportTypeById(game.sportType);
   const { data : venue } = useVenueById(game.venue);
   const { data: joinedUsers } = useGetJoinedUsers(game._id)
-  
   
   return (
     <GameCard 
@@ -41,6 +43,7 @@ const GameCardWrapper = ({ game }: { game: IActivity }) => {
 };
 
 export default function HostGame() {
+  const navigate = useNavigate();
   const { user } = useAuth();
 
   const { data: hostedActivities = [] } = useActivitiesByHost(
@@ -60,6 +63,10 @@ export default function HostGame() {
       gameFormRef.current.handleLocationFromMap(location);
     }
   };
+
+  const handleViewAll = () => {
+    navigate(`${routes.profile.path}?tab=hosted`);
+  }
 
   return (
     <div className="flex flex-col">
@@ -88,12 +95,22 @@ export default function HostGame() {
         </div>
       </div>
       <div className="my-12">
+        <div className="flex justify-between">
         <h2 className="text-2xl font-bold tracking-tight mb-6">
           Your Hosted Games
         </h2>
+        <Button 
+          size="sm" 
+          variant="outline" 
+          onClick={handleViewAll}
+          className="text-xs h-7 px-2 py-0"
+        >
+          View All
+        </Button>
+        </div>
         {hostedActivities && hostedActivities.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {hostedActivities.map((game) => (
+            {hostedActivities.slice(0, 3).map((game) => (
               <GameCardWrapper key={game._id} game={game} />
             ))}
           </div>
