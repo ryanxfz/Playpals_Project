@@ -119,7 +119,7 @@ export default function AuthenticationItems() {
               className="px-4 py-2.5 hover:bg-zinc-100 focus:bg-zinc-100 cursor-pointer"
             >
               <div className="flex items-center gap-2 text-destructive">
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-4 w-4 text-destructive" />
                 <span className="text-sm font-medium">Log out</span>
               </div>
             </DropdownMenuItem>
