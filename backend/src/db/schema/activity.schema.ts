@@ -1,6 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 
 export interface IActivity {
+  _id: string
   title: string;
   description: string;
   date: Date;

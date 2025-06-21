@@ -1,5 +1,6 @@
 import { UserActivityModel, IUserActivity } from '../schema/useractivity.schema';
 import { ObjectId } from 'mongodb';
+import { getAllActivitiesByHost } from './activity.repository';
 
 export async function createUserActivity(input: unknown): Promise<IUserActivity> {
     const userActivity = new UserActivityModel(input as any);
@@ -21,12 +22,28 @@ export async function getAllJoinedActivities(userId: string): Promise<IUserActiv
         throw new Error('Invalid user ID format');
     }
     
+    // First, get all user activities for this user
     const userActivities = await UserActivityModel.find({
         userId: new ObjectId(userId)
     })
-        .populate('activityId', 'title description date sportType venue maxPlayers hostId')
+        .populate({
+            path: 'activityId',
+            select: 'title description date sportType venue maxPlayers hostId'
+        })
         .lean();
-    return userActivities as IUserActivity[];
+    
+    // Get all activities where the user is the host
+    const hostedActivities = await getAllActivitiesByHost(userId);
+    const hostedActivityIds = new Set(hostedActivities.map(activity => activity._id.toString()));
+    
+    // Filter out activities where the user is the host
+    const filteredActivities = userActivities.filter(ua => {
+        if (!ua.activityId) return false;
+        const activityId = (ua.activityId as any)._id.toString();
+        return !hostedActivityIds.has(activityId);
+    });
+    
+    return filteredActivities as IUserActivity[];
 }
 
 // Gets all joined users of an activity. Returns the UserActivity object, not only activityId

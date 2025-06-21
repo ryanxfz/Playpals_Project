@@ -83,7 +83,7 @@ export default function ProfileCard() {
                 <Card className="w-full md:w-1/2 rounded-xl h-20 overflow-hidden bg-primary">
                     <div className="text-white flex flex-col items-center justify-center h-full">
                         <p className="text-2xl font-bold">{joinedActivities?.length || 0}</p> 
-                        <p className="text-xs opacity-90 mt-0.5">Games played</p>
+                        <p className="text-xs opacity-90 mt-0.5">Games joined</p>
                     </div>
                 </Card>
 
