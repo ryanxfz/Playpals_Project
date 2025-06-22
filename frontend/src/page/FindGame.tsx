@@ -226,24 +226,28 @@ export default function FindGames() {
         </select>
       </div>
 
-      <div className="flex flex-row gap-6">
-        <div className="flex-1">
+      <div className="flex flex-row gap-6 h-screen">
+        <div className="w-full h-full">
           <MapComponent markers={markers} {...mapViewState} />
         </div>
 
-        <div className="w-80 flex flex-col">
+        <div className="w-80 flex flex-col h-full">
           <h2 className="text-lg font-bold mb-4">Games Nearby</h2>
-          <ScrollArea style={{ maxHeight: "calc(100vh - 300px)" }}>
+          <ScrollArea className="h-full overflow-y-auto">
             <div className="flex flex-col gap-4 pr-4">
-              {filteredActivities.map((activity) => (
-                <ActivityCard
-                  key={activity.id}
-                  activity={activity}
-                  onClick={() =>
-                    handleCardClick(activity.longitude, activity.latitude)
-                  }
-                />
-              ))}
+              {filteredActivities.length > 0 ? (
+                filteredActivities.map((activity) => (
+                  <ActivityCard
+                    key={activity.id}
+                    activity={activity}
+                    onClick={() =>
+                      handleCardClick(activity.longitude, activity.latitude)
+                    }
+                  />
+                ))
+              ) : (
+                <p className="text-sm text-gray-500">No games found within the selected radius.</p>
+              )}
             </div>
           </ScrollArea>
         </div>
