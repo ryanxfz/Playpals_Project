@@ -18,6 +18,20 @@ interface Activity {
   venue?: string;
 }
 
+const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+  const R = 6371; // Radius of the Earth in km
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c; // Distance in km
+}
+
 export default function FindGames() {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [mapViewState, setMapViewState] = useState({
@@ -26,6 +40,10 @@ export default function FindGames() {
     zoom: 13,
   });
   const [searchQuery, setSearchQuery] = useState("");
+  const [radius, setRadius] = useState(5); //default radius in km
+  const [userLocation, setUserLocation] = useState<{latitude: number; longitude: number} | null>(
+    null
+  );
 
   useEffect(() => {
     // mocked data
@@ -118,9 +136,34 @@ export default function FindGames() {
     };
 
     fetchActivities();
+    
+    //get user location
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
+      },
+      (error) => {
+        console.warn("Unable to retrieve location:", error);
+      }
+    );
   }, []);
 
-  const markers = activities.map((activity) => ({
+  // Filter activities based on radius
+  const filteredActivities = activities.filter((activity) => {
+    if (!userLocation) return true; // Show all activities if user location is not available
+    const distance = calculateDistance(
+      userLocation.latitude,
+      userLocation.longitude,
+      activity.latitude,
+      activity.longitude
+    );
+    return distance <= radius;
+  });
+
+  const markers = filteredActivities.map((activity) => ({
     longitude: activity.longitude,
     latitude: activity.latitude,
     sport: activity.sport ?? "",
@@ -136,11 +179,11 @@ export default function FindGames() {
     }));
   };
 
-  const filteredActivities = activities.filter(
-    (activity) =>
-      activity.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      activity.sport?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // const filteredActivities = activities.filter(
+  //   (activity) =>
+  //     activity.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+  //     activity.sport?.toLowerCase().includes(searchQuery.toLowerCase())
+  // );
 
   return (
     <div className="flex flex-col gap-4">
@@ -163,6 +206,24 @@ export default function FindGames() {
             className="focus-visible:border-transparent"
           />
         </div>
+      </div>
+
+      {/* Radius Selector */}
+      <div className="flex items-center gap-4">
+        <label htmlFor="radius" className="text-sm font-medium">
+          Radius (km):
+        </label>
+        <select
+          id="radius"
+          value={radius}
+          onChange={(e) => setRadius(Number(e.target.value))}
+          className="border rounded p-2"
+        >
+          <option value={5}>5 km</option>
+          <option value={10}>10 km</option>
+          <option value={20}>20 km</option>
+          <option value={50}>50 km</option>
+        </select>
       </div>
 
       <div className="flex flex-row gap-6">
