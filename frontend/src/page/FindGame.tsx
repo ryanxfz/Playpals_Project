@@ -219,6 +219,8 @@ export default function FindGames() {
           onChange={(e) => setRadius(Number(e.target.value))}
           className="border rounded p-2"
         >
+          <option value={2}>2 km</option>
+          <option value={3}>3 km</option>
           <option value={5}>5 km</option>
           <option value={10}>10 km</option>
           <option value={20}>20 km</option>
