@@ -3,6 +3,7 @@ import MapComponent from "../common/map/MapComponent";
 import ActivityCard from "@/find/ActivityCard";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import ProtectedPageWrapper from "@/components/ui/page-wrapper";
 
 interface Activity {
   id: string;
@@ -143,50 +144,52 @@ export default function FindGames() {
   );
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Header Section */}
-      <div className="flex flex-row justify-between items-start">
-        <div>
-          <h1 className="text-2xl font-bold mb-2">Find Local Games</h1>
-          <p className="text-sm text-gray-600 mb-4">
-            Browse and join sports games happening around you.
-          </p>
+    <ProtectedPageWrapper>
+      <div className="flex flex-col gap-4">
+        {/* Header Section */}
+        <div className="flex flex-row justify-between items-start">
+          <div>
+            <h1 className="text-2xl font-bold mb-2">Find Local Games</h1>
+            <p className="text-sm text-gray-600 mb-4">
+              Browse and join sports games happening around you.
+            </p>
+          </div>
+
+          {/* Search Bar */}
+          <div className="w-80">
+            <Input
+              type="text"
+              placeholder="Search by sport type, name"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="focus-visible:border-transparent"
+            />
+          </div>
         </div>
 
-        {/* Search Bar */}
-        <div className="w-80">
-          <Input
-            type="text"
-            placeholder="Search by sport type, name"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="focus-visible:border-transparent"
-          />
+        <div className="flex flex-row gap-6">
+          <div className="flex-1">
+            <MapComponent markers={markers} {...mapViewState} />
+          </div>
+
+          <div className="w-80 flex flex-col">
+            <h2 className="text-lg font-bold mb-4">Games Nearby</h2>
+            <ScrollArea style={{ maxHeight: "calc(100vh - 230px)" }}>
+              <div className="flex flex-col gap-4 pr-4">
+                {filteredActivities.map((activity) => (
+                  <ActivityCard
+                    key={activity.id}
+                    activity={activity}
+                    onClick={() =>
+                      handleCardClick(activity.longitude, activity.latitude)
+                    }
+                  />
+                ))}
+              </div>
+            </ScrollArea>
+          </div>
         </div>
       </div>
-
-      <div className="flex flex-row gap-6">
-        <div className="flex-1">
-          <MapComponent markers={markers} {...mapViewState} />
-        </div>
-
-        <div className="w-80 flex flex-col">
-          <h2 className="text-lg font-bold mb-4">Games Nearby</h2>
-          <ScrollArea style={{ maxHeight: "calc(100vh - 230px)" }}>
-            <div className="flex flex-col gap-4 pr-4">
-              {filteredActivities.map((activity) => (
-                <ActivityCard
-                  key={activity.id}
-                  activity={activity}
-                  onClick={() =>
-                    handleCardClick(activity.longitude, activity.latitude)
-                  }
-                />
-              ))}
-            </div>
-          </ScrollArea>
-        </div>
-      </div>
-    </div>
+    </ProtectedPageWrapper>
   );
 }
