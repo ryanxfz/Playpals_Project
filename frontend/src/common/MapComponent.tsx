@@ -24,6 +24,11 @@ interface MapComponentProps {
   mapStyle?: string;
   markers?: MarkerData[];
   showSportVenues?: boolean;
+  radius?: number;
+  userLocation?: {
+    latitude: number;
+    longitude: number;
+  };
 }
 
 export default function MapComponent({
@@ -34,8 +39,9 @@ export default function MapComponent({
   latitude = 49.8728,
   zoom = 13,
   mapStyle = "mapbox://styles/mapbox/streets-v12",
-  markers = [],
   showSportVenues = false,
+  radius = 5,
+  userLocation,
 }: MapComponentProps) {
   const [viewState, setViewState] = useState({
     longitude,
@@ -50,17 +56,17 @@ export default function MapComponent({
 
   const { venues, fetchVenues } = useSportVenues();
 
-  const debouncedBounds = useMemo(() => {
-    const offset = 0.03;
-    return {
-      north: Math.round((viewState.latitude + offset) * 1000) / 1000,
-      south: Math.round((viewState.latitude - offset) * 1000) / 1000,
-      east: Math.round((viewState.longitude + offset) * 1000) / 1000,
-      west: Math.round((viewState.longitude - offset) * 1000) / 1000,
-      latitude: viewState.latitude,
-      longitude: viewState.longitude,
-    };
-  }, [viewState.latitude, viewState.longitude]);
+  // const debouncedBounds = useMemo(() => {
+  //   const offset = 0.03;
+  //   return {
+  //     north: Math.round((viewState.latitude + offset) * 1000) / 1000,
+  //     south: Math.round((viewState.latitude - offset) * 1000) / 1000,
+  //     east: Math.round((viewState.longitude + offset) * 1000) / 1000,
+  //     west: Math.round((viewState.longitude - offset) * 1000) / 1000,
+  //     latitude: viewState.latitude,
+  //     longitude: viewState.longitude,
+  //   };
+  // }, [viewState.latitude, viewState.longitude]);
 
   useEffect(() => {
     //get user location
@@ -97,16 +103,18 @@ export default function MapComponent({
   }, [zoom]);
 
   useEffect(() => {
-    if (locationLoaded && showSportVenues && viewState.zoom >= 13) {
-      fetchVenues(debouncedBounds);
+    if (locationLoaded && showSportVenues && userLocation) {
+      const bounds = {
+        north: userLocation.latitude + radius / 111,
+        south: userLocation.latitude - radius / 111,
+        east: userLocation.longitude + radius / (111 * Math.cos(userLocation.latitude)),
+        west: userLocation.longitude - radius / (111 * Math.cos(userLocation.latitude)),
+        latitude: userLocation.latitude,
+        longitude: userLocation.longitude,
+      };
+      fetchVenues(bounds);
     }
-  }, [
-    debouncedBounds,
-    viewState.zoom,
-    locationLoaded,
-    showSportVenues,
-    fetchVenues,
-  ]);
+  }, [locationLoaded, showSportVenues, userLocation, radius, fetchVenues]);
 
   return (
     <div className="w-full h-full overflow-hidden rounded-lg border shadow-md">
@@ -117,26 +125,7 @@ export default function MapComponent({
         style={{ width, height }}
         mapStyle={mapStyle}
       >
-        {/* Main markers (red border) */}
-        {markers.map((marker, index) => (
-          <Marker
-            key={index}
-            longitude={marker.longitude}
-            latitude={marker.latitude}
-            onClick={() => setSelectedMarker(marker)}
-          >
-            <div
-              className="w-6 h-6 bg-white rounded-full border-2 border-red-500 shadow-sm cursor-pointer bg-center bg-no-repeat"
-              style={{
-                backgroundImage: `url(${sportIcons[marker.sport] || ""})`,
-                backgroundSize: "80%",
-              }}
-              title={marker.label || ""}
-            />
-          </Marker>
-        ))}
-
-        {/* Sport venues markers */}
+        {/*Sport venues markers*/}
         {showSportVenues &&
           venues.map((venue, index) => (
             <Marker
