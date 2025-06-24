@@ -230,7 +230,10 @@ export default function FindGames() {
 
       <div className="flex flex-row gap-6 h-screen">
         <div className="w-full h-full">
-          <MapComponent markers={markers} {...mapViewState} />
+          <MapComponent 
+          markers={markers}
+          showSportVenues={false} 
+          {...mapViewState} />
         </div>
 
         <div className="w-80 flex flex-col h-full">

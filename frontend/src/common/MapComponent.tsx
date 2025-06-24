@@ -39,6 +39,7 @@ export default function MapComponent({
   latitude = 49.8728,
   zoom = 13,
   mapStyle = "mapbox://styles/mapbox/streets-v12",
+  markers = [],
   showSportVenues = false,
   radius = 5,
   userLocation,
@@ -125,6 +126,27 @@ export default function MapComponent({
         style={{ width, height }}
         mapStyle={mapStyle}
       >
+        {/*markers for activity*/}
+        {!showSportVenues &&
+          markers.map((marker, index) => (
+            <Marker
+              key={index}
+              longitude={marker.longitude}
+              latitude={marker.latitude}
+              onClick={() => setSelectedMarker(marker)}
+            >
+              <div
+                className="w-6 h-6 bg-white rounded-full border-2 border-red-500 shadow-sm cursor-pointer bg-center bg-no-repeat"
+                style={{
+                  backgroundImage: `url(${sportIcons[marker.sport] || ""})`,
+                  backgroundSize: "80%",
+                }}
+                title={marker.label || ""}
+              />
+            </Marker>
+          ))}
+
+
         {/*Sport venues markers*/}
         {showSportVenues &&
           venues.map((venue, index) => (
