@@ -1,6 +1,7 @@
 import { useState } from "react";
 import ChatMessage from "@/common/chat/ChatMessage";
 import ChatSidebar from "@/common/chat/ChatSidebar";
+import ProtectedPageWrapper from "@/components/ui/page-wrapper";
 
 export default function Chat() {
   // Mock data
@@ -58,13 +59,15 @@ export default function Chat() {
   ];
   const [selectedGroup, setSelectedGroup] = useState(groups[0]);
   return (
-    <div className="h-[90vh] bg-gray-50 flex">
-      <ChatSidebar
-        groups={groups}
-        selectedGroup={selectedGroup}
-        onSelectGroup={setSelectedGroup}
-      />
-      <ChatMessage selectedGroup={selectedGroup} />
-    </div>
+    <ProtectedPageWrapper>
+      <div className="h-[90vh] bg-gray-50 flex">
+        <ChatSidebar
+          groups={groups}
+          selectedGroup={selectedGroup}
+          onSelectGroup={setSelectedGroup}
+        />
+        <ChatMessage selectedGroup={selectedGroup} />
+      </div>
+    </ProtectedPageWrapper>
   );
 }

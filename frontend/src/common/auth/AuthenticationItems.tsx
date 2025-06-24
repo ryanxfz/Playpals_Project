@@ -1,13 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { authenticationItems, routes } from "@/constants";
 import { Dialog } from "@/components/ui/dialog";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { SignInModal } from "./SignInModal";
 import { SignUpModal } from "./SignUpModal";
 import { ChevronDownIcon, Loader2, LogOut, User } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 type ModalType = "Sign In" | "Sign Up" | null;
 import { getInitials } from "@/lib/utils";
 import {
@@ -17,17 +17,21 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { AuthContextType } from "./authContext";
 
 // Flag to suppress excessive console warnings during development
 const isDev = process.env.NODE_ENV === "development";
 
 export default function AuthenticationItems() {
+  const location = useLocation();
   const navigate = useNavigate();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [modalType, setModalType] = useState<ModalType>(null);
 
+  const isLandingPage = location.pathname === '/';
+
   // For handling auth context safely
-  let auth;
+  let auth: AuthContextType | null = null;
   let authError = false;
 
   try {
@@ -42,6 +46,12 @@ export default function AuthenticationItems() {
     }
     authError = true;
   }
+    useEffect(() => {
+    if (!auth?.isAuthenticated && !isLandingPage) {
+      setModalType("Sign In");
+      setDialogOpen(true);
+    }
+  }, [auth?.isAuthenticated, location.pathname]);
 
   // Show minimal fallback UI when auth context is temporarily unavailable during hot reload
   if (authError || !auth) {
@@ -76,6 +86,15 @@ export default function AuthenticationItems() {
   const handleLogout = () => {
     auth.logout();
     navigate("/");
+  };
+
+  const closeAndRedirect = () => {
+    setDialogOpen(false);
+    setModalType(null);
+    // Always navigate to landing page if not logged in
+    if (!auth?.isAuthenticated) {
+      navigate("/", { replace: true });
+    }
   };
 
   const renderModalContent = () => {
@@ -181,7 +200,15 @@ export default function AuthenticationItems() {
         ))}
       </div>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog  open={dialogOpen} 
+        onOpenChange={(open) => {
+          // When dialog is closed (open becomes false)
+          if (!open) {
+            closeAndRedirect();  // Handle dialog close
+          } else {
+            setDialogOpen(open);
+          }
+        }}>
         {renderModalContent()}
       </Dialog>
     </>
