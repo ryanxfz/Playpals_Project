@@ -248,36 +248,49 @@ export default function FindGames() {
         </div>
       </div>
 
-      <div className="flex flex-row gap-6 h-screen">
-        <div className="w-full h-full">
-          <MapComponent
-            markers={markers}
-            showSportVenues={false}
-            {...mapViewState}
-          />
+      <div className="flex flex-row gap-6">
+        <div className="flex-1">
+          <div
+            className="w-full rounded-lg overflow-hidden border"
+            style={{
+              height: "calc(100vh - 200px)",
+            }}
+          >
+            <MapComponent
+              markers={markers}
+              showSportVenues={false}
+              {...mapViewState}
+              height="100%"
+              width="100%"
+            />
+          </div>
         </div>
 
         <div className="w-80 flex flex-col h-full">
-          <h2 className="text-lg font-bold mb-4">Games Nearby</h2>
-          <ScrollArea className="h-full overflow-y-auto">
-            <div className="flex flex-col gap-4 pr-4">
-              {filteredActivities.length > 0 ? (
-                filteredActivities.map((activity) => (
-                  <ActivityCard
-                    key={activity.id}
-                    activity={activity}
-                    onClick={() =>
-                      handleCardClick(activity.longitude, activity.latitude)
-                    }
-                  />
-                ))
-              ) : (
-                <p className="text-sm text-gray-500">
-                  No games found within the selected radius.
-                </p>
-              )}
-            </div>
-          </ScrollArea>
+          <div className="flex-shrink-0 mb-4">
+            <h2 className="text-lg font-bold">Games Nearby</h2>
+          </div>
+          <div className="flex-1 min-h-0">
+            <ScrollArea style={{ height: "calc(100vh - 250px)" }}>
+              <div className="flex flex-col gap-4 pr-4">
+                {filteredActivities.length > 0 ? (
+                  filteredActivities.map((activity) => (
+                    <ActivityCard
+                      key={activity.id}
+                      activity={activity}
+                      onClick={() =>
+                        handleCardClick(activity.longitude, activity.latitude)
+                      }
+                    />
+                  ))
+                ) : (
+                  <p className="text-sm text-gray-500 mb-2">
+                    No games found within the selected radius.
+                  </p>
+                )}
+              </div>
+            </ScrollArea>
+          </div>
         </div>
       </div>
     </div>
