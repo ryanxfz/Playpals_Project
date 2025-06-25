@@ -152,15 +152,29 @@ export default function FindGames() {
   }, []);
 
   // Filter activities based on radius
+  // Filter activities based on radius AND search query
   const filteredActivities = activities.filter((activity) => {
-    if (!userLocation) return true; // Show all activities if user location is not available
-    const distance = calculateDistance(
-      userLocation.latitude,
-      userLocation.longitude,
-      activity.latitude,
-      activity.longitude
-    );
-    return distance <= radius;
+    // Radius filter
+    if (userLocation) {
+      const distance = calculateDistance(
+        userLocation.latitude,
+        userLocation.longitude,
+        activity.latitude,
+        activity.longitude
+      );
+      if (distance > radius) return false;
+    }
+    
+    // Search query filter
+    if (searchQuery) {
+      return (
+        activity.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        activity.sport?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        activity.description?.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+    
+    return true; // If no search query, keep all activities within radius
   });
 
   const markers = filteredActivities.map((activity) => ({
