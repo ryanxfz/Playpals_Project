@@ -3,6 +3,7 @@ import MapComponent from "../common/MapComponent";
 import ActivityCard from "@/find/ActivityCard";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import RadiusSelector from "@/common/selector/RadiusSelector";
 
 interface Activity {
   id: string;
@@ -218,22 +219,7 @@ export default function FindGames() {
         <div className="flex flex-row items-center gap-4">
           {/* Radius Selector */}
           <div className="flex items-center gap-4">
-            <label htmlFor="radius" className="text-sm font-medium">
-              Radius (km):
-            </label>
-            <select
-              id="radius"
-              value={radius}
-              onChange={(e) => setRadius(Number(e.target.value))}
-              className="border rounded p-2"
-            >
-              <option value={2}>2 km</option>
-              <option value={3}>3 km</option>
-              <option value={5}>5 km</option>
-              <option value={10}>10 km</option>
-              <option value={20}>20 km</option>
-              <option value={50}>50 km</option>
-            </select>
+            <RadiusSelector value={radius} onValueChange={setRadius} />
           </div>
           {/* Search Bar */}
           <div className="w-80">

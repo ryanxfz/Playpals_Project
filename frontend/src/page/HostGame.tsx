@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useState, useEffect } from "react";
 import { venueService } from "@/services/venue.service";
 import type { IVenue } from "@/services/venue.service";
+import RadiusSelector from "@/common/selector/RadiusSelector";
 
 const calculateDistance = (
   lat1: number,
@@ -60,9 +61,10 @@ export default function HostGame() {
   ]);
 
   const [radius, setRadius] = useState(5); // Default radius in kilometers
-  const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(
-    null
-  );
+  const [userLocation, setUserLocation] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
 
   useEffect(() => {
     // Get user's location
@@ -90,31 +92,17 @@ export default function HostGame() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-1 ">
+        <div className="lg:col-span-1">
           <GameForm />
         </div>
-        <div className="lg:col-span-2">
-          <Card className="h-full p-0">
-            <CardContent className="p-0 h-full">
-              {/* Radius Selector */}
-              <div className="flex items-center gap-4 p-4">
-                <label htmlFor="radius" className="text-sm font-medium">
-                  Radius (km):
-                </label>
-                <select
-                  id="radius"
-                  value={radius}
-                  onChange={(e) => setRadius(Number(e.target.value))}
-                  className="border rounded p-2"
-                >
-                  <option value={2}>2 km</option>
-                  <option value={5}>5 km</option>
-                  <option value={10}>10 km</option>
-                  <option value={20}>20 km</option>
-                  <option value={50}>50 km</option>
-                </select>
-              </div>
+        <div className="lg:col-span-2 flex flex-col">
+          {/* Radius Selector positioned above the map */}
+          <div className="mb-4">
+            <RadiusSelector value={radius} onValueChange={setRadius} />
+          </div>
 
+          <Card className="flex-1 p-0">
+            <CardContent className="p-0 h-full">
               {/* Map Component */}
               <MapComponent
                 height="100%"
@@ -126,6 +114,7 @@ export default function HostGame() {
           </Card>
         </div>
       </div>
+
       <div className="my-12">
         <h2 className="text-2xl font-bold tracking-tight mb-6">
           Your Hosted Games
