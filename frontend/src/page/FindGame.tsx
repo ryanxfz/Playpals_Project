@@ -224,15 +224,16 @@ export default function FindGames() {
               <RadiusSelector value={radius} onValueChange={setRadius} />
             </div>
 
-          {/* Search Bar */}
-          <div className="w-80">
-            <Input
-              type="text"
-              placeholder="Search by sport type, name"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="focus-visible:border-transparent"
-            />
+            {/* Search Bar */}
+            <div className="w-80">
+              <Input
+                type="text"
+                placeholder="Search by sport type, name"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="focus-visible:border-transparent"
+              />
+            </div>
           </div>
         </div>
 
@@ -256,7 +257,7 @@ export default function FindGames() {
 
           <div className="w-80 flex flex-col">
             <h2 className="text-lg font-bold mb-4">Games Nearby</h2>
-            <ScrollArea style={{ maxHeight: "calc(100vh - 300px)" }}>
+            <ScrollArea style={{ maxHeight: "calc(100vh - 250px)" }}>
               <div className="flex flex-col gap-4 pr-4">
                 {filteredActivities.map((activity) => (
                   <ActivityCard
@@ -272,7 +273,6 @@ export default function FindGames() {
           </div>
         </div>
       </div>
-    </div>
     </ProtectedPageWrapper>
   );
 }
