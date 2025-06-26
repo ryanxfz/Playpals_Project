@@ -14,33 +14,12 @@ import { useNavigate } from "react-router-dom";
 import { routes } from "@/constants";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
 import RadiusSelector from "@/common/selector/RadiusSelector";
-// import { venueService } from "@/services/venue.service";
-// import type { IVenue } from "@/services/venue.service";
 
 interface Location {
   address: string;
   latitude: number;
   longitude: number;
 }
-
-// const calculateDistance = (
-//   lat1: number,
-//   lon1: number,
-//   lat2: number,
-//   lon2: number
-// ): number => {
-//   const R = 6371; // Earth's radius in kilometers
-//   const dLat = ((lat2 - lat1) * Math.PI) / 180;
-//   const dLon = ((lon2 - lon1) * Math.PI) / 180;
-//   const a =
-//     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-//     Math.cos((lat1 * Math.PI) / 180) *
-//       Math.cos((lat2 * Math.PI) / 180) *
-//       Math.sin(dLon / 2) *
-//       Math.sin(dLon / 2);
-//   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-//   return R * c; // Distance in kilometers
-// };
 
 function isVenueObject(venue: ActivityVenue): venue is { _id: string } {
   return typeof venue === "object" && venue !== null && "_id" in venue;
@@ -105,10 +84,13 @@ export default function HostGame() {
   };
 
   const [radius, setRadius] = useState(5); // Default radius in kilometers
-  const [userLocation, setUserLocation] = useState<{
-    latitude: number;
-    longitude: number;
-  } | null>(null);
+  const [userLocation, setUserLocation] = useState<
+    | {
+        latitude: number;
+        longitude: number;
+      }
+    | undefined
+  >(undefined); // Changed from null to undefined
 
   useEffect(() => {
     // Get user's location
