@@ -44,7 +44,10 @@ export default function Profile() {
   const { data: hostedActivities } = useActivitiesByHost(user?._id || "");
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+    <div
+      className="grid grid-cols-1 lg:grid-cols-4 gap-8"
+      style={{ height: "calc(100vh - 100px)" }}
+    >
       <div className="lg:col-span-1">
         <ProfileCard
           user={user}
