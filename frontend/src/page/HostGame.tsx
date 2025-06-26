@@ -83,14 +83,14 @@ export default function HostGame() {
     navigate(`${routes.profile.path}?tab=hosted`);
   };
 
-  const [radius, setRadius] = useState(5); // Default radius in kilometers
+  const [radius, setRadius] = useState(5);
   const [userLocation, setUserLocation] = useState<
     | {
         latitude: number;
         longitude: number;
       }
     | undefined
-  >(undefined); // Changed from null to undefined
+  >(undefined);
 
   useEffect(() => {
     // Get user's location
