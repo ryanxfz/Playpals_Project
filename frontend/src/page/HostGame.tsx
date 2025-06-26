@@ -122,22 +122,25 @@ export default function HostGame() {
           <div className="lg:col-span-1">
             <GameForm ref={gameFormRef} />
           </div>
-          <div className="lg:col-span-2">
-            {/* Radius Selector positioned above the map */}
-            <div className="mb-4">
+          <div className="lg:col-span-2 flex flex-col">
+            {/* Radius Selector */}
+            <div className="mb-4 flex-shrink-0">
               <RadiusSelector value={radius} onValueChange={setRadius} />
             </div>
-            <Card className="h-full p-0">
-              <CardContent className="p-0 h-full">
-                <MapComponent
-                  height="100%"
-                  showSportVenues={true}
-                  onMarkerClick={handleMapMarkerClick}
-                  radius={radius}
-                  userLocation={userLocation}
-                />
-              </CardContent>
-            </Card>
+            {/* Map Container with calculated height */}
+            <div className="flex-1 min-h-0">
+              <Card className="h-full p-0">
+                <CardContent className="p-0 h-full">
+                  <MapComponent
+                    height="100%"
+                    showSportVenues={true}
+                    onMarkerClick={handleMapMarkerClick}
+                    radius={radius}
+                    userLocation={userLocation}
+                  />
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
         <div className="my-12">
