@@ -3,6 +3,7 @@ import MapComponent from "../common/map/MapComponent";
 import ActivityCard from "@/find/ActivityCard";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import RadiusSelector from "@/common/selector/RadiusSelector";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
 
 interface Activity {
@@ -19,6 +20,25 @@ interface Activity {
   venue?: string;
 }
 
+const calculateDistance = (
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+) => {
+  const R = 6371; // Radius of the Earth in km
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c; // Distance in km
+};
+
 export default function FindGames() {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [mapViewState, setMapViewState] = useState({
@@ -27,6 +47,11 @@ export default function FindGames() {
     zoom: 13,
   });
   const [searchQuery, setSearchQuery] = useState("");
+  const [radius, setRadius] = useState(5); //default radius in km
+  const [userLocation, setUserLocation] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
 
   useEffect(() => {
     // mocked data
@@ -119,9 +144,48 @@ export default function FindGames() {
     };
 
     fetchActivities();
+
+    //get user location
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
+      },
+      (error) => {
+        console.warn("Unable to retrieve location:", error);
+      }
+    );
   }, []);
 
-  const markers = activities.map((activity) => ({
+  // Filter activities based on radius
+  // Filter activities based on radius AND search query
+  const filteredActivities = activities.filter((activity) => {
+    // Radius filter
+    if (userLocation) {
+      const distance = calculateDistance(
+        userLocation.latitude,
+        userLocation.longitude,
+        activity.latitude,
+        activity.longitude
+      );
+      if (distance > radius) return false;
+    }
+
+    // Search query filter
+    if (searchQuery) {
+      return (
+        activity.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        activity.sport?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        activity.description?.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    return true; // If no search query, keep all activities within radius
+  });
+
+  const markers = filteredActivities.map((activity) => ({
     longitude: activity.longitude,
     latitude: activity.latitude,
     sport: activity.sport ?? "",
@@ -137,11 +201,11 @@ export default function FindGames() {
     }));
   };
 
-  const filteredActivities = activities.filter(
-    (activity) =>
-      activity.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      activity.sport?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // const filteredActivities = activities.filter(
+  //   (activity) =>
+  //     activity.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+  //     activity.sport?.toLowerCase().includes(searchQuery.toLowerCase())
+  // );
 
   return (
     <ProtectedPageWrapper>
@@ -154,6 +218,11 @@ export default function FindGames() {
               Browse and join sports games happening around you.
             </p>
           </div>
+          <div className="flex flex-row items-center gap-4">
+            {/* Radius Selector */}
+            <div className="flex items-center gap-4">
+              <RadiusSelector value={radius} onValueChange={setRadius} />
+            </div>
 
           {/* Search Bar */}
           <div className="w-80">
@@ -169,12 +238,25 @@ export default function FindGames() {
 
         <div className="flex flex-row gap-6">
           <div className="flex-1">
-            <MapComponent markers={markers} {...mapViewState} />
+            <div
+              className="w-full rounded-lg overflow-hidden border"
+              style={{
+                height: "calc(100vh - 200px)",
+              }}
+            >
+              <MapComponent
+                markers={markers}
+                showSportVenues={false}
+                {...mapViewState}
+                height="100%"
+                width="100%"
+              />
+            </div>
           </div>
 
           <div className="w-80 flex flex-col">
             <h2 className="text-lg font-bold mb-4">Games Nearby</h2>
-            <ScrollArea style={{ maxHeight: "calc(100vh - 230px)" }}>
+            <ScrollArea style={{ maxHeight: "calc(100vh - 300px)" }}>
               <div className="flex flex-col gap-4 pr-4">
                 {filteredActivities.map((activity) => (
                   <ActivityCard
@@ -190,6 +272,7 @@ export default function FindGames() {
           </div>
         </div>
       </div>
+    </div>
     </ProtectedPageWrapper>
   );
 }

@@ -2,7 +2,7 @@ import GameCard from "@/common/host/GameCard";
 import GameForm from "@/common/host/GameForm";
 import MapComponent from "@/common/map/MapComponent";
 import { Card, CardContent } from "@/components/ui/card";
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useActivitiesByHost } from "@/hooks/useActivities";
 import { useGetSportTypeById } from "@/hooks/useSportType";
@@ -13,12 +13,34 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { routes } from "@/constants";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
+import RadiusSelector from "@/common/selector/RadiusSelector";
+import { venueService } from "@/services/venue.service";
+import type { IVenue } from "@/services/venue.service";
 
 interface Location {
   address: string;
   latitude: number;
   longitude: number;
 }
+
+const calculateDistance = (
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+): number => {
+  const R = 6371; // Earth's radius in kilometers
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c; // Distance in kilometers
+};
 
 function isVenueObject(venue: ActivityVenue): venue is { _id: string } {
   return typeof venue === "object" && venue !== null && "_id" in venue;
@@ -82,6 +104,28 @@ export default function HostGame() {
     navigate(`${routes.profile.path}?tab=hosted`);
   };
 
+  const [radius, setRadius] = useState(5); // Default radius in kilometers
+  const [userLocation, setUserLocation] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+
+  useEffect(() => {
+    // Get user's location
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
+      },
+      (error) => {
+        console.warn("Unable to retrieve location:", error);
+      }
+    );
+  }, []);
+
+
   return (
     <ProtectedPageWrapper>
       <div className="flex flex-col">
@@ -98,12 +142,18 @@ export default function HostGame() {
             <GameForm ref={gameFormRef} />
           </div>
           <div className="lg:col-span-2">
+            {/* Radius Selector positioned above the map */}
+            <div className="mb-4">
+              <RadiusSelector value={radius} onValueChange={setRadius} />
+            </div>
             <Card className="h-full p-0">
               <CardContent className="p-0 h-full">
                 <MapComponent
                   height="100%"
                   showSportVenues={true}
                   onMarkerClick={handleMapMarkerClick}
+                  radius={radius}
+                  userLocation={userLocation}
                 />
               </CardContent>
             </Card>
