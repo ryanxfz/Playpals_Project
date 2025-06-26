@@ -2,7 +2,7 @@ import Map, { Marker, Popup } from "react-map-gl/mapbox";
 import "mapbox-gl/dist/mapbox-gl.css";
 import sportIcons from "../constants/sportIcons";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useSportVenues } from "@/hooks/useGeocoding";
 
 //TODO: marker clustering
@@ -108,8 +108,12 @@ export default function MapComponent({
       const bounds = {
         north: userLocation.latitude + radius / 111,
         south: userLocation.latitude - radius / 111,
-        east: userLocation.longitude + radius / (111 * Math.cos(userLocation.latitude)),
-        west: userLocation.longitude - radius / (111 * Math.cos(userLocation.latitude)),
+        east:
+          userLocation.longitude +
+          radius / (111 * Math.cos(userLocation.latitude)),
+        west:
+          userLocation.longitude -
+          radius / (111 * Math.cos(userLocation.latitude)),
         latitude: userLocation.latitude,
         longitude: userLocation.longitude,
       };
@@ -145,7 +149,6 @@ export default function MapComponent({
               />
             </Marker>
           ))}
-
 
         {/*Sport venues markers*/}
         {showSportVenues &&

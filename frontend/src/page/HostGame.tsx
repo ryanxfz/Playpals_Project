@@ -14,8 +14,8 @@ import { useNavigate } from "react-router-dom";
 import { routes } from "@/constants";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
 import RadiusSelector from "@/common/selector/RadiusSelector";
-import { venueService } from "@/services/venue.service";
-import type { IVenue } from "@/services/venue.service";
+// import { venueService } from "@/services/venue.service";
+// import type { IVenue } from "@/services/venue.service";
 
 interface Location {
   address: string;
@@ -23,24 +23,24 @@ interface Location {
   longitude: number;
 }
 
-const calculateDistance = (
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number
-): number => {
-  const R = 6371; // Earth's radius in kilometers
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c; // Distance in kilometers
-};
+// const calculateDistance = (
+//   lat1: number,
+//   lon1: number,
+//   lat2: number,
+//   lon2: number
+// ): number => {
+//   const R = 6371; // Earth's radius in kilometers
+//   const dLat = ((lat2 - lat1) * Math.PI) / 180;
+//   const dLon = ((lon2 - lon1) * Math.PI) / 180;
+//   const a =
+//     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+//     Math.cos((lat1 * Math.PI) / 180) *
+//       Math.cos((lat2 * Math.PI) / 180) *
+//       Math.sin(dLon / 2) *
+//       Math.sin(dLon / 2);
+//   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+//   return R * c; // Distance in kilometers
+// };
 
 function isVenueObject(venue: ActivityVenue): venue is { _id: string } {
   return typeof venue === "object" && venue !== null && "_id" in venue;
@@ -125,15 +125,14 @@ export default function HostGame() {
     );
   }, []);
 
-
   return (
     <ProtectedPageWrapper>
       <div className="flex flex-col">
         <div className="mb-4">
           <h1 className="text-2xl font-bold mb-2">Host Game</h1>
           <p className="text-sm text-gray-600 mb-4">
-            Organize your own sports activity and invite players to join. Fill in
-            the details below to create a new game.
+            Organize your own sports activity and invite players to join. Fill
+            in the details below to create a new game.
           </p>
         </div>
 
