@@ -12,14 +12,33 @@ import type { ISportType } from "@/services/sporttype.service";
 import { sportTypeService } from "@/services/sporttype.service";
 import { useAuth } from "@/hooks/useAuth";
 import { useGetJoinedActivities } from "@/hooks/useUserActivity";
+
 interface ActivityVenue extends IActivity{
   venueDetails: IVenue;
   sportTypeDetails: ISportType;
 }
+const calculateDistance = (
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+) => {
+  const R = 6371; // Radius of the Earth in km
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c; // Distance in km
+};
 
 export default function FindGames() {
   const auth = useAuth();
-  const { user} = auth;
+  const { user } = auth;
   const [activities, setActivities] = useState<ActivityVenue[]>([]);
   const [mapViewState, setMapViewState] = useState({
     longitude: 8.6512, // default di lui
@@ -27,6 +46,11 @@ export default function FindGames() {
     zoom: 13,
   });
   const [searchQuery, setSearchQuery] = useState("");
+  const [radius, setRadius] = useState(5); //default radius in km
+    const [userLocation, setUserLocation] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
   const { data: joinedActivities} = useGetJoinedActivities(user?._id);
 
   useEffect(() => {
@@ -82,9 +106,45 @@ export default function FindGames() {
     setActivities(enriched);
   };
   fetchActivities();
+
+  navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
+      },
+      (error) => {
+        console.warn("Unable to retrieve location:", error);
+      }
+    );
   }, []);
 
-  const markers = activities.map((activity) => ({
+  const filteredActivities = activities.filter((activity) => {
+    // Radius filter
+    if (userLocation) {
+      const distance = calculateDistance(
+        userLocation.latitude,
+        userLocation.longitude,
+        activity.venueDetails.location.latitude,
+        activity.venueDetails.location.longitude,
+      );
+      if (distance > radius) return false;
+    }
+
+    // Search query filter
+    if (searchQuery) {
+      return (
+        activity.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        activity.sportTypeDetails.sportName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        activity.description?.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    return true; // If no search query, keep all activities within radius
+  });
+
+  const markers = filteredActivities.map((activity) => ({
     longitude: activity.venueDetails.location.longitude,
     latitude: activity.venueDetails.location.latitude,
     sport: activity.sportTypeDetails.sportName ?? "",
@@ -100,11 +160,6 @@ export default function FindGames() {
     }));
   };
 
-  const filteredActivities = activities.filter(
-    (activity) =>
-      activity.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      activity.sportTypeDetails.sportName?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
 
   return (
     <ProtectedPageWrapper>
