@@ -5,21 +5,19 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import RadiusSelector from "@/common/selector/RadiusSelector";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
+import { activityService } from "@/services/activity.service";
+import { venueService} from "@/services/venue.service";
+import type { IActivity } from "@/services/activity.service";
+import type { IVenue } from "@/services/venue.service";
+import type { ISportType } from "@/services/sporttype.service";
+import { sportTypeService } from "@/services/sporttype.service";
+import { useAuth } from "@/hooks/useAuth";
+import { useGetJoinedActivities } from "@/hooks/useUserActivity";
 
-interface Activity {
-  id: string;
-  name: string;
-  longitude: number;
-  latitude: number;
-  color?: string;
-  description?: string;
-  time?: Date;
-  sport?: string;
-  maxPlayers?: number;
-  hostId?: string;
-  venue?: string;
+interface ActivityVenue extends IActivity{
+  venueDetails: IVenue;
+  sportTypeDetails: ISportType;
 }
-
 const calculateDistance = (
   lat1: number,
   lon1: number,
@@ -40,7 +38,9 @@ const calculateDistance = (
 };
 
 export default function FindGames() {
-  const [activities, setActivities] = useState<Activity[]>([]);
+  const auth = useAuth();
+  const { user } = auth;
+  const [activities, setActivities] = useState<ActivityVenue[]>([]);
   const [mapViewState, setMapViewState] = useState({
     longitude: 8.6512, // default di lui
     latitude: 49.8728, // default di lui
@@ -52,101 +52,64 @@ export default function FindGames() {
     latitude: number;
     longitude: number;
   } | null>(null);
+  const { data: joinedActivities} = useGetJoinedActivities(user?._id);
+
 
   useEffect(() => {
-    // mocked data
     const fetchActivities = async () => {
-      const data = [
-        {
-          id: "1",
-          name: "Long Run",
-          longitude: 8.651811,
-          latitude: 49.83033,
-          color: "green",
-          description: "A 10km trail run, pace 6:30min/km",
-          time: new Date("2025-06-05T17:00"),
-          sport: "Running",
-          maxPlayers: 10,
-          hostId: "user123",
-        },
-        {
-          id: "2",
-          name: "Road cycling",
-          longitude: 8.631331,
-          latitude: 49.872948,
-          color: "blue",
-          description:
-            "Looking for cycling buddies for a ride from Darmstadt to Mainz.",
-          time: new Date("2025-06-06T09:00"),
-          sport: "Cycling",
-          maxPlayers: 2,
-          hostId: "user456",
-        },
-        {
-          id: "3",
-          name: "Burgerpark Pickup",
-          longitude: 8.664685,
-          latitude: 49.884979,
-          color: "purple",
-          description: "Pickup game at Burgerpark. All skill levels welcome.",
-          time: new Date("2025-06-06T19:30"),
-          sport: "Basketball",
-          maxPlayers: 6,
-          hostId: "user789",
-        },
-        {
-          id: "4",
-          name: "Spikeball",
-          longitude: 8.557239319175311,
-          latitude: 49.861905385788866,
-          color: "orange",
-          sport: "Spikeball",
-          time: new Date("2025-06-07T15:00"),
-          maxPlayers: 4,
-          description: "Spikeball game at my backyard, bring your own ball",
-        },
-        {
-          id: "5",
-          name: "Spikeball",
-          longitude: 8.557239319175311,
-          latitude: 49.861905385788866,
-          color: "orange",
-          sport: "Spikeball",
-          time: new Date("2025-06-07T15:00"),
-          maxPlayers: 4,
-          description: "Spikeball game at my backyard, bring your own ball",
-        },
-        {
-          id: "6",
-          name: "Spikeball",
-          longitude: 8.557239319175311,
-          latitude: 49.861905385788866,
-          color: "orange",
-          sport: "Spikeball",
-          time: new Date("2025-06-07T15:00"),
-          maxPlayers: 4,
-          description: "Spikeball game at my backyard, bring your own ball",
-        },
-        {
-          id: "7",
-          name: "Ping Pong in Campus",
-          longitude: 8.63851,
-          latitude: 49.866674,
-          color: "orange",
-          sport: "Table Tennis",
-          time: new Date("2025-06-07T15:00"),
-          maxPlayers: 4,
-          description:
-            "Jemand Lust auf eine Runde Ping Pong nach der Vorlesung?",
-        },
-      ];
-      setActivities(data);
-    };
+    const joinedIds = joinedActivities?.map((j) => j.activityId) ?? [];
+    const rawActivities = await activityService.getAllActivities();
+    const availableActivities = rawActivities.filter(
+      (activity) => !joinedIds.includes(activity._id!)
+    );
+    const upcomingActivities = availableActivities.filter(
+      (activity) => activity.status == 'upcoming'
+    );
+    const enriched = ( await Promise.all(upcomingActivities.map(async (activity) => {
+      try {
+        let venueDetails: IVenue;
+        if (typeof activity.venue === "string") {
+            venueDetails = await venueService.getVenueById(activity.venue);
+        } else if (
+          activity.venue &&
+          typeof activity.venue === "object" &&
+          "name" in activity.venue &&
+          "address" in activity.venue &&
+          "location" in activity.venue
+        ) {
+          venueDetails = activity.venue as unknown as IVenue;
+        } else {
+          throw new Error("Invalid venue object for activity: " + activity._id);
+        }
 
-    fetchActivities();
+        if (!venueDetails || !venueDetails.location) {
+          console.warn("Venue missing or invalid for activity:", activity._id);
+          return null;
+        }
+              // 2. Get sport type
+        let sportTypeDetails: ISportType;
+        if (typeof activity.sportType === "string") {
+          sportTypeDetails = await sportTypeService.getSportTypeById(activity.sportType);
+        } else {
+          sportTypeDetails = activity.sportType as ISportType;
+        }
+        return {
+          ...activity,
+          date: new Date(activity.date), // always convert!
+          venueDetails,
+          sportTypeDetails
+        };
+      } catch (e) {
+        console.error(`Failed to fetch venue for activity ${activity._id}:`, e);
+        return null;
+      }
+    })
+  )).filter((a): a is ActivityVenue => a !== null);
+    setActivities(enriched);
+  };
+  fetchActivities();
 
-    //get user location
-    navigator.geolocation.getCurrentPosition(
+  navigator.geolocation.getCurrentPosition(
       (position) => {
         setUserLocation({
           latitude: position.coords.latitude,
@@ -167,8 +130,8 @@ export default function FindGames() {
       const distance = calculateDistance(
         userLocation.latitude,
         userLocation.longitude,
-        activity.latitude,
-        activity.longitude
+        activity.venueDetails.location.latitude,
+        activity.venueDetails.location.longitude,
       );
       if (distance > radius) return false;
     }
@@ -176,8 +139,8 @@ export default function FindGames() {
     // Search query filter
     if (searchQuery) {
       return (
-        activity.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        activity.sport?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        activity.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        activity.sportTypeDetails.sportName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         activity.description?.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
@@ -186,10 +149,10 @@ export default function FindGames() {
   });
 
   const markers = filteredActivities.map((activity) => ({
-    longitude: activity.longitude,
-    latitude: activity.latitude,
-    sport: activity.sport ?? "",
-    label: activity.name,
+    longitude: activity.venueDetails.location.longitude,
+    latitude: activity.venueDetails.location.latitude,
+    sport: activity.sportTypeDetails.sportName ?? "",
+    label: activity.title,
     description: activity.description,
   }));
 
@@ -261,10 +224,11 @@ export default function FindGames() {
               <div className="flex flex-col gap-4 pr-4">
                 {filteredActivities.map((activity) => (
                   <ActivityCard
-                    key={activity.id}
+                    key={activity._id}
                     activity={activity}
+                    sportName={activity.sportTypeDetails.sportName}
                     onClick={() =>
-                      handleCardClick(activity.longitude, activity.latitude)
+                      handleCardClick(activity.venueDetails.location.longitude, activity.venueDetails.location.latitude)
                     }
                   />
                 ))}
