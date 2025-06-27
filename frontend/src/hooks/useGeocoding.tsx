@@ -209,8 +209,8 @@ const fetchOSMVenues = async (
 const determineSportTypeFromOSM = (tags: OSMTags): string => {
   if (tags.sport) {
     const sportMap: Record<string, string> = {
-      football: "Soccer",
-      soccer: "Soccer",
+      football: "Football",
+      soccer: "Football",
       tennis: "Tennis",
       basketball: "Basketball",
       swimming: "Swimming",
@@ -228,8 +228,8 @@ const determineSportTypeFromOSM = (tags: OSMTags): string => {
   if (tags.leisure) {
     const leisureMap: Record<string, string> = {
       sports_centre: "General",
-      stadium: "Soccer",
-      pitch: "Soccer",
+      stadium: "Football",
+      pitch: "Football",
       golf_course: "Golf",
       swimming_pool: "Swimming",
       fitness_centre: "General",

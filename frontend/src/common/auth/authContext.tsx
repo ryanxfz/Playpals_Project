@@ -13,7 +13,7 @@ export interface AuthContextType {
   logout: () => void;
   isAuthenticated: boolean;
   isLoading: boolean;
-  updateUserData: (updatedUserData: any) => void;
+  updateUserData: (updatedUserData: Partial<IUser>) => void;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(
@@ -26,11 +26,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const queryClient = useQueryClient();
 
-  const updateUserData = (updatedUserData: any) => {
-    setUser((current) => ({
-      ...current,
-      ...updatedUserData,
-    }));
+  const updateUserData = (updatedUserData: Partial<IUser>) => {
+    setUser((current) => {
+      if (!current) return null;
+      return {
+        ...current,
+        ...updatedUserData,
+      } as IUser;
+    });
   };
 
   const handleAuthError = useCallback(() => {

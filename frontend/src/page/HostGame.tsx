@@ -2,7 +2,7 @@ import GameCard from "@/common/host/GameCard";
 import GameForm from "@/common/host/GameForm";
 import MapComponent from "@/common/map/MapComponent";
 import { Card, CardContent } from "@/components/ui/card";
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useActivitiesByHost } from "@/hooks/useActivities";
 import { useGetSportTypeById } from "@/hooks/useSportType";
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { routes } from "@/constants";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
+import RadiusSelector from "@/common/selector/RadiusSelector";
 
 interface Location {
   address: string;
@@ -82,14 +83,38 @@ export default function HostGame() {
     navigate(`${routes.profile.path}?tab=hosted`);
   };
 
+  const [radius, setRadius] = useState(5);
+  const [userLocation, setUserLocation] = useState<
+    | {
+        latitude: number;
+        longitude: number;
+      }
+    | undefined
+  >(undefined);
+
+  useEffect(() => {
+    // Get user's location
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
+      },
+      (error) => {
+        console.warn("Unable to retrieve location:", error);
+      }
+    );
+  }, []);
+
   return (
     <ProtectedPageWrapper>
       <div className="flex flex-col">
         <div className="mb-4">
           <h1 className="text-2xl font-bold mb-2">Host Game</h1>
           <p className="text-sm text-gray-600 mb-4">
-            Organize your own sports activity and invite players to join. Fill in
-            the details below to create a new game.
+            Organize your own sports activity and invite players to join. Fill
+            in the details below to create a new game.
           </p>
         </div>
 
@@ -97,16 +122,25 @@ export default function HostGame() {
           <div className="lg:col-span-1">
             <GameForm ref={gameFormRef} />
           </div>
-          <div className="lg:col-span-2">
-            <Card className="h-full p-0">
-              <CardContent className="p-0 h-full">
-                <MapComponent
-                  height="100%"
-                  showSportVenues={true}
-                  onMarkerClick={handleMapMarkerClick}
-                />
-              </CardContent>
-            </Card>
+          <div className="lg:col-span-2 flex flex-col">
+            {/* Radius Selector */}
+            <div className="mb-4 flex-shrink-0">
+              <RadiusSelector value={radius} onValueChange={setRadius} />
+            </div>
+            {/* Map Container with calculated height */}
+            <div className="flex-1 min-h-0">
+              <Card className="h-full p-0">
+                <CardContent className="p-0 h-full">
+                  <MapComponent
+                    height="100%"
+                    showSportVenues={true}
+                    onMarkerClick={handleMapMarkerClick}
+                    radius={radius}
+                    userLocation={userLocation}
+                  />
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
         <div className="my-12">

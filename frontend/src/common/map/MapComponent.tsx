@@ -14,6 +14,11 @@ interface MapComponentProps {
   mapStyle?: string;
   markers?: MarkerData[];
   showSportVenues?: boolean;
+  radius?: number;
+  userLocation?: {
+    latitude: number;
+    longitude: number;
+  };
   onMarkerClick?: (location: {
     address: string;
     latitude: number;
@@ -30,6 +35,8 @@ export default function MapComponent({
   mapStyle = "mapbox://styles/mapbox/streets-v12",
   markers = [],
   showSportVenues = false,
+  radius = 5,
+  userLocation,
   onMarkerClick,
 }: MapComponentProps) {
   const {
@@ -43,7 +50,14 @@ export default function MapComponent({
     setShowUserPopup,
     locationLoaded,
     venues,
-  } = useMapComponent(longitude, latitude, zoom, showSportVenues);
+  } = useMapComponent(
+    longitude,
+    latitude,
+    zoom,
+    showSportVenues,
+    radius,
+    userLocation
+  );
 
   const handleMarkerClick = (marker: MarkerData) => {
     setSelectedMarker(marker);

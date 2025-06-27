@@ -3,6 +3,7 @@ import MapComponent from "../common/map/MapComponent";
 import ActivityCard from "@/find/ActivityCard";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import RadiusSelector from "@/common/selector/RadiusSelector";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
 import { activityService } from "@/services/activity.service";
 import { venueService} from "@/services/venue.service";
@@ -36,6 +37,25 @@ const calculateDistance = (
   return R * c; // Distance in km
 };
 
+const calculateDistance = (
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+) => {
+  const R = 6371; // Radius of the Earth in km
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c; // Distance in km
+};
+
 export default function FindGames() {
   const auth = useAuth();
   const { user } = auth;
@@ -47,11 +67,12 @@ export default function FindGames() {
   });
   const [searchQuery, setSearchQuery] = useState("");
   const [radius, setRadius] = useState(5); //default radius in km
-    const [userLocation, setUserLocation] = useState<{
+  const [userLocation, setUserLocation] = useState<{
     latitude: number;
     longitude: number;
   } | null>(null);
   const { data: joinedActivities} = useGetJoinedActivities(user?._id);
+
 
   useEffect(() => {
     const fetchActivities = async () => {
@@ -120,6 +141,8 @@ export default function FindGames() {
     );
   }, []);
 
+  // Filter activities based on radius
+  // Filter activities based on radius AND search query
   const filteredActivities = activities.filter((activity) => {
     // Radius filter
     if (userLocation) {
@@ -160,6 +183,11 @@ export default function FindGames() {
     }));
   };
 
+  // const filteredActivities = activities.filter(
+  //   (activity) =>
+  //     activity.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+  //     activity.sport?.toLowerCase().includes(searchQuery.toLowerCase())
+  // );
 
   return (
     <ProtectedPageWrapper>
@@ -172,27 +200,46 @@ export default function FindGames() {
               Browse and join sports games happening around you.
             </p>
           </div>
+          <div className="flex flex-row items-center gap-4">
+            {/* Radius Selector */}
+            <div className="flex items-center gap-4">
+              <RadiusSelector value={radius} onValueChange={setRadius} />
+            </div>
 
-          {/* Search Bar */}
-          <div className="w-80">
-            <Input
-              type="text"
-              placeholder="Search by sport type, name"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="focus-visible:border-transparent"
-            />
+            {/* Search Bar */}
+            <div className="w-80">
+              <Input
+                type="text"
+                placeholder="Search by sport type, name"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="focus-visible:border-transparent"
+              />
+            </div>
           </div>
         </div>
 
         <div className="flex flex-row gap-6">
           <div className="flex-1">
-            <MapComponent markers={markers} {...mapViewState} />
+            <div
+              className="w-full rounded-lg overflow-hidden border"
+              style={{
+                height: "calc(100vh - 200px)",
+              }}
+            >
+              <MapComponent
+                markers={markers}
+                showSportVenues={false}
+                {...mapViewState}
+                height="100%"
+                width="100%"
+              />
+            </div>
           </div>
 
           <div className="w-80 flex flex-col">
             <h2 className="text-lg font-bold mb-4">Games Nearby</h2>
-            <ScrollArea style={{ maxHeight: "calc(100vh - 230px)" }}>
+            <ScrollArea style={{ maxHeight: "calc(100vh - 250px)" }}>
               <div className="flex flex-col gap-4 pr-4">
                 {filteredActivities.map((activity) => (
                   <ActivityCard

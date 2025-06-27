@@ -13,7 +13,12 @@ export const useMapComponent = (
   longitude: number,
   latitude: number,
   zoom: number,
-  showSportVenues: boolean
+  showSportVenues: boolean,
+  radius?: number,
+  userLocation?: {
+    latitude: number;
+    longitude: number;
+  }
 ) => {
   const [viewState, setViewState] = useState({
     longitude,
@@ -28,17 +33,49 @@ export const useMapComponent = (
 
   const { venues, fetchVenues } = useSportVenues();
 
+  // Calculate bounds based on radius when provided, otherwise use default offset
   const debouncedBounds = useMemo(() => {
-    const offset = 0.03;
-    return {
-      north: Math.round((viewState.latitude + offset) * 1000) / 1000,
-      south: Math.round((viewState.latitude - offset) * 1000) / 1000,
-      east: Math.round((viewState.longitude + offset) * 1000) / 1000,
-      west: Math.round((viewState.longitude - offset) * 1000) / 1000,
-      latitude: viewState.latitude,
-      longitude: viewState.longitude,
-    };
-  }, [viewState.latitude, viewState.longitude]);
+    if (radius && (userLocation || locationLoaded)) {
+      // Use provided userLocation or current user coordinates
+      const targetLocation = userLocation || {
+        latitude: userLatitude,
+        longitude: userLongitude,
+      };
+
+      // Convert radius from kilometers to degrees (approximate)
+      const latOffset = radius / 111; // 1 degree latitude ≈ 111 km
+      const lngOffset =
+        radius / (111 * Math.cos((targetLocation.latitude * Math.PI) / 180));
+
+      return {
+        north: Math.round((targetLocation.latitude + latOffset) * 1000) / 1000,
+        south: Math.round((targetLocation.latitude - latOffset) * 1000) / 1000,
+        east: Math.round((targetLocation.longitude + lngOffset) * 1000) / 1000,
+        west: Math.round((targetLocation.longitude - lngOffset) * 1000) / 1000,
+        latitude: targetLocation.latitude,
+        longitude: targetLocation.longitude,
+      };
+    } else {
+      // Default behavior with fixed offset
+      const offset = 0.03;
+      return {
+        north: Math.round((viewState.latitude + offset) * 1000) / 1000,
+        south: Math.round((viewState.latitude - offset) * 1000) / 1000,
+        east: Math.round((viewState.longitude + offset) * 1000) / 1000,
+        west: Math.round((viewState.longitude - offset) * 1000) / 1000,
+        latitude: viewState.latitude,
+        longitude: viewState.longitude,
+      };
+    }
+  }, [
+    viewState.latitude,
+    viewState.longitude,
+    radius,
+    userLocation,
+    userLatitude,
+    userLongitude,
+    locationLoaded,
+  ]);
 
   useEffect(() => {
     navigator.geolocation.getCurrentPosition(
@@ -71,8 +108,10 @@ export const useMapComponent = (
   }, [zoom]);
 
   useEffect(() => {
-    if (locationLoaded && showSportVenues && viewState.zoom >= 13) {
-      fetchVenues(debouncedBounds);
+    if (locationLoaded && showSportVenues) {
+      if (radius || viewState.zoom >= 13) {
+        fetchVenues(debouncedBounds);
+      }
     }
   }, [
     debouncedBounds,
@@ -80,6 +119,7 @@ export const useMapComponent = (
     locationLoaded,
     showSportVenues,
     fetchVenues,
+    radius,
   ]);
 
   return {

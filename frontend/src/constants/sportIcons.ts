@@ -18,6 +18,7 @@ import tennisIcon from "../assets/tennis-icon.png";
 import tableTenisIcon from "../assets/tabletennis-icon.png";
 import volleyballIcon from "../assets/volleyball-icon.png";
 import yogaIcon from "../assets/yoga-icon.png";
+import generalIcon from "../assets/general-icon.png";
 
 const sportIcons: Record<string, string> = {
     Cycling: cyclingIcon,
@@ -40,6 +41,7 @@ const sportIcons: Record<string, string> = {
     "Table Tennis": tableTenisIcon,
     Volleyball: volleyballIcon,
     Yoga: yogaIcon,
+    General: generalIcon,
 };
 
 export default sportIcons;
