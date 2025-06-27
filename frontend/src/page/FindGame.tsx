@@ -10,13 +10,16 @@ import type { IActivity } from "@/services/activity.service";
 import type { IVenue } from "@/services/venue.service";
 import type { ISportType } from "@/services/sporttype.service";
 import { sportTypeService } from "@/services/sporttype.service";
-
+import { useAuth } from "@/hooks/useAuth";
+import { useGetJoinedActivities } from "@/hooks/useUserActivity";
 interface ActivityVenue extends IActivity{
   venueDetails: IVenue;
   sportTypeDetails: ISportType;
 }
 
 export default function FindGames() {
+  const auth = useAuth();
+  const { user} = auth;
   const [activities, setActivities] = useState<ActivityVenue[]>([]);
   const [mapViewState, setMapViewState] = useState({
     longitude: 8.6512, // default di lui
@@ -24,11 +27,19 @@ export default function FindGames() {
     zoom: 13,
   });
   const [searchQuery, setSearchQuery] = useState("");
+  const { data: joinedActivities} = useGetJoinedActivities(user?._id);
 
   useEffect(() => {
     const fetchActivities = async () => {
+    const joinedIds = joinedActivities?.map((j) => j.activityId) ?? [];
     const rawActivities = await activityService.getAllActivities();
-    const enriched = ( await Promise.all(rawActivities.map(async (activity) => {
+    const availableActivities = rawActivities.filter(
+      (activity) => !joinedIds.includes(activity._id!)
+    );
+    const upcomingActivities = availableActivities.filter(
+      (activity) => activity.status == 'upcoming'
+    );
+    const enriched = ( await Promise.all(upcomingActivities.map(async (activity) => {
       try {
         let venueDetails: IVenue;
         if (typeof activity.venue === "string") {
