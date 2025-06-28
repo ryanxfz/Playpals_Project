@@ -57,9 +57,6 @@ export default function FindGames() {
         .catch(error => console.error("Failed to update activities:", error));
     }, []);
 
-
- useEffect(() => {
-    if (dataFetchedRef.current && availableActivities.length === activities.length) {
   useEffect(() => {
     if (
       dataFetchedRef.current &&
@@ -320,7 +317,8 @@ export default function FindGames() {
                       date: activity.date.toISOString(),
                       time: activity.date.toISOString(),
                       location: activity.venueDetails.name,
-                      players: activity.playerCount.toString(),
+                      joinedPlayers: activity.playerCount.toString(),
+                      maxPlayers: activity.maxPlayers.toString()
                     }}
                     onClick={() =>
                       handleCardClick(
