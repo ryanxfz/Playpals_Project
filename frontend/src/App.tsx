@@ -1,8 +1,23 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import MainFrame from "@/common/layout/MainFrame";
 import { routes } from "@/constants";
+import { useEffect } from "react";
+import { updatePastActivitiesStatus } from "./lib/utils";
+import { useQueryClient } from "@tanstack/react-query";
 
 function App() {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    updatePastActivitiesStatus()
+      .then(count => {
+        if (count > 0) {
+          queryClient.invalidateQueries({ queryKey: ['activities'] });
+        }
+      })
+      .catch(error => console.error("Failed to update activities:", error));
+  }, []);
+
   return (
     <BrowserRouter>
       <Routes>

@@ -6,6 +6,7 @@ import {
   userActivityService,
 } from "@/services/useractivity.service";
 import { sportTypeService } from "@/services/sporttype.service";
+import { useGetJoinedActivities } from "./useUserActivity";
 
 export const QUERY_KEYS = {
   sportTypes: ["sportTypes"],
@@ -84,6 +85,42 @@ export const useJoinActivity = () => {
     },
   });
 };
+
+export const useFindActivity = (userId?: string) => {
+  const queryClient = useQueryClient();
+  const { data: allActivities = [] } = useActivities();
+  const { data: joinedActivities = [] } = useGetJoinedActivities();
+  const { data: hostedActivities = [] } = useActivitiesByHost(userId || "");
+
+  const joinedActivityIds = joinedActivities.map(userActivity => userActivity._id);
+
+  const hostedActivityIds = hostedActivities.map(activity => activity._id);
+
+  const now = new Date();
+
+  const availableActivities = allActivities.filter(activity => {
+    const activityDate = new Date(activity.date);
+    const isUpcoming = activityDate > now && activity.status === "upcoming";
+    const isNotJoined = !joinedActivityIds.includes(activity._id);
+    const isNotHosted = !hostedActivityIds.includes(activity._id);
+    
+    return isUpcoming && isNotJoined && isNotHosted;
+  });
+
+  availableActivities.sort((a, b) => 
+    new Date(a.date).getTime() - new Date(b.date).getTime()
+  );
+
+    return {
+    data: availableActivities,
+    isLoading: false,
+    refetch: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.activities });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userActivities });
+    }
+  };
+};
+
 
 export const useCreateGame = () => {
   const queryClient = useQueryClient();
