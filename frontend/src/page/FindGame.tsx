@@ -15,6 +15,8 @@ import { venueService } from "@/services/venue.service";
 import { sportTypeService } from "@/services/sporttype.service";
 import { userActivityService } from "@/services/useractivity.service";
 import { SportTypeSelector } from "@/common/filter/SportTypeSelector";
+import { updatePastActivitiesStatus } from "@/lib/utils";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface ActivityVenue extends IActivity{
   venueDetails: IVenue;
@@ -42,6 +44,18 @@ export default function FindGames() {
   const [selectedSportType, setSelectedSportType] = useState("");
 
   const dataFetchedRef = useRef(false);
+
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+      updatePastActivitiesStatus()
+        .then(count => {
+          if (count > 0) {
+            queryClient.invalidateQueries({ queryKey: ['activities'] });
+          }
+        })
+        .catch(error => console.error("Failed to update activities:", error));
+    }, []);
 
 
  useEffect(() => {
