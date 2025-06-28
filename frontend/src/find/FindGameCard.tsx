@@ -21,7 +21,7 @@ interface FindGameCardProps {
   isSelected?: boolean;
 }
 
-export default function FindGameCard({ game, onClick, isSelected = false }: FindGameCardProps) {
+export default function FindGameCard({ game, onClick }: FindGameCardProps) {
   const getSportColor = (sport: string) => {
     const colors: Record<string, string> = {
       Soccer: "bg-[var(--soccer)] text-white",
