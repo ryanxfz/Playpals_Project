@@ -3,7 +3,7 @@ import MapComponent from "../common/map/MapComponent";
 import FindGameCard from "@/find/FindGameCard";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import RadiusSelector from "@/common/selector/RadiusSelector";
+import RadiusSelector from "@/common/filter/RadiusSelector";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
 import type { IActivity } from "@/services/activity.service";
 import type { IVenue } from "@/services/venue.service";
@@ -14,6 +14,7 @@ import { calculateDistance } from "@/lib/utils";
 import { venueService } from "@/services/venue.service";
 import { sportTypeService } from "@/services/sporttype.service";
 import { userActivityService } from "@/services/useractivity.service";
+import { SportTypeSelector } from "@/common/filter/SportTypeSelector";
 
 interface ActivityVenue extends IActivity{
   venueDetails: IVenue;
@@ -38,6 +39,7 @@ export default function FindGames() {
     latitude: number;
     longitude: number;
   } | null>(null);
+  const [selectedSportType, setSelectedSportType] = useState("");
 
   const dataFetchedRef = useRef(false);
 
@@ -182,6 +184,13 @@ export default function FindGames() {
   // Filter activities based on radius
   // Filter activities based on radius AND search query
   const filteredActivities = activities.filter((activity) => {
+  if (selectedSportType && selectedSportType !== "all") {
+    // This is the key fix - only filter by sport type if not "all"
+    if (activity.sportTypeDetails._id !== selectedSportType) {
+      return false;
+    }
+  }
+
     // Radius filter
     if (userLocation) {
       const distance = calculateDistance(
@@ -233,6 +242,12 @@ export default function FindGames() {
             </p>
           </div>
           <div className="flex flex-row items-center gap-4">
+            <div className="flex items-center gap-4">
+              <SportTypeSelector 
+              value={selectedSportType} 
+              onValueChange={setSelectedSportType} 
+              />
+            </div>
             {/* Radius Selector */}
             <div className="flex items-center gap-4">
               <RadiusSelector value={radius} onValueChange={setRadius} />
