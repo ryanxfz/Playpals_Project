@@ -7,6 +7,7 @@ import {
 } from "@/services/useractivity.service";
 import { sportTypeService } from "@/services/sporttype.service";
 import { useGetJoinedActivities } from "./useUserActivity";
+import { useGetAllUserActivities } from "./useUserActivity";
 
 export const QUERY_KEYS = {
   sportTypes: ["sportTypes"],
@@ -86,32 +87,54 @@ export const useJoinActivity = () => {
   });
 };
 
+/* For find games: returns all activities where the user is not the host, the user hasn't join the activity,
+  the activity is still upcoming, and the amount of joined players is less than maxPlayers
+*/
 export const useFindActivity = (userId?: string) => {
   const queryClient = useQueryClient();
   const { data: allActivities = [] } = useActivities();
   const { data: joinedActivities = [] } = useGetJoinedActivities();
   const { data: hostedActivities = [] } = useActivitiesByHost(userId || "");
-
-  const joinedActivityIds = joinedActivities.map(userActivity => userActivity._id);
-
+  
+  // Get all user activities to check player counts
+  const { data: allUserActivities = [] } = useGetAllUserActivities();
+  
+  const joinedActivityIds = joinedActivities.map(userActivity => userActivity.activityId);
   const hostedActivityIds = hostedActivities.map(activity => activity._id);
+
+  // Create a map of activity IDs to their joined player counts
+  const playerCountMap = new Map<string, number>();
+  allActivities.forEach(activity => {
+    if (activity._id) {
+      const joinedUsers = allUserActivities.filter(
+        userActivity => userActivity.activityId === activity._id
+      );
+      playerCountMap.set(activity._id, joinedUsers.length);
+    }
+  });
 
   const now = new Date();
 
   const availableActivities = allActivities.filter(activity => {
+    if (!activity._id) return false;
+    
     const activityDate = new Date(activity.date);
     const isUpcoming = activityDate > now && activity.status === "upcoming";
     const isNotJoined = !joinedActivityIds.includes(activity._id);
     const isNotHosted = !hostedActivityIds.includes(activity._id);
     
-    return isUpcoming && isNotJoined && isNotHosted;
+    // Check if the activity still has available slots
+    const playerCount = playerCountMap.get(activity._id) || 0;
+    const hasAvailableSlots = playerCount < activity.maxPlayers;
+    
+    return isUpcoming && isNotJoined && isNotHosted && hasAvailableSlots;
   });
 
   availableActivities.sort((a, b) => 
     new Date(a.date).getTime() - new Date(b.date).getTime()
   );
 
-    return {
+  return {
     data: availableActivities,
     isLoading: false,
     refetch: () => {
