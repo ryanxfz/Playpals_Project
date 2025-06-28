@@ -16,7 +16,7 @@ import { sportTypeService } from "@/services/sporttype.service";
 import { userActivityService } from "@/services/useractivity.service";
 import { SportTypeSelector } from "@/common/filter/SportTypeSelector";
 
-interface ActivityVenue extends IActivity{
+interface ActivityVenue extends IActivity {
   venueDetails: IVenue;
   sportTypeDetails: ISportType;
   playerCount: number;
@@ -26,7 +26,7 @@ export default function FindGames() {
   const auth = useAuth();
   const { user } = auth;
   const { data: availableActivities = [] } = useFindActivity(user?._id);
-  
+
   const [activities, setActivities] = useState<ActivityVenue[]>([]);
   const [mapViewState, setMapViewState] = useState({
     longitude: 8.6512, // default di lui
@@ -43,9 +43,11 @@ export default function FindGames() {
 
   const dataFetchedRef = useRef(false);
 
-
- useEffect(() => {
-    if (dataFetchedRef.current && availableActivities.length === activities.length) {
+  useEffect(() => {
+    if (
+      dataFetchedRef.current &&
+      availableActivities.length === activities.length
+    ) {
       return; // Skip fetching if data is already loaded
     }
 
@@ -53,27 +55,27 @@ export default function FindGames() {
       const venueMap = new Map<string, IVenue>();
       const sportTypeMap = new Map<string, ISportType>();
       const playerCountMap = new Map<string, number>();
-      
+
       const venueIds = new Set<string>();
       const sportTypeIds = new Set<string>();
       const activityIds = new Set<string>();
 
-      availableActivities.forEach(activity => {
+      availableActivities.forEach((activity) => {
         if (typeof activity.venue === "string") {
           venueIds.add(activity.venue);
         }
-        
+
         if (typeof activity.sportType === "string") {
           sportTypeIds.add(activity.sportType);
         }
-        
+
         if (activity._id) {
           activityIds.add(activity._id);
         }
       });
 
       try {
-        const venuePromises = Array.from(venueIds).map(async id => {
+        const venuePromises = Array.from(venueIds).map(async (id) => {
           try {
             const venue = await venueService.getVenueById(id);
             venueMap.set(id, venue);
@@ -82,7 +84,7 @@ export default function FindGames() {
           }
         });
 
-        const sportTypePromises = Array.from(sportTypeIds).map(async id => {
+        const sportTypePromises = Array.from(sportTypeIds).map(async (id) => {
           try {
             const sportType = await sportTypeService.getSportTypeById(id);
             sportTypeMap.set(id, sportType);
@@ -91,7 +93,7 @@ export default function FindGames() {
           }
         });
 
-        const playerCountPromises = Array.from(activityIds).map(async id => {
+        const playerCountPromises = Array.from(activityIds).map(async (id) => {
           try {
             const joinedUsers = await userActivityService.getJoinedUsers(id);
             playerCountMap.set(id, joinedUsers.length);
@@ -104,12 +106,12 @@ export default function FindGames() {
         await Promise.all([
           ...venuePromises,
           ...sportTypePromises,
-          ...playerCountPromises
+          ...playerCountPromises,
         ]);
 
         // Process all activities with fetched data
         const processedActivities = availableActivities
-          .map(activity => {
+          .map((activity) => {
             try {
               // Process venue
               let venueData: IVenue | null = null;
@@ -146,7 +148,7 @@ export default function FindGames() {
                 date: new Date(activity.date),
                 venueDetails: venueData,
                 sportTypeDetails: sportTypeData,
-                playerCount: playerCount
+                playerCount: playerCount,
               };
             } catch (e) {
               console.error(`Failed to process activity ${activity._id}:`, e);
@@ -156,10 +158,9 @@ export default function FindGames() {
           .filter((a): a is ActivityVenue => a !== null);
 
         setActivities(processedActivities);
-        
+
         // Mark data as fetched
         dataFetchedRef.current = true;
-
       } catch (error) {
         console.error("Error in batch fetching data:", error);
       }
@@ -184,12 +185,12 @@ export default function FindGames() {
   // Filter activities based on radius
   // Filter activities based on radius AND search query
   const filteredActivities = activities.filter((activity) => {
-  if (selectedSportType && selectedSportType !== "all") {
-    // This is the key fix - only filter by sport type if not "all"
-    if (activity.sportTypeDetails._id !== selectedSportType) {
-      return false;
+    if (selectedSportType && selectedSportType !== "all") {
+      // This is the key fix - only filter by sport type if not "all"
+      if (activity.sportTypeDetails._id !== selectedSportType) {
+        return false;
+      }
     }
-  }
 
     // Radius filter
     if (userLocation) {
@@ -197,7 +198,7 @@ export default function FindGames() {
         userLocation.latitude,
         userLocation.longitude,
         activity.venueDetails.location.latitude,
-        activity.venueDetails.location.longitude,
+        activity.venueDetails.location.longitude
       );
       if (distance > radius) return false;
     }
@@ -206,7 +207,9 @@ export default function FindGames() {
     if (searchQuery) {
       return (
         activity.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        activity.sportTypeDetails.sportName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        activity.sportTypeDetails.sportName
+          ?.toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
         activity.description?.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
@@ -243,9 +246,9 @@ export default function FindGames() {
           </div>
           <div className="flex flex-row items-center gap-4">
             <div className="flex items-center gap-4">
-              <SportTypeSelector 
-              value={selectedSportType} 
-              onValueChange={setSelectedSportType} 
+              <SportTypeSelector
+                value={selectedSportType}
+                onValueChange={setSelectedSportType}
               />
             </div>
             {/* Radius Selector */}
@@ -289,23 +292,26 @@ export default function FindGames() {
             <ScrollArea style={{ maxHeight: "calc(100vh - 250px)" }}>
               <div className="flex flex-col gap-4 pr-4">
                 {filteredActivities.map((activity) => (
-                <FindGameCard
-                  key={activity._id}
-                  game={{
-                  id: activity._id,
-                  title: activity.title,
-                  description: activity.description || "",
-                  sport: activity.sportTypeDetails.sportName || "Unknown",
-                  status: activity.status || "Active",
-                  date: activity.date.toISOString(),
-                  time: activity.date.toISOString(),
-                  location: activity.venueDetails.name,
-                  players: activity.playerCount.toString()
-                  }}
-                  onClick={() =>
-                  handleCardClick(activity.venueDetails.location.longitude, activity.venueDetails.location.latitude)
-                  }
-                />
+                  <FindGameCard
+                    key={activity._id}
+                    game={{
+                      id: activity._id,
+                      title: activity.title,
+                      description: activity.description || "",
+                      sport: activity.sportTypeDetails.sportName || "Unknown",
+                      status: activity.status || "Active",
+                      date: activity.date.toISOString(),
+                      time: activity.date.toISOString(),
+                      location: activity.venueDetails.name,
+                      players: activity.playerCount.toString(),
+                    }}
+                    onClick={() =>
+                      handleCardClick(
+                        activity.venueDetails.location.longitude,
+                        activity.venueDetails.location.latitude
+                      )
+                    }
+                  />
                 ))}
               </div>
             </ScrollArea>
