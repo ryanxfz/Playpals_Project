@@ -19,7 +19,7 @@ interface MapComponentProps {
     latitude: number;
     longitude: number;
   };
-  onMarkerClick?: (location: {
+  onChooseLocation?: (location: {
     address: string;
     latitude: number;
     longitude: number;
@@ -37,7 +37,7 @@ export default function MapComponent({
   showSportVenues = false,
   radius = 5,
   userLocation,
-  onMarkerClick,
+  onChooseLocation,
 }: MapComponentProps) {
   const {
     viewState,
@@ -59,17 +59,6 @@ export default function MapComponent({
     userLocation
   );
 
-  const handleMarkerClick = (marker: MarkerData) => {
-    setSelectedMarker(marker);
-    if (onMarkerClick) {
-      onMarkerClick({
-        address: marker.label || marker.description || "Selected Location",
-        latitude: marker.latitude,
-        longitude: marker.longitude,
-      });
-    }
-  };
-
   const formatCoordinates = (lat: number, lng: number) => {
     return `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
   };
@@ -79,6 +68,10 @@ export default function MapComponent({
       `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`,
       "_blank"
     );
+  };
+
+  const handleMarkerClick = (marker: MarkerData) => {
+    setSelectedMarker(marker);
   };
 
   return (
@@ -97,7 +90,7 @@ export default function MapComponent({
           onMarkerClick={handleMarkerClick}
         />
 
-        {/* Enhanced User location marker */}
+        {/* User location marker */}
         {locationLoaded && (
           <Marker
             longitude={userLongitude}
@@ -151,6 +144,7 @@ export default function MapComponent({
               longitude={selectedMarker.longitude}
               formatCoordinates={formatCoordinates}
               onGetDirections={getDirections}
+              onChooseLocation={onChooseLocation}
             />
           </Popup>
         )}

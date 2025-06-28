@@ -145,10 +145,10 @@ const fetchOSMVenues = async (
   const overpassQuery = `
     [out:json][timeout:20];
     (
-      node["leisure"~"^(sports_centre|stadium|swimming_pool|fitness_centre|pitch)$"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
-      node["sport"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
-      way["leisure"~"^(sports_centre|stadium|swimming_pool|fitness_centre|pitch)$"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
-      way["sport"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
+      node["leisure"~"^(sports_centre|stadium|swimming_pool|pitch)$"]["leisure"!="fitness_centre"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
+      node["sport"~"^(basketball|running|athletics|cycling|football|soccer|badminton|rugby|tennis|table_tennis|padel|frisbee|volleyball|golf)$"]["leisure"!="fitness_centre"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
+      way["leisure"~"^(sports_centre|stadium|swimming_pool|pitch)$"]["leisure"!="fitness_centre"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
+      way["sport"~"^(basketball|running|athletics|cycling|football|soccer|badminton|rugby|tennis|table_tennis|padel|frisbee|volleyball|golf)$"]["leisure"!="fitness_centre"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
     );
     out center;
   `;
@@ -209,18 +209,20 @@ const fetchOSMVenues = async (
 const determineSportTypeFromOSM = (tags: OSMTags): string => {
   if (tags.sport) {
     const sportMap: Record<string, string> = {
-      football: "Football",
-      soccer: "Football",
-      tennis: "Tennis",
       basketball: "Basketball",
-      swimming: "Swimming",
-      golf: "Golf",
+      running: "Running",
       athletics: "Running",
-      volleyball: "Volleyball",
+      cycling: "Cycling",
+      football: "Soccer",
+      soccer: "Soccer",
       badminton: "Badminton",
-      baseball: "Baseball",
-      american_football: "Football",
       rugby: "Rugby",
+      tennis: "Tennis",
+      table_tennis: "Table tennis",
+      padel: "Padel",
+      frisbee: "Frisbee",
+      volleyball: "Volleyball",
+      golf: "Golf",
     };
     return sportMap[tags.sport.toLowerCase()] || "General";
   }
@@ -231,7 +233,6 @@ const determineSportTypeFromOSM = (tags: OSMTags): string => {
       stadium: "Football",
       pitch: "Football",
       golf_course: "Golf",
-      swimming_pool: "Swimming",
       fitness_centre: "General",
     };
     return leisureMap[tags.leisure] || "General";

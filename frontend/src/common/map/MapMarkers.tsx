@@ -22,7 +22,7 @@ interface MapMarkersProps {
   markers: MarkerData[];
   venues: VenueData[];
   showSportVenues: boolean;
-  onMarkerClick: (marker: MarkerData) => void;
+  onMarkerClick: (marker: MarkerData | VenueData) => void;
 }
 
 export const MapMarkers = ({

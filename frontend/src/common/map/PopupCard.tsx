@@ -91,6 +91,11 @@ interface MarkerPopupCardProps {
   longitude: number;
   formatCoordinates: (lat: number, lng: number) => string;
   onGetDirections: (lat: number, lng: number) => void;
+  onChooseLocation?: (location: {
+    address: string;
+    latitude: number;
+    longitude: number;
+  }) => void;
 }
 
 export function MarkerPopupCard({
@@ -102,11 +107,22 @@ export function MarkerPopupCard({
   longitude,
   formatCoordinates,
   onGetDirections,
+  onChooseLocation,
 }: MarkerPopupCardProps) {
   const getTitleFontSize = (text: string) => {
     if (text.length > 20) return "text-sm";
     if (text.length > 10) return "text-base";
     return "text-lg";
+  };
+
+  const handleChooseLocation = () => {
+    if (onChooseLocation) {
+      onChooseLocation({
+        address: label,
+        latitude,
+        longitude,
+      });
+    }
   };
 
   return (
@@ -149,6 +165,17 @@ export function MarkerPopupCard({
       )}
 
       <div className="flex gap-2 pt-2">
+        {onChooseLocation && (
+          <Button
+            variant="default"
+            size="sm"
+            className="flex-1"
+            onClick={handleChooseLocation}
+          >
+            <MapPin className="w-4 h-4" />
+            Choose
+          </Button>
+        )}
         <Button
           variant="outline"
           size="sm"

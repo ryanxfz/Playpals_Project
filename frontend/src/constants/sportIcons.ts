@@ -15,33 +15,34 @@ import spikeballIcon from "../assets/spikeball-icon.png";
 import squashIcon from "../assets/squash-icon.png";
 import swimmingIcon from "../assets/swimming-icon.png";
 import tennisIcon from "../assets/tennis-icon.png";
-import tableTenisIcon from "../assets/tabletennis-icon.png";
+import tableTennisIcon from "../assets/tabletennis-icon.png";
 import volleyballIcon from "../assets/volleyball-icon.png";
 import yogaIcon from "../assets/yoga-icon.png";
 import generalIcon from "../assets/general-icon.png";
 
 const sportIcons: Record<string, string> = {
-    Cycling: cyclingIcon,
-    Badminton: badmintonIcon,
-    Basketball: basketballIcon,
-    Football: footballIcon,
-    Frisbee: frisbeeIcon,
-    Golf: golfIcon,
-    Hiking: hikingIcon,
-    Padel: padelIcon,
-    Pilates: pilatesIcon,
-    Rowing: rowingIcon,
-    Rugby: rugbyIcon,
-    Running: runningIcon,
-    Ski: skiIcon,
-    Spikeball: spikeballIcon,
-    Squash: squashIcon,
-    Swimming: swimmingIcon,
-    Tennis: tennisIcon,
-    "Table Tennis": tableTenisIcon,
-    Volleyball: volleyballIcon,
-    Yoga: yogaIcon,
-    General: generalIcon,
+  Cycling: cyclingIcon,
+  Badminton: badmintonIcon,
+  Basketball: basketballIcon,
+  Football: footballIcon,
+  Frisbee: frisbeeIcon,
+  Golf: golfIcon,
+  Hiking: hikingIcon,
+  Padel: padelIcon,
+  Pilates: pilatesIcon,
+  Rowing: rowingIcon,
+  Rugby: rugbyIcon,
+  Running: runningIcon,
+  Ski: skiIcon,
+  Spikeball: spikeballIcon,
+  Squash: squashIcon,
+  Soccer: footballIcon,
+  Swimming: swimmingIcon,
+  Tennis: tennisIcon,
+  "Table tennis": tableTennisIcon,
+  Volleyball: volleyballIcon,
+  Yoga: yogaIcon,
+  General: generalIcon,
 };
 
 export default sportIcons;

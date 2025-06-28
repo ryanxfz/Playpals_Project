@@ -69,7 +69,7 @@ export default function HostGame() {
     handleLocationFromMap: (location: Location) => void;
   }>(null);
 
-  const handleMapMarkerClick = (location: {
+  const handleChooseLocation = (location: {
     address: string;
     latitude: number;
     longitude: number;
@@ -134,7 +134,7 @@ export default function HostGame() {
                   <MapComponent
                     height="100%"
                     showSportVenues={true}
-                    onMarkerClick={handleMapMarkerClick}
+                    onChooseLocation={handleChooseLocation}
                     radius={radius}
                     userLocation={userLocation}
                   />
