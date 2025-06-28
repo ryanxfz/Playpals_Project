@@ -1,9 +1,9 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AuthProvider } from "./services/AuthProvider.tsx";
 import App from "./App.tsx";
 import "./index.css";
-import { AuthProvider } from "./common/auth/AuthProvider.tsx";
 
 const queryClient = new QueryClient({
   defaultOptions: {

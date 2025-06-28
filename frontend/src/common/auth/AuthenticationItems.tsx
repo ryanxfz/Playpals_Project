@@ -17,7 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { AuthContextType } from "./authContext";
+import type { AuthContextType } from "@/services/authContext";
 
 // Flag to suppress excessive console warnings during development
 const isDev = process.env.NODE_ENV === "development";
@@ -28,7 +28,7 @@ export default function AuthenticationItems() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [modalType, setModalType] = useState<ModalType>(null);
 
-  const isLandingPage = location.pathname === '/';
+  const isLandingPage = location.pathname === "/";
 
   // For handling auth context safely
   let auth: AuthContextType | null = null;
@@ -46,7 +46,7 @@ export default function AuthenticationItems() {
     }
     authError = true;
   }
-    useEffect(() => {
+  useEffect(() => {
     if (!auth?.isAuthenticated && !isLandingPage) {
       setModalType("Sign In");
       setDialogOpen(true);
@@ -200,15 +200,17 @@ export default function AuthenticationItems() {
         ))}
       </div>
 
-      <Dialog  open={dialogOpen} 
+      <Dialog
+        open={dialogOpen}
         onOpenChange={(open) => {
           // When dialog is closed (open becomes false)
           if (!open) {
-            closeAndRedirect();  // Handle dialog close
+            closeAndRedirect(); // Handle dialog close
           } else {
             setDialogOpen(open);
           }
-        }}>
+        }}
+      >
         {renderModalContent()}
       </Dialog>
     </>
