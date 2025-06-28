@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { routes } from "@/constants";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
-import RadiusSelector from "@/common/selector/RadiusSelector";
+import RadiusSelector from "@/common/filter/RadiusSelector";
 
 interface Location {
   address: string;
