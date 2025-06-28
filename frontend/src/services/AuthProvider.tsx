@@ -1,24 +1,11 @@
-import { createContext, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { authApi } from "@/services/auth.service";
 import type { IUser } from "@/services/auth.service";
 import { AuthError } from "@/services/auth.service";
 import { useCallback } from "react";
 import { userService } from "@/services/user.service";
-
-export interface AuthContextType {
-  user: IUser | null;
-  token: string | null;
-  login: (token: string, user: IUser) => void;
-  logout: () => void;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  updateUserData: (updatedUserData: Partial<IUser>) => void;
-}
-
-export const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
-);
+import { AuthContext } from "./authContext";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
@@ -93,36 +80,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [handleAuthError]);
 
   const login = useCallback(
-    async (newToken: string, basicUserInfo: IUser) => {
-      try {
-        setToken(newToken);
-        setUser(basicUserInfo);
+    (newToken: string, basicUserInfo: IUser) => {
+      setToken(newToken);
+      setUser(basicUserInfo);
 
-        const expirationTime = Date.now() + 24 * 60 * 60 * 1000; // in 24 hours token will be expired
+      const expirationTime = Date.now() + 24 * 60 * 60 * 1000; // in 24 hours token will be expired
 
-        localStorage.setItem("token", newToken);
-        localStorage.setItem("cachedUser", JSON.stringify(basicUserInfo));
-        localStorage.setItem("tokenExpiration", expirationTime.toString());
+      localStorage.setItem("token", newToken);
+      localStorage.setItem("cachedUser", JSON.stringify(basicUserInfo));
+      localStorage.setItem("tokenExpiration", expirationTime.toString());
 
-        if (basicUserInfo._id) {
-          try {
-            const completeUserData = await userService.getUserById(
-              basicUserInfo._id
-            );
+      // Handle the additional user data fetching separately
+      if (basicUserInfo._id) {
+        userService
+          .getUserById(basicUserInfo._id)
+          .then((completeUserData) => {
             setUser(completeUserData as unknown as IUser);
             localStorage.setItem(
               "cachedUser",
               JSON.stringify(completeUserData)
             );
             queryClient.setQueryData(["user", "current"], completeUserData);
-          } catch (error) {
+          })
+          .catch((error) => {
             console.error("Failed to fetch complete user data:", error);
-            // Optionally, you can handle the error by showing a notification or logging it
-          }
-        }
-      } catch (error) {
-        console.error("Failed to fetch complete user data after login:", error);
-      } finally {
+          })
+          .finally(() => {
+            setIsLoading(false);
+          });
+      } else {
         setIsLoading(false);
       }
     },
