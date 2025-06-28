@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import MapComponent from "../common/map/MapComponent";
 import FindGameCard from "@/find/FindGameCard";
 import { Input } from "@/components/ui/input";
@@ -11,9 +11,9 @@ import type { ISportType } from "@/services/sporttype.service";
 import { useAuth } from "@/hooks/useAuth";
 import { useFindActivity } from "@/hooks/useActivities";
 import { calculateDistance } from "@/lib/utils";
-import { useGetSportTypeById } from "@/hooks/useSportType";
-import { useVenueById } from "@/hooks/useVenue";
-import { useGetJoinedUsers } from "@/hooks/useUserActivity";
+import { venueService } from "@/services/venue.service";
+import { sportTypeService } from "@/services/sporttype.service";
+import { userActivityService } from "@/services/useractivity.service";
 
 interface ActivityVenue extends IActivity{
   venueDetails: IVenue;
@@ -39,89 +39,134 @@ export default function FindGames() {
     longitude: number;
   } | null>(null);
 
-useEffect(() => {
-  const getVenueDetails = (venueId: string) => {
-    const { data: venueDetails, isLoading, error } = useVenueById(venueId);
-    if (error) console.error(`Error fetching venue ${venueId}:`, error);
-    return { venueDetails, isLoading };
-  };
+  const dataFetchedRef = useRef(false);
 
-  const getSportTypeDetails = (sportTypeId: string) => {
-    const { data: sportTypeDetails, isLoading, error } = useGetSportTypeById(sportTypeId);
-    if (error) console.error(`Error fetching sport type ${sportTypeId}:`, error);
-    return { sportTypeDetails, isLoading };
-  };
 
-  const getPlayerCount = (activityId: string) => {
-    const { data: joinedUsers, isLoading, error } = useGetJoinedUsers(activityId);
-    if (error) console.error(`Error fetching joined users for ${activityId}:`, error);
-    return { joinedUsers, isLoading };
-  };
+ useEffect(() => {
+    if (dataFetchedRef.current && availableActivities.length === activities.length) {
+      return; // Skip fetching if data is already loaded
+    }
 
-  const processActivities = () => {
-    const enrichedActivities = availableActivities
-      .map(activity => {
-        try {
-          // Get venue data
-          let venueData;
-          if (typeof activity.venue === "string") {
-            const { venueDetails, isLoading } = getVenueDetails(activity.venue);
-            if (isLoading || !venueDetails) return null;
-            venueData = venueDetails;
-          } else if (
-            activity.venue &&
-            typeof activity.venue === "object" &&
-            "name" in activity.venue &&
-            "address" in activity.venue &&
-            "location" in activity.venue
-          ) {
-            venueData = activity.venue as unknown as IVenue;
-          } else {
-            console.warn("Invalid venue object for activity:", activity._id);
-            return null;
-          }
+    const fetchAllData = async () => {
+      const venueMap = new Map<string, IVenue>();
+      const sportTypeMap = new Map<string, ISportType>();
+      const playerCountMap = new Map<string, number>();
+      
+      const venueIds = new Set<string>();
+      const sportTypeIds = new Set<string>();
+      const activityIds = new Set<string>();
 
-          if (!venueData || !venueData.location) {
-            console.warn("Venue missing or invalid for activity:", activity._id);
-            return null;
-          }
-          
-          // Get sport type
-          let sportTypeData;
-          if (typeof activity.sportType === "string") {
-            const { sportTypeDetails, isLoading } = getSportTypeDetails(activity.sportType);
-            if (isLoading || !sportTypeDetails) return null;
-            sportTypeData = sportTypeDetails;
-          } else {
-            sportTypeData = activity.sportType as ISportType;
-          }
-
-          // Get player count
-          if (!activity._id) return null;
-          const { joinedUsers } = getPlayerCount(activity._id);
-          if (!joinedUsers) return null;
-          const playerCount = joinedUsers.length
-
-          return {
-            ...activity,
-            date: new Date(activity.date),
-            venueDetails: venueData,
-            sportTypeDetails: sportTypeData,
-            playerCount: playerCount
-          };
-        } catch (e) {
-          console.error(`Failed to process activity ${activity._id}:`, e);
-          return null;
+      availableActivities.forEach(activity => {
+        if (typeof activity.venue === "string") {
+          venueIds.add(activity.venue);
         }
-      })
-      .filter((a): a is ActivityVenue => a !== null);
+        
+        if (typeof activity.sportType === "string") {
+          sportTypeIds.add(activity.sportType);
+        }
+        
+        if (activity._id) {
+          activityIds.add(activity._id);
+        }
+      });
 
-    setActivities(enrichedActivities);
-  };
+      try {
+        const venuePromises = Array.from(venueIds).map(async id => {
+          try {
+            const venue = await venueService.getVenueById(id);
+            venueMap.set(id, venue);
+          } catch (error) {
+            console.error(`Error fetching venue ${id}:`, error);
+          }
+        });
 
-  processActivities();
+        const sportTypePromises = Array.from(sportTypeIds).map(async id => {
+          try {
+            const sportType = await sportTypeService.getSportTypeById(id);
+            sportTypeMap.set(id, sportType);
+          } catch (error) {
+            console.error(`Error fetching sport type ${id}:`, error);
+          }
+        });
 
-  navigator.geolocation.getCurrentPosition(
+        const playerCountPromises = Array.from(activityIds).map(async id => {
+          try {
+            const joinedUsers = await userActivityService.getJoinedUsers(id);
+            playerCountMap.set(id, joinedUsers.length);
+          } catch (error) {
+            console.error(`Error fetching joined users for ${id}:`, error);
+          }
+        });
+
+        // Wait for all fetches to complete
+        await Promise.all([
+          ...venuePromises,
+          ...sportTypePromises,
+          ...playerCountPromises
+        ]);
+
+        // Process all activities with fetched data
+        const processedActivities = availableActivities
+          .map(activity => {
+            try {
+              // Process venue
+              let venueData: IVenue | null = null;
+              if (typeof activity.venue === "string") {
+                venueData = venueMap.get(activity.venue) || null;
+                if (!venueData) return null;
+              } else if (
+                activity.venue &&
+                typeof activity.venue === "object" &&
+                "name" in activity.venue &&
+                "address" in activity.venue &&
+                "location" in activity.venue
+              ) {
+                venueData = activity.venue as unknown as IVenue;
+              } else {
+                return null;
+              }
+
+              // Process sport type
+              let sportTypeData: ISportType | null = null;
+              if (typeof activity.sportType === "string") {
+                sportTypeData = sportTypeMap.get(activity.sportType) || null;
+                if (!sportTypeData) return null;
+              } else {
+                sportTypeData = activity.sportType as ISportType;
+              }
+
+              // Get player count
+              if (!activity._id) return null;
+              const playerCount = playerCountMap.get(activity._id) || 0;
+
+              return {
+                ...activity,
+                date: new Date(activity.date),
+                venueDetails: venueData,
+                sportTypeDetails: sportTypeData,
+                playerCount: playerCount
+              };
+            } catch (e) {
+              console.error(`Failed to process activity ${activity._id}:`, e);
+              return null;
+            }
+          })
+          .filter((a): a is ActivityVenue => a !== null);
+
+        setActivities(processedActivities);
+        
+        // Mark data as fetched
+        dataFetchedRef.current = true;
+
+      } catch (error) {
+        console.error("Error in batch fetching data:", error);
+      }
+    };
+
+    fetchAllData();
+
+    // Get user location (this won't cause re-renders of the whole component)
+    navigator.geolocation.getCurrentPosition(
       (position) => {
         setUserLocation({
           latitude: position.coords.latitude,
@@ -132,7 +177,7 @@ useEffect(() => {
         console.warn("Unable to retrieve location:", error);
       }
     );
-  }, []);
+  }, [availableActivities]);
 
   // Filter activities based on radius
   // Filter activities based on radius AND search query

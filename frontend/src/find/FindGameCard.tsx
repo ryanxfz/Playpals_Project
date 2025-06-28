@@ -35,7 +35,6 @@ export default function FindGameCard({ game, onClick }: FindGameCardProps) {
     hour: "2-digit",
     minute: "2-digit",
   }) : "";
-  //const playerCount = `${game.currentPlayers || 0}/${game.maxPlayers || 0}`;
 
   return (
     <Card 
