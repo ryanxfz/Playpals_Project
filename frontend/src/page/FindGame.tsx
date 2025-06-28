@@ -42,6 +42,7 @@ export default function FindGames() {
     longitude: number;
   } | null>(null);
   const [selectedSportType, setSelectedSportType] = useState("");
+  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
 
   const dataFetchedRef = useRef(false);
 
@@ -232,14 +233,17 @@ export default function FindGames() {
   });
 
   const markers = filteredActivities.map((activity) => ({
+    id: activity._id,
     longitude: activity.venueDetails.location.longitude,
     latitude: activity.venueDetails.location.latitude,
     sport: activity.sportTypeDetails.sportName ?? "",
     label: activity.title,
     description: activity.description,
+    isSelected: activity._id === selectedActivityId,
   }));
 
-  const handleCardClick = (longitude: number, latitude: number) => {
+  const handleCardClick = (activityId: string, longitude: number, latitude: number) => {
+    setSelectedActivityId(activityId);
     setMapViewState((prevState) => ({
       ...prevState,
       longitude,
@@ -320,8 +324,10 @@ export default function FindGames() {
                       joinedPlayers: activity.playerCount.toString(),
                       maxPlayers: activity.maxPlayers.toString()
                     }}
+                    isSelected={activity._id === selectedActivityId}
                     onClick={() =>
                       handleCardClick(
+                        activity._id || "",
                         activity.venueDetails.location.longitude,
                         activity.venueDetails.location.latitude
                       )

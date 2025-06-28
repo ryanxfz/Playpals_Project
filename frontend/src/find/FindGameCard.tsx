@@ -18,9 +18,10 @@ interface Game {
 interface FindGameCardProps {
   game: Game;
   onClick: () => void;
+  isSelected?: boolean;
 }
 
-export default function FindGameCard({ game, onClick }: FindGameCardProps) {
+export default function FindGameCard({ game, onClick, isSelected = false }: FindGameCardProps) {
   const getSportColor = (sport: string) => {
     const colors: Record<string, string> = {
       Soccer: "bg-[var(--soccer)] text-white",
@@ -40,7 +41,7 @@ export default function FindGameCard({ game, onClick }: FindGameCardProps) {
 
   return (
     <Card 
-      className="h-full hover:shadow-md transition-shadow flex flex-col cursor-pointer" 
+      className={`h-full hover:shadow-md transition-shadow flex flex-col cursor-pointer`} 
       onClick={onClick}
     >
       <CardHeader className="pb-2">

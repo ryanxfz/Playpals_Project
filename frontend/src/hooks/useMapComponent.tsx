@@ -2,11 +2,13 @@ import { useState, useEffect, useMemo } from "react";
 import { useSportVenues } from "@/hooks/useGeocoding";
 
 export interface MarkerData {
+  id?: string;
   longitude: number;
   latitude: number;
   sport: string;
   label?: string;
   description?: string;
+  isSelected?: boolean;
 }
 
 export const useMapComponent = (

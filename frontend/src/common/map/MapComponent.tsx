@@ -4,6 +4,7 @@ import { useMapComponent, type MarkerData } from "@/hooks/useMapComponent";
 import { MapMarkers } from "@/common/map/MapMarkers";
 import { UserLocationPopupCard, MarkerPopupCard } from "@/common/map/PopupCard";
 import "./MapComponent.css";
+import { useEffect } from "react";
 
 interface MapComponentProps {
   width?: number | string;
@@ -58,6 +59,21 @@ export default function MapComponent({
     radius,
     userLocation
   );
+
+  useEffect(() => {
+    const selectedMarkerFromProps = markers.find(marker => marker.isSelected);
+      if (selectedMarkerFromProps) {
+        setSelectedMarker(selectedMarkerFromProps);
+        
+        // Center the map on the selected marker
+        setViewState(prevState => ({
+          ...prevState,
+          longitude: selectedMarkerFromProps.longitude,
+          latitude: selectedMarkerFromProps.latitude,
+          zoom: prevState.zoom || 15 // Keep current zoom or set to 15 if undefined
+        }));
+      }
+  }, [markers]);
 
   const formatCoordinates = (lat: number, lng: number) => {
     return `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
