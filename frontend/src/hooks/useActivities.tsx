@@ -8,6 +8,7 @@ import {
 import { sportTypeService } from "@/services/sporttype.service";
 import { useGetJoinedActivities } from "./useUserActivity";
 import { useGetAllUserActivities } from "./useUserActivity";
+import type { IUser } from "@/services/user.service";
 
 export const QUERY_KEYS = {
   sportTypes: ["sportTypes"],
@@ -95,19 +96,21 @@ export const useFindActivity = (userId?: string) => {
   const { data: allActivities = [] } = useActivities();
   const { data: joinedActivities = [] } = useGetJoinedActivities();
   const { data: hostedActivities = [] } = useActivitiesByHost(userId || "");
-  
+
   // Get all user activities to check player counts
   const { data: allUserActivities = [] } = useGetAllUserActivities();
-  
-  const joinedActivityIds = joinedActivities.map(userActivity => userActivity.activityId);
-  const hostedActivityIds = hostedActivities.map(activity => activity._id);
+
+  const joinedActivityIds = joinedActivities.map(
+    (userActivity) => userActivity.activityId
+  );
+  const hostedActivityIds = hostedActivities.map((activity) => activity._id);
 
   // Create a map of activity IDs to their joined player counts
   const playerCountMap = new Map<string, number>();
-  allActivities.forEach(activity => {
+  allActivities.forEach((activity) => {
     if (activity._id) {
       const joinedUsers = allUserActivities.filter(
-        userActivity => userActivity.activityId === activity._id
+        (userActivity) => userActivity.activityId === activity._id
       );
       playerCountMap.set(activity._id, joinedUsers.length);
     }
@@ -115,23 +118,23 @@ export const useFindActivity = (userId?: string) => {
 
   const now = new Date();
 
-  const availableActivities = allActivities.filter(activity => {
+  const availableActivities = allActivities.filter((activity) => {
     if (!activity._id) return false;
-    
+
     const activityDate = new Date(activity.date);
     const isUpcoming = activityDate > now && activity.status === "upcoming";
     const isNotJoined = !joinedActivityIds.includes(activity._id);
     const isNotHosted = !hostedActivityIds.includes(activity._id);
-    
+
     // Check if the activity still has available slots
     const playerCount = playerCountMap.get(activity._id) || 0;
     const hasAvailableSlots = playerCount < activity.maxPlayers;
-    
+
     return isUpcoming && isNotJoined && isNotHosted && hasAvailableSlots;
   });
 
-  availableActivities.sort((a, b) => 
-    new Date(a.date).getTime() - new Date(b.date).getTime()
+  availableActivities.sort(
+    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
   );
 
   return {
@@ -140,10 +143,9 @@ export const useFindActivity = (userId?: string) => {
     refetch: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.activities });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userActivities });
-    }
+    },
   };
 };
-
 
 export const useCreateGame = () => {
   const queryClient = useQueryClient();
@@ -166,7 +168,7 @@ export const useCreateGame = () => {
         date: Date;
         sportType: string;
         maxPlayers: number;
-        hostId: string;
+        hostId: IUser;
         status: "upcoming" | "completed" | "cancelled";
       };
       userId: string;
