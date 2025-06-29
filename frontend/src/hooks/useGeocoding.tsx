@@ -63,6 +63,7 @@ interface GeocodingResult {
 
 interface UseGeocodingReturn {
   geocodeAddress: (address: string) => Promise<GeocodingResult | null>;
+  reverseGeocode: (lat: number, lng: number) => Promise<GeocodingResult | null>;
   isGeocoding: boolean;
   geocodingError: string | null;
 }
@@ -295,8 +296,85 @@ export const useGeocoding = (): UseGeocodingReturn => {
     []
   );
 
+  const reverseGeocode = useCallback(
+    async (lat: number, lng: number): Promise<GeocodingResult | null> => {
+      setIsGeocoding(true);
+      setGeocodingError(null);
+      try {
+        const response = await fetch(
+          `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${
+            import.meta.env.VITE_MAPBOX_ACCESS_TOKEN
+          }&types=address,poi&language=en&country=DE&limit=1`
+        );
+
+        if (!response.ok) {
+          throw new Error(`Geocoding API error: ${response.status}`);
+        }
+        const data = await response.json();
+
+        if (data.features && data.features.length > 0) {
+          const result = data.features[0];
+
+          return {
+            latitude: lat,
+            longitude: lng,
+            display_name:
+              result.place_name || result.text || "Unknown location",
+            full_address: result.place_name,
+            place_name: result.text,
+          };
+        } else {
+          return await fallbackReverseGeocode(lat, lng);
+        }
+      } catch (error) {
+        console.error("Reverse geocoding error:", error);
+        return await fallbackReverseGeocode(lat, lng);
+      } finally {
+        setIsGeocoding(false);
+      }
+    },
+    []
+  );
+  const fallbackReverseGeocode = async (
+    lat: number,
+    lng: number
+  ): Promise<GeocodingResult | null> => {
+    try {
+      // OpenStreetMap Nominatim reverse geocoding
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=en`
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          `Nominatim reverse geocoding failed: ${response.status}`
+        );
+      }
+
+      const data = await response.json();
+
+      if (data && data.display_name) {
+        return {
+          latitude: lat,
+          longitude: lng,
+          display_name: data.display_name,
+          full_address: data.display_name,
+          place_name: data.name || data.display_name,
+        };
+      } else {
+        setGeocodingError("Address not found");
+        return null;
+      }
+    } catch (error) {
+      console.error("Fallback reverse geocoding error:", error);
+      setGeocodingError("Failed to get address");
+      return null;
+    }
+  };
+
   return {
     geocodeAddress,
+    reverseGeocode,
     isGeocoding,
     geocodingError,
   };

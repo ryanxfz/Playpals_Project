@@ -41,26 +41,29 @@ export default function ActivityDetailModal({
   onClose,
   activity,
 }: ActivityDetailModalProps) {
-  const { geocodeAddress, isGeocoding } = useGeocoding();
+  const { reverseGeocode, isGeocoding } = useGeocoding();
   const [fullAddress, setFullAddress] = useState<string>("");
 
   useEffect(() => {
     if (activity?.venueDetails?.location && isOpen) {
-      // Reverse geocoding to get full address
       const getAddress = async () => {
         try {
-          // Use the venue name as initial search query
-          const searchQuery =
-            activity.venueDetails?.name ||
-            `${activity.venueDetails?.location.latitude},${activity.venueDetails?.location.longitude}`;
+          const lat = activity.venueDetails?.location.latitude;
+          const lng = activity.venueDetails?.location.longitude;
 
-          const result = await geocodeAddress(searchQuery);
-          if (result) {
-            setFullAddress(
-              result.full_address || result.display_name || "Address not found"
-            );
+          if (lat && lng) {
+            const result = await reverseGeocode(lat, lng);
+            if (result) {
+              setFullAddress(
+                result.full_address ||
+                  result.display_name ||
+                  "Address not found"
+              );
+            } else {
+              setFullAddress("Address not available");
+            }
           } else {
-            setFullAddress("Address not available");
+            setFullAddress("Coordinates not available");
           }
         } catch (error) {
           console.error("Error getting address:", error);
@@ -70,7 +73,17 @@ export default function ActivityDetailModal({
 
       getAddress();
     }
-  }, [activity, isOpen, geocodeAddress]);
+  }, [activity, isOpen, reverseGeocode]);
+
+  const handleGetDirections = () => {
+    if (activity?.venueDetails?.location) {
+      const lat = activity.venueDetails.location.latitude;
+      const lng = activity.venueDetails.location.longitude;
+
+      const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+      window.open(googleMapsUrl, "_blank");
+    }
+  };
 
   if (!activity) return null;
 
@@ -89,7 +102,6 @@ export default function ActivityDetailModal({
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
       upcoming: "bg-blue-500 text-white",
-      ongoing: "bg-green-500 text-white",
       completed: "bg-gray-500 text-white",
       cancelled: "bg-red-500 text-white",
     };
@@ -114,7 +126,6 @@ export default function ActivityDetailModal({
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        {/* Close button in top right corner */}
         <button
           onClick={onClose}
           className="absolute right-4 top-4 rounded-sm opacity-70  transition-opacity hover:opacity-100 disabled:pointer-events-none z-10 cursor-pointer"
@@ -195,6 +206,7 @@ export default function ActivityDetailModal({
                     variant="outline"
                     size="sm"
                     className="mt-3 flex items-center gap-2 hover:bg-blue-50"
+                    onClick={handleGetDirections}
                   >
                     <Navigation className="w-4 h-4" />
                     Get Directions
@@ -231,8 +243,6 @@ export default function ActivityDetailModal({
             </div>
           </div>
         </div>
-
-        {/* REMOVED: Bottom directions button - moved to location section */}
       </DialogContent>
     </Dialog>
   );
