@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../constants";
+import type { IUser } from "./user.service";
 
 export type ActivityVenue =
   | string
@@ -16,7 +17,7 @@ export interface IActivity {
   sportType: string;
   venue: ActivityVenue;
   maxPlayers: number;
-  hostId: string;
+  hostId: IUser;
   status: "upcoming" | "completed" | "cancelled";
   createdAt?: Date;
   updatedAt?: Date;
