@@ -42,21 +42,23 @@ export default function FindGames() {
     longitude: number;
   } | null>(null);
   const [selectedSportType, setSelectedSportType] = useState("");
-  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
+  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(
+    null
+  );
 
   const dataFetchedRef = useRef(false);
 
   const queryClient = useQueryClient();
 
   useEffect(() => {
-      updatePastActivitiesStatus()
-        .then(count => {
-          if (count > 0) {
-            queryClient.invalidateQueries({ queryKey: ['activities'] });
-          }
-        })
-        .catch(error => console.error("Failed to update activities:", error));
-    }, []);
+    updatePastActivitiesStatus()
+      .then((count) => {
+        if (count > 0) {
+          queryClient.invalidateQueries({ queryKey: ["activities"] });
+        }
+      })
+      .catch((error) => console.error("Failed to update activities:", error));
+  }, []);
 
   useEffect(() => {
     if (
@@ -242,7 +244,11 @@ export default function FindGames() {
     isSelected: activity._id === selectedActivityId,
   }));
 
-  const handleCardClick = (activityId: string, longitude: number, latitude: number) => {
+  const handleCardClick = (
+    activityId: string,
+    longitude: number,
+    latitude: number
+  ) => {
     setSelectedActivityId(activityId);
     setMapViewState((prevState) => ({
       ...prevState,
@@ -312,18 +318,7 @@ export default function FindGames() {
                 {filteredActivities.map((activity) => (
                   <FindGameCard
                     key={activity._id}
-                    game={{
-                      id: activity._id,
-                      title: activity.title,
-                      description: activity.description || "",
-                      sport: activity.sportTypeDetails.sportName || "Unknown",
-                      status: activity.status || "Active",
-                      date: activity.date.toISOString(),
-                      time: activity.date.toISOString(),
-                      location: activity.venueDetails.name,
-                      joinedPlayers: activity.playerCount.toString(),
-                      maxPlayers: activity.maxPlayers.toString()
-                    }}
+                    game={activity}
                     isSelected={activity._id === selectedActivityId}
                     onClick={() =>
                       handleCardClick(
