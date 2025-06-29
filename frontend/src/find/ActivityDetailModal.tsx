@@ -22,6 +22,7 @@ import type { IActivity } from "@/services/activity.service";
 import type { IVenue } from "@/services/venue.service";
 import type { ISportType } from "@/services/sporttype.service";
 import { Button } from "@/components/ui/button";
+import { getSportColor, getStatusColor } from "@/constants";
 
 interface ActivityVenue extends IActivity {
   venueDetails?: IVenue;
@@ -86,27 +87,6 @@ export default function ActivityDetailModal({
   };
 
   if (!activity) return null;
-
-  const getSportColor = (sport: string) => {
-    const colors: Record<string, string> = {
-      Soccer: "bg-[var(--soccer)] text-white",
-      Tennis: "bg-[var(--tennis)] text-white",
-      Basketball: "bg-[var(--basketball)] text-white",
-      "Table tennis": "bg-green-500 text-white",
-      Running: "bg-blue-500 text-white",
-      Badminton: "bg-gray-500 text-white",
-    };
-    return colors[sport] || "bg-gray-500 text-white";
-  };
-
-  const getStatusColor = (status: string) => {
-    const colors: Record<string, string> = {
-      upcoming: "bg-blue-500 text-white",
-      completed: "bg-gray-500 text-white",
-      cancelled: "bg-red-500 text-white",
-    };
-    return colors[status] || "bg-gray-500 text-white";
-  };
 
   const formattedDate = activity.date
     ? new Date(activity.date).toLocaleDateString("en-US", {

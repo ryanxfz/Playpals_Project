@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, Clock, MapPin, Users } from "lucide-react";
+import { getSportColor, getStatusColor } from "@/constants";
 
 interface Game {
   id: string | undefined;
@@ -18,27 +19,6 @@ interface GameCardProps {
 }
 
 export default function GameCard({ game }: GameCardProps) {
-  const getStatusVariant = (status: string) => {
-    type StatusVariant = "secondary" | "default" | "destructive";
-    const variants: Record<string, StatusVariant> = {
-      Completed: "secondary",
-      Upcoming: "default",
-      Cancelled: "destructive",
-      Active: "default",
-    };
-    return variants[status] || "secondary";
-  };
-
-  const getSportColor = (sport: string) => {
-    const colors: Record<string, string> = {
-      Soccer: "bg-[var(--soccer)] text-white",
-      Tennis: "bg-[var(--tennis)] text-white",
-      Basketball: "bg-[var(--basketball)] text-white",
-      Running: "bg-blue-500 text-white",
-    };
-    return colors[sport] || "bg-gray-500 text-white";
-  };
-
   return (
     <Card className="h-full hover:shadow-md transition-shadow flex flex-col">
       <CardHeader className="pb-2">
@@ -48,7 +28,7 @@ export default function GameCard({ game }: GameCardProps) {
               <Badge variant="default" className={getSportColor(game.sport)}>
                 {game.sport}
               </Badge>
-              <Badge variant={getStatusVariant(game.status)}>
+              <Badge variant="default" className={getStatusColor(game.status)}>
                 {game.status}
               </Badge>
             </div>

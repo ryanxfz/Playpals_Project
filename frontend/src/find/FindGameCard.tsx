@@ -10,6 +10,7 @@ import {
 import { Calendar, Clock, MapPin, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ActivityDetailModal from "./ActivityDetailModal";
+import { getSportColor } from "@/constants";
 import type { IActivity } from "@/services/activity.service";
 import type { IVenue } from "@/services/venue.service";
 import type { ISportType } from "@/services/sporttype.service";
@@ -27,16 +28,6 @@ interface FindGameCardProps {
 
 export default function FindGameCard({ game, onClick }: FindGameCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const getSportColor = (sport: string) => {
-    const colors: Record<string, string> = {
-      Soccer: "bg-[var(--soccer)] text-white",
-      Tennis: "bg-[var(--tennis)] text-white",
-      Basketball: "bg-[var(--basketball)] text-white",
-      Running: "bg-blue-500 text-white",
-      Badminton: "bg-gray-500 text-white",
-    };
-    return colors[sport] || "bg-gray-500 text-white";
-  };
 
   const formattedDate = game.date
     ? new Date(game.date).toLocaleDateString("en-US", {
