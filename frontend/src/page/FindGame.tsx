@@ -50,6 +50,11 @@ export default function FindGames() {
 
   const filteredActivities = useMemo(() => {
     return activities.filter((activity) => {
+      // Filter out full activities (where player count equals max players)
+      if (activity.playerCount >= activity.maxPlayers) {
+        return false;
+      }
+      
       if (selectedSportType && selectedSportType !== "all") {
         if (activity.sportTypeDetails._id !== selectedSportType) {
           return false;

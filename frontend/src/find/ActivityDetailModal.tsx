@@ -24,6 +24,7 @@ import type { ISportType } from "@/services/sporttype.service";
 import { Button } from "@/components/ui/button";
 import { getSportColor, getStatusColor } from "@/constants";
 import type { ActivityHost } from "@/services/activity.service";
+import { useGetJoinedUsers } from "@/hooks/useUserActivity";
 
 function isHostObject(host: ActivityHost): host is { _id: string; name: string; email: string } {
   return typeof host === "object" && host !== null && "_id" in host;
@@ -49,6 +50,7 @@ export default function ActivityDetailModal({
 }: ActivityDetailModalProps) {
   const { reverseGeocode, isGeocoding } = useGeocoding();
   const [fullAddress, setFullAddress] = useState<string>("");
+  const { data: joinedUsers } = useGetJoinedUsers(activity?._id);
 
   useEffect(() => {
     if (activity?.venueDetails?.location && isOpen) {
@@ -211,7 +213,7 @@ export default function ActivityDetailModal({
                 <Users className="w-5 h-5 text-purple-500" />
                 <div>
                   <p className="font-medium">
-                    {activity.playerCount || 0} / {activity.maxPlayers || 0}
+                    {joinedUsers?.length || 0} / {activity.maxPlayers || 0}
                   </p>
                   <p className="text-sm text-gray-600">Players joined</p>
                 </div>

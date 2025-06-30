@@ -14,6 +14,7 @@ import { getSportColor } from "@/constants";
 import type { IActivity } from "@/services/activity.service";
 import type { IVenue } from "@/services/venue.service";
 import type { ISportType } from "@/services/sporttype.service";
+import { useGetJoinedUsers } from "@/hooks/useUserActivity";
 
 interface ActivityVenue extends IActivity {
   venueDetails?: IVenue;
@@ -29,6 +30,7 @@ interface FindGameCardProps {
 
 export default function FindGameCard({ game, onClick, onJoin }: FindGameCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { data: joinedUsers } = useGetJoinedUsers(game._id);
 
   const formattedDate = game.date
     ? new Date(game.date).toLocaleDateString("en-US", {
@@ -100,7 +102,7 @@ export default function FindGameCard({ game, onClick, onJoin }: FindGameCardProp
             <div className="flex items-center gap-2">
               <Users className="w-3 h-3" />
               <span>
-                {game.playerCount || "0"} / {game.maxPlayers || "0"} players
+                {joinedUsers?.length || 0} / {game.maxPlayers || 0} players
                 joined{" "}
               </span>
             </div>
