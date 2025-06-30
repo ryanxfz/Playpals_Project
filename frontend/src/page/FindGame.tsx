@@ -262,10 +262,10 @@ const handleJoin = (e: React.MouseEvent, activityId: string) => {
   e.stopPropagation();
   if (!user?._id || !activityId) return;
 
-  // Optimistic update - immediately update the UI
-  setActivities(prevActivities => 
-    prevActivities.map(activity => 
-      activity._id === activityId 
+  // Optimistic update: increment player count
+  setActivities(prevActivities =>
+    prevActivities.map(activity =>
+      activity._id === activityId
         ? { ...activity, playerCount: activity.playerCount + 1 }
         : activity
     )
@@ -278,19 +278,12 @@ const handleJoin = (e: React.MouseEvent, activityId: string) => {
     },
     {
       onSuccess: () => {
+        // Remove the joined activity from the list immediately
+        setActivities(prevActivities =>
+          prevActivities.filter(activity => activity._id !== activityId)
+        );
         // Optionally refetch to ensure data consistency
         refetch();
-      },
-      onError: (error) => {
-        // Revert the optimistic update on error
-        setActivities(prevActivities => 
-          prevActivities.map(activity => 
-            activity._id === activityId 
-              ? { ...activity, playerCount: activity.playerCount - 1 }
-              : activity
-          )
-        );
-        console.error('Failed to join activity:', error);
       }
     }
   );
