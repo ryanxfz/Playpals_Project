@@ -76,7 +76,7 @@ export const useJoinActivity = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (
-      userActivityData: Omit<IUserActivity, "_id" | "createdAt" | "updatedAt">
+      userActivityData: Omit<IUserActivity, "_id" | "createdAt" | "updatedAt" | "joinedAt">
     ) => userActivityService.joinActivity(userActivityData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userActivities });

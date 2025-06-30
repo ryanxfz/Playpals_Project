@@ -17,6 +17,7 @@ import { userActivityService } from "@/services/useractivity.service";
 import { SportTypeSelector } from "@/common/filter/SportTypeSelector";
 import { updatePastActivitiesStatus } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
+import { useJoinActivity } from "@/hooks/useActivities";
 
 interface ActivityVenue extends IActivity {
   venueDetails: IVenue;
@@ -26,8 +27,9 @@ interface ActivityVenue extends IActivity {
 
 export default function FindGames() {
   const auth = useAuth();
+  const joinActivityMutation = useJoinActivity();
   const { user } = auth;
-  const { data: availableActivities = [] } = useFindActivity(user?._id);
+  const { data: availableActivities = [], refetch } = useFindActivity(user?._id);
 
   const [activities, setActivities] = useState<ActivityVenue[]>([]);
   const [mapViewState, setMapViewState] = useState({
@@ -67,7 +69,6 @@ export default function FindGames() {
     ) {
       return; // Skip fetching if data is already loaded
     }
-
     const fetchAllData = async () => {
       const venueMap = new Map<string, IVenue>();
       const sportTypeMap = new Map<string, ISportType>();
@@ -257,6 +258,36 @@ export default function FindGames() {
     }));
   };
 
+const handleJoin = (e: React.MouseEvent, activityId: string) => {
+  e.stopPropagation();
+  if (!user?._id || !activityId) return;
+  // Optimistic update - immediately update the UI
+  setActivities(prevActivities => 
+    prevActivities.map(activity => 
+      activity._id === activityId 
+        ? { ...activity, playerCount: activity.playerCount + 1 }
+        : activity
+    )
+  );
+
+  joinActivityMutation.mutate(
+    {
+      userId: user._id,
+      activityId: activityId,
+    },
+    {
+      onSuccess: () => {
+        // Remove the joined activity from the list immediately
+        setActivities(prevActivities =>
+          prevActivities.filter(activity => activity._id !== activityId)
+        );
+        // Optionally refetch to ensure data consistency
+        refetch();
+      }
+    }
+  );
+};
+
   return (
     <ProtectedPageWrapper>
       <div className="flex flex-col gap-4">
@@ -327,6 +358,7 @@ export default function FindGames() {
                         activity.venueDetails.location.latitude
                       )
                     }
+                    onJoin={(e) => handleJoin(e, activity._id!)}
                   />
                 ))}
               </div>

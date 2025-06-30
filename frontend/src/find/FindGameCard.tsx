@@ -23,10 +23,11 @@ interface ActivityVenue extends IActivity {
 interface FindGameCardProps {
   game: ActivityVenue;
   onClick: () => void;
+  onJoin: (e: React.MouseEvent) => void;
   isSelected?: boolean;
 }
 
-export default function FindGameCard({ game, onClick }: FindGameCardProps) {
+export default function FindGameCard({ game, onClick, onJoin }: FindGameCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const formattedDate = game.date
@@ -118,6 +119,7 @@ export default function FindGameCard({ game, onClick }: FindGameCardProps) {
               variant="default"
               size="sm"
               className="bg-indigo-600 hover:bg-indigo-700"
+              onClick={onJoin}
             >
               Join
             </Button>
