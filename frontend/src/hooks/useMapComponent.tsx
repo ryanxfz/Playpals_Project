@@ -21,10 +21,6 @@ export const useMapComponent = (
     latitude: number;
     longitude: number;
   },
-  hostedVenueLocations?: Array<{ // Add this parameter if needed
-    latitude: number;
-    longitude: number;
-  }>
 ) => {
   const [viewState, setViewState] = useState({
     longitude,
