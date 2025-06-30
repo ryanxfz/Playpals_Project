@@ -11,9 +11,40 @@ import { calculateDistance } from "@/lib/utils";
 import { SportTypeSelector } from "@/common/filter/SportTypeSelector";
 import { updatePastActivitiesStatus } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
-import { useJoinActivity } from "@/hooks/useUserActivity";
+import { useJoinActivity, useGetJoinedUsers } from "@/hooks/useUserActivity";
 import { useEnrichedActivities } from "@/hooks/useEnrichedActivities";
 import { useUserLocation } from "@/hooks/useUserLocation";
+import type { ActivityVenue } from "@/hooks/useEnrichedActivities";
+
+// Component to filter individual activity based on real-time player count
+function ActivityWithRealTimeFilter({
+  activity,
+  isSelected,
+  onCardClick,
+  onJoin,
+}: {
+  activity: ActivityVenue;
+  isSelected: boolean;
+  onCardClick: () => void;
+  onJoin: (e: React.MouseEvent) => void;
+}) {
+  const { data: joinedUsers } = useGetJoinedUsers(activity._id);
+  const currentPlayerCount = joinedUsers?.length || 0;
+
+  // Don't render if activity is full
+  if (currentPlayerCount >= activity.maxPlayers) {
+    return null;
+  }
+
+  return (
+    <FindGameCard
+      game={activity}
+      isSelected={isSelected}
+      onClick={onCardClick}
+      onJoin={onJoin}
+    />
+  );
+}
 
 export default function FindGames() {
   const auth = useAuth();
@@ -50,11 +81,6 @@ export default function FindGames() {
 
   const filteredActivities = useMemo(() => {
     return activities.filter((activity) => {
-      // Filter out full activities (where player count equals max players)
-      if (activity.playerCount >= activity.maxPlayers) {
-        return false;
-      }
-      
       if (selectedSportType && selectedSportType !== "all") {
         if (activity.sportTypeDetails._id !== selectedSportType) {
           return false;
@@ -187,11 +213,11 @@ export default function FindGames() {
             <ScrollArea style={{ maxHeight: "calc(100vh - 250px)" }}>
               <div className="flex flex-col gap-4 pr-4">
                 {filteredActivities.map((activity) => (
-                  <FindGameCard
+                  <ActivityWithRealTimeFilter
                     key={activity._id}
-                    game={activity}
+                    activity={activity}
                     isSelected={activity._id === selectedActivityId}
-                    onClick={() =>
+                    onCardClick={() =>
                       handleCardClick(
                         activity._id || "",
                         activity.venueDetails.location.longitude,
