@@ -16,6 +16,7 @@ interface VenueData {
   label?: string;
   description?: string;
   source?: string;
+  hasHostedEvent?: boolean;
 }
 
 interface MapMarkersProps {
@@ -65,7 +66,9 @@ export const MapMarkers = ({
               className={`
                 w-5 h-5 rounded-full border shadow-sm cursor-pointer opacity-80 bg-center bg-no-repeat
                 ${
-                  venue.source === "mapbox"
+                  venue.hasHostedEvent
+                    ? "bg-purple-200 border-purple-500" // Purple for venues where you've hosted
+                    : venue.source === "mapbox"
                     ? "bg-blue-200 border-blue-500"
                     : "bg-green-200 border-green-500"
                 }

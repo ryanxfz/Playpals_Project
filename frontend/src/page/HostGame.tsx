@@ -91,6 +91,42 @@ export default function HostGame() {
       }
     | undefined
   >(undefined);
+  
+  const [hostedVenueLocations, setHostedVenueLocations] = useState<Array<{
+    latitude: number;
+    longitude: number;
+  }>>([]);
+
+  useEffect(() => {
+    if (hostedActivities.length > 0) {
+      const locations = hostedActivities
+        .map(activity => {
+          // Extract venue location from hosted activities
+          let venue = activity.venue;
+          if (
+            venue &&
+            typeof venue === 'object' &&
+            'location' in venue &&
+            typeof venue.location === 'object' &&
+            venue.location !== null &&
+            'latitude' in venue.location &&
+            'longitude' in venue.location
+          ) {
+            const location = venue.location as { latitude: number; longitude: number };
+            return {
+              latitude: location.latitude,
+              longitude: location.longitude,
+            };
+          }
+          return null;
+        })
+        .filter(
+          (loc): loc is { latitude: number; longitude: number } => loc !== null
+        );
+      
+      setHostedVenueLocations(locations);
+    }
+  }, [hostedActivities]);
 
   useEffect(() => {
     // Get user's location
@@ -137,6 +173,7 @@ export default function HostGame() {
                     onChooseLocation={handleChooseLocation}
                     radius={radius}
                     userLocation={userLocation}
+                    hostedVenueLocations={hostedVenueLocations}
                   />
                 </CardContent>
               </Card>

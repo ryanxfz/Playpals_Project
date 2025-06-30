@@ -25,6 +25,7 @@ interface MapComponentProps {
     latitude: number;
     longitude: number;
   }) => void;
+  hostedVenueLocations?: Array<{ latitude: number; longitude: number }>;
 }
 
 export default function MapComponent({
@@ -38,6 +39,7 @@ export default function MapComponent({
   showSportVenues = false,
   radius = 5,
   userLocation,
+  hostedVenueLocations = [],
   onChooseLocation,
 }: MapComponentProps) {
   const {
@@ -59,6 +61,22 @@ export default function MapComponent({
     radius,
     userLocation
   );
+
+  const checkIfVenueHasHostedEvent = (venueLat: number, venueLng: number) => {
+    return hostedVenueLocations.some(location => {
+      const distance = Math.sqrt(
+        Math.pow(location.latitude - venueLat, 2) + 
+        Math.pow(location.longitude - venueLng, 2)
+      );
+      return distance < 0.001; // Small tolerance for coordinate matching
+    });
+  };
+
+  // Update venues with hosted event information
+  const venuesWithHostedInfo = venues?.map(venue => ({
+    ...venue,
+    hasHostedEvent: checkIfVenueHasHostedEvent(venue.latitude, venue.longitude)
+  })) || [];
 
   useEffect(() => {
     const selectedMarkerFromProps = markers.find(marker => marker.isSelected);
@@ -101,7 +119,7 @@ export default function MapComponent({
       >
         <MapMarkers
           markers={markers}
-          venues={venues || []}
+          venues={venuesWithHostedInfo}
           showSportVenues={showSportVenues}
           onMarkerClick={handleMarkerClick}
         />
