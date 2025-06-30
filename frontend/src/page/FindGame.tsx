@@ -261,11 +261,10 @@ export default function FindGames() {
 const handleJoin = (e: React.MouseEvent, activityId: string) => {
   e.stopPropagation();
   if (!user?._id || !activityId) return;
-
-  // Optimistic update: increment player count
-  setActivities(prevActivities =>
-    prevActivities.map(activity =>
-      activity._id === activityId
+  // Optimistic update - immediately update the UI
+  setActivities(prevActivities => 
+    prevActivities.map(activity => 
+      activity._id === activityId 
         ? { ...activity, playerCount: activity.playerCount + 1 }
         : activity
     )
