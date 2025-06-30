@@ -58,7 +58,7 @@ export default function FindGames() {
     zoom: 13,
   });
   const [searchQuery, setSearchQuery] = useState("");
-  const [radius, setRadius] = useState(5);
+  const [radius, setRadius] = useState(2);
   const [selectedSportType, setSelectedSportType] = useState("");
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(
     null

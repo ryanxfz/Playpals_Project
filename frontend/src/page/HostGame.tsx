@@ -46,7 +46,7 @@ export default function HostGame() {
     navigate(`${routes.profile.path}?tab=hosted`);
   };
 
-  const [radius, setRadius] = useState(5);
+  const [radius, setRadius] = useState(2);
   const [userLocation, setUserLocation] = useState<
     | {
         latitude: number;
