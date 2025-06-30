@@ -94,10 +94,8 @@ export const useJoinActivity = () => {
 export const useFindActivity = (userId?: string) => {
   const queryClient = useQueryClient();
   const { data: allActivities = [] } = useActivities();
-  const { data: joinedActivities = [] } = useGetJoinedActivities();
+  const { data: joinedActivities = [] } = useGetJoinedActivities(userId);
   const { data: hostedActivities = [] } = useActivitiesByHost(userId || "");
-
-  // Get all user activities to check player counts
   const { data: allUserActivities = [] } = useGetAllUserActivities();
 
   const joinedActivityIds = joinedActivities.map(
@@ -133,16 +131,23 @@ export const useFindActivity = (userId?: string) => {
     return isUpcoming && isNotJoined && isNotHosted && hasAvailableSlots;
   });
 
-  availableActivities.sort(
+  // Add player count to each activity
+  const activitiesWithPlayerCount = availableActivities.map(activity => ({
+    ...activity,
+    playerCount: playerCountMap.get(activity._id!) || 0
+  }));
+
+  activitiesWithPlayerCount.sort(
     (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
   );
 
   return {
-    data: availableActivities,
+    data: activitiesWithPlayerCount,
     isLoading: false,
     refetch: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.activities });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userActivities });
+      queryClient.invalidateQueries({ queryKey: ['userActivities'] });
+      queryClient.invalidateQueries({ queryKey: ['userActivities', 'user', userId] });
     },
   };
 };
