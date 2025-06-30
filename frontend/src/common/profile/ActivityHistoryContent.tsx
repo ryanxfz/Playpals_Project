@@ -1,13 +1,13 @@
-import type { IUserActivity } from "@/services/useractivity.service";
+import type { IPopulatedUserActivity } from "@/services/useractivity.service";
 import type { IActivity } from "@/services/activity.service";
 import GameCard from "../host/GameCard";
 
 interface ActivityHistoryContentProps {
-  activities: IUserActivity[] | IActivity[] | undefined;
+  activities: IPopulatedUserActivity[] | IActivity[] | undefined;
 }
 
 const extractActivityData = (
-  activity: IUserActivity | IActivity
+  activity: IPopulatedUserActivity | IActivity
 ): IActivity | null => {
   if ("title" in activity && "sportType" in activity && "date" in activity) {
     return activity as IActivity;
@@ -25,7 +25,7 @@ const extractActivityData = (
 };
 
 const generateKey = (
-  activity: IUserActivity | IActivity,
+  activity: IPopulatedUserActivity | IActivity,
   index: number
 ): string => {
   const activityData = extractActivityData(activity);
@@ -45,15 +45,12 @@ const generateKey = (
 const ActivityCard = ({
   activity,
 }: {
-  activity: IUserActivity | IActivity;
+  activity: IPopulatedUserActivity | IActivity;
 }) => {
   const activityData = extractActivityData(activity);
 
   if (!activityData) {
-    return (
-      <div className="p-4 text-center text-muted-foreground">
-      </div>
-    );
+    return <div className="p-4 text-center text-muted-foreground"></div>;
   }
 
   return <GameCard game={activityData} />;

@@ -21,7 +21,7 @@ export default function HostGame() {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const { data: hostedActivities = [] } = useActivitiesByHost(user?._id || "");
+  const { data: hostedActivities = [] } = useActivitiesByHost(user?._id);
   console.log(hostedActivities);
 
   const upcomingGames = hostedActivities

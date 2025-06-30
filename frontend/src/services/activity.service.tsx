@@ -5,19 +5,39 @@ export type ActivityVenue =
   | string
   | {
       _id: string;
-      [key: string]: unknown;
+      name: string;
+      address: string;
+      location?: {
+        latitude: number;
+        longitude: number;
+      };
+    };
+
+export type ActivitySportType =
+  | string
+  | {
+      _id: string;
+      sportName: string;
+    };
+
+export type ActivityHost =
+  | string
+  | {
+      _id: string;
+      name: string;
+      email: string;
     };
 
 // Activity interfaces
 export interface IActivity {
-  _id?: string;
+  _id: string;
   title: string;
   description: string;
   date: Date;
-  sportType: string;
+  sportType: ActivitySportType;
   venue: ActivityVenue;
   maxPlayers: number;
-  hostId: IUser;
+  hostId: ActivityHost;
   status: "upcoming" | "completed" | "cancelled";
   createdAt?: Date;
   updatedAt?: Date;

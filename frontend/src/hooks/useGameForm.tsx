@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { useCurrentUser } from "@/hooks/useUser";
 import { useSportTypes, useCreateGame } from "@/hooks/useActivities";
 import { useGeocoding } from "@/hooks/useGeocoding";
-import type { IUser } from "@/services/user.service";
 
 const gameSchema = z.object({
   title: z
@@ -144,13 +143,6 @@ export const useGameForm = () => {
     const [hours, minutes] = data.time.split(":");
     dateTime.setHours(parseInt(hours), parseInt(minutes));
 
-    // Create the IUser object from currentUser
-    const hostUser: IUser = {
-      _id: currentUser._id,
-      name: currentUser.name,
-      email: currentUser.email,
-    };
-
     const gameData = {
       venue: {
         name: data.location,
@@ -166,7 +158,7 @@ export const useGameForm = () => {
         date: dateTime,
         sportType: data.sport,
         maxPlayers: data.maxPlayers,
-        hostId: hostUser,
+        hostId: currentUser._id,
         status: "upcoming" as const,
       },
       userId: currentUser._id,

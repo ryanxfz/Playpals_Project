@@ -10,13 +10,13 @@ import { Dialog } from "@/components/ui/dialog";
 import { useState } from "react";
 import type { IUser } from "@/services/auth.service";
 import { Loader, NotAuthenticated } from "@/page/Profile";
-import type { IUserActivity } from "@/services/useractivity.service";
+import type { IPopulatedUserActivity } from "@/services/useractivity.service";
 import type { IActivity } from "@/services/activity.service";
 interface ProfileCardProps {
     user: IUser | null;
     isAuthenticated: boolean;
     isLoading: boolean;
-    joinedActivities: IUserActivity[] | undefined;
+    joinedActivities: IPopulatedUserActivity[] | undefined;
     hostedActivities: IActivity[] | undefined;
 }
 

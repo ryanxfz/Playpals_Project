@@ -1,4 +1,10 @@
 import { API_BASE_URL } from "../constants";
+import type { IActivity } from "./activity.service";
+
+export interface IPopulatedUserActivity
+  extends Omit<IUserActivity, "activityId"> {
+  activityId: IActivity;
+}
 
 export interface IUserActivity {
   _id?: string;
@@ -34,14 +40,14 @@ export const userActivityService = {
   },
 
   // Get activities joined by user
-  async getJoinedActivities(userId: string): Promise<IUserActivity[]> {
+  async getJoinedActivities(userId: string): Promise<IPopulatedUserActivity[]> {
     const response = await fetch(`${API_BASE_URL}/useractivity/user/${userId}`);
     if (!response.ok) throw new Error("Failed to fetch joined activities");
     return response.json();
   },
 
   // Get users joined in activity
-  async getJoinedUsers(activityId: string): Promise<IUserActivity[]> {
+  async getJoinedUsers(activityId: string): Promise<IPopulatedUserActivity[]> {
     const response = await fetch(
       `${API_BASE_URL}/useractivity/activity/${activityId}`
     );

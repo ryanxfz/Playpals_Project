@@ -8,7 +8,6 @@ import {
 import { sportTypeService } from "@/services/sporttype.service";
 import { useGetJoinedActivities } from "./useUserActivity";
 import { useGetAllUserActivities } from "./useUserActivity";
-import type { IUser } from "@/services/user.service";
 
 export const QUERY_KEYS = {
   sportTypes: ["sportTypes"],
@@ -34,10 +33,10 @@ export const useActivities = () => {
   });
 };
 
-export const useActivitiesByHost = (hostId: string) => {
+export const useActivitiesByHost = (hostId?: string) => {
   return useQuery({
     queryKey: [...QUERY_KEYS.activities, "host", hostId],
-    queryFn: () => activityService.getActivitiesByHost(hostId),
+    queryFn: () => activityService.getActivitiesByHost(hostId!),
     enabled: !!hostId,
     staleTime: 5 * 60 * 1000,
   });
@@ -76,7 +75,10 @@ export const useJoinActivity = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (
-      userActivityData: Omit<IUserActivity, "_id" | "createdAt" | "updatedAt" | "joinedAt">
+      userActivityData: Omit<
+        IUserActivity,
+        "_id" | "createdAt" | "updatedAt" | "joinedAt"
+      >
     ) => userActivityService.joinActivity(userActivityData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userActivities });
@@ -95,11 +97,13 @@ export const useFindActivity = (userId?: string) => {
   const queryClient = useQueryClient();
   const { data: allActivities = [] } = useActivities();
   const { data: joinedActivities = [] } = useGetJoinedActivities(userId);
-  const { data: hostedActivities = [] } = useActivitiesByHost(userId || "");
+  const { data: hostedActivities = [] } = useActivitiesByHost(userId);
   const { data: allUserActivities = [] } = useGetAllUserActivities();
 
-  const joinedActivityIds = joinedActivities.map(
-    (userActivity) => userActivity.activityId
+  const joinedActivityIds = joinedActivities.map((userActivity) =>
+    typeof userActivity.activityId === "object"
+      ? userActivity.activityId._id
+      : userActivity.activityId
   );
   const hostedActivityIds = hostedActivities.map((activity) => activity._id);
 
@@ -132,9 +136,9 @@ export const useFindActivity = (userId?: string) => {
   });
 
   // Add player count to each activity
-  const activitiesWithPlayerCount = availableActivities.map(activity => ({
+  const activitiesWithPlayerCount = availableActivities.map((activity) => ({
     ...activity,
-    playerCount: playerCountMap.get(activity._id!) || 0
+    playerCount: playerCountMap.get(activity._id!) || 0,
   }));
 
   activitiesWithPlayerCount.sort(
@@ -146,8 +150,10 @@ export const useFindActivity = (userId?: string) => {
     isLoading: false,
     refetch: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.activities });
-      queryClient.invalidateQueries({ queryKey: ['userActivities'] });
-      queryClient.invalidateQueries({ queryKey: ['userActivities', 'user', userId] });
+      queryClient.invalidateQueries({ queryKey: ["userActivities"] });
+      queryClient.invalidateQueries({
+        queryKey: ["userActivities", "user", userId],
+      });
     },
   };
 };
@@ -173,7 +179,7 @@ export const useCreateGame = () => {
         date: Date;
         sportType: string;
         maxPlayers: number;
-        hostId: IUser;
+        hostId: string;
         status: "upcoming" | "completed" | "cancelled";
       };
       userId: string;

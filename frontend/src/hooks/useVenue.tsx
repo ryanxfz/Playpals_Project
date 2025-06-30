@@ -19,10 +19,10 @@ export const useVenues = () => {
 /**
  * Hook to fetch a venue by ID
  */
-export const useVenueById = (id: string) => {
+export const useVenueById = (id?: string) => {
   return useQuery({
     queryKey: [...QUERY_KEYS.venues, id],
-    queryFn: () => venueService.getVenueById(id),
+    queryFn: () => venueService.getVenueById(id!),
     enabled: !!id,
     staleTime: 5 * 60 * 1000,
   });

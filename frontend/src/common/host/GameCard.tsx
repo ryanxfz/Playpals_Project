@@ -2,14 +2,17 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, Clock, MapPin, Users } from "lucide-react";
 import { getSportColor, getStatusColor } from "@/constants";
-import type { IActivity } from "@/services/activity.service";
+import type { IActivity, ActivityVenue, ActivitySportType } from "@/services/activity.service";
 import { useGetSportTypeById } from "@/hooks/useSportType";
 import { useVenueById } from "@/hooks/useVenue";
 import { useGetJoinedUsers } from "@/hooks/useUserActivity";
-import type { ActivityVenue } from "@/services/activity.service";
 
-function isVenueObject(venue: ActivityVenue): venue is { _id: string } {
+function isVenueObject(venue: ActivityVenue): venue is { _id: string; name: string; address: string; location?: { latitude: number; longitude: number } } {
   return typeof venue === "object" && venue !== null && "_id" in venue;
+}
+
+function isSportTypeObject(sportType: ActivitySportType): sportType is { _id: string; sportName: string } {
+  return typeof sportType === "object" && sportType !== null && "_id" in sportType;
 }
 
 interface GameCardProps {
@@ -17,9 +20,12 @@ interface GameCardProps {
 }
 
 export default function GameCard({ game }: GameCardProps) {
-  const { data: sportType } = useGetSportTypeById(game.sportType);
+  // Handle both populated and non-populated sportType
+  const sportTypeId = isSportTypeObject(game.sportType) ? game.sportType._id : game.sportType;
+  const { data: sportType } = useGetSportTypeById(typeof game.sportType === 'string' ? sportTypeId : undefined);
 
-  let venueId = "";
+  // Handle both populated and non-populated venue
+  let venueId: string | undefined;
   if (game.venue) {
     if (isVenueObject(game.venue)) {
       venueId = game.venue._id;
@@ -31,13 +37,13 @@ export default function GameCard({ game }: GameCardProps) {
   const { data: joinedUsers } = useGetJoinedUsers(game._id);
 
   const gameData = {
-    sport: sportType?.sportName || "Sport",
+    sport: isSportTypeObject(game.sportType) ? game.sportType.sportName : (sportType?.sportName || "Sport"),
     date: new Date(game.date).toLocaleDateString(),
     time: new Date(game.date).toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
     }),
-    location: venue?.address || "Location not specified",
+    location: isVenueObject(game.venue) ? game.venue.address : (venue?.address || "Location not specified"),
     players: `${joinedUsers?.length || 0}/${game.maxPlayers || 0}`,
   };
 

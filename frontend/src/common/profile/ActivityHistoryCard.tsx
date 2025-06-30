@@ -3,14 +3,14 @@ import type { IUser } from "@/services/auth.service";
 import { Loader, NotAuthenticated } from "@/page/Profile";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ActivityHistoryContent } from "./ActivityHistoryContent";
-import type { IUserActivity } from "@/services/useractivity.service";
+import type { IPopulatedUserActivity } from "@/services/useractivity.service";
 import type { IActivity } from "@/services/activity.service";
 
 interface ActivityHistoryProps {
   user: IUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  joinedActivities: IUserActivity[] | undefined;
+  joinedActivities: IPopulatedUserActivity[] | undefined;
   hostedActivities: IActivity[] | undefined;
   activeTab?: string;
 }

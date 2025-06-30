@@ -41,7 +41,7 @@ export default function Profile() {
 
   const { data: joinedActivities } = useGetJoinedActivities(user?._id);
 
-  const { data: hostedActivities } = useActivitiesByHost(user?._id || "");
+  const { data: hostedActivities } = useActivitiesByHost(user?._id);
 
   return (
     <div
