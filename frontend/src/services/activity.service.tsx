@@ -1,5 +1,4 @@
 import { API_BASE_URL } from "../constants";
-import type { IUser } from "./user.service";
 
 export type ActivityVenue =
   | string

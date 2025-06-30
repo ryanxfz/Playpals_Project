@@ -23,6 +23,11 @@ import type { IVenue } from "@/services/venue.service";
 import type { ISportType } from "@/services/sporttype.service";
 import { Button } from "@/components/ui/button";
 import { getSportColor, getStatusColor } from "@/constants";
+import type { ActivityHost } from "@/services/activity.service";
+
+function isHostObject(host: ActivityHost): host is { _id: string; name: string; email: string } {
+  return typeof host === "object" && host !== null && "_id" in host;
+}
 
 interface ActivityVenue extends IActivity {
   venueDetails?: IVenue;
@@ -215,7 +220,7 @@ export default function ActivityDetailModal({
                 <User className="w-5 h-5 text-orange-500" />
                 <div>
                   <p className="font-medium">
-                    {activity.hostId?.name || "Host not specified"}
+                    {isHostObject(activity.hostId) ? activity.hostId.name : "Host not specified"}
                   </p>
                   <p className="text-sm text-gray-600">Host</p>
                 </div>
