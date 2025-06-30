@@ -54,28 +54,35 @@ export default function HostGame() {
       }
     | undefined
   >(undefined);
-  
-  const [hostedVenueLocations, setHostedVenueLocations] = useState<Array<{
-    latitude: number;
-    longitude: number;
-  }>>([]);
+
+  const [hostedVenueLocations, setHostedVenueLocations] = useState<
+    Array<{
+      latitude: number;
+      longitude: number;
+    }>
+  >([]);
+
+  console.log(hostedActivities);
 
   useEffect(() => {
     if (hostedActivities.length > 0) {
       const locations = hostedActivities
-        .map(activity => {
+        .map((activity) => {
           // Extract venue location from hosted activities
           let venue = activity.venue;
           if (
             venue &&
-            typeof venue === 'object' &&
-            'location' in venue &&
-            typeof venue.location === 'object' &&
+            typeof venue === "object" &&
+            "location" in venue &&
+            typeof venue.location === "object" &&
             venue.location !== null &&
-            'latitude' in venue.location &&
-            'longitude' in venue.location
+            "latitude" in venue.location &&
+            "longitude" in venue.location
           ) {
-            const location = venue.location as { latitude: number; longitude: number };
+            const location = venue.location as {
+              latitude: number;
+              longitude: number;
+            };
             return {
               latitude: location.latitude,
               longitude: location.longitude,
@@ -86,7 +93,7 @@ export default function HostGame() {
         .filter(
           (loc): loc is { latitude: number; longitude: number } => loc !== null
         );
-      
+
       setHostedVenueLocations(locations);
     }
   }, [hostedActivities]);
