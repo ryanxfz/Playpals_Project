@@ -5,10 +5,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useRef, useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useActivitiesByHost } from "@/hooks/useActivities";
-import { useGetSportTypeById } from "@/hooks/useSportType";
-import type { IActivity, ActivityVenue } from "@/services/activity.service";
-import { useVenueById } from "@/hooks/useVenue";
-import { useGetJoinedUsers } from "@/hooks/useUserActivity";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { routes } from "@/constants";
@@ -21,49 +17,16 @@ interface Location {
   longitude: number;
 }
 
-function isVenueObject(venue: ActivityVenue): venue is { _id: string } {
-  return typeof venue === "object" && venue !== null && "_id" in venue;
-}
-
-// Change the prop type to match what's coming from useActivitiesByHost
-const GameCardWrapper = ({ game }: { game: IActivity }) => {
-  const { data: sportType } = useGetSportTypeById(game.sportType);
-
-  let venueId = "";
-  if (game.venue) {
-    if (isVenueObject(game.venue)) {
-      venueId = game.venue._id;
-    } else {
-      venueId = String(game.venue);
-    }
-  }
-  const { data: venue } = useVenueById(venueId);
-  const { data: joinedUsers } = useGetJoinedUsers(game._id);
-
-  return (
-    <GameCard
-      game={{
-        id: game._id,
-        title: game.title,
-        sport: sportType?.sportName || "Sport",
-        status: new Date(game.date) < new Date() ? "Completed" : "Upcoming",
-        date: new Date(game.date).toLocaleDateString(),
-        time: new Date(game.date).toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        location: venue?.address || "Location not specified",
-        players: `${joinedUsers?.length || 0}/${game.maxPlayers || 0}`,
-      }}
-    />
-  );
-};
-
 export default function HostGame() {
   const navigate = useNavigate();
   const { user } = useAuth();
 
   const { data: hostedActivities = [] } = useActivitiesByHost(user?._id || "");
+  console.log(hostedActivities);
+
+  const upcomingGames = hostedActivities
+    .filter((game) => game.status === "upcoming")
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const gameFormRef = useRef<{
     handleLocationFromMap: (location: Location) => void;
@@ -194,16 +157,16 @@ export default function HostGame() {
               View All
             </Button>
           </div>
-          {hostedActivities && hostedActivities.length > 0 ? (
+          {upcomingGames && upcomingGames.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {hostedActivities.slice(0, 3).map((game) => (
-                <GameCardWrapper key={game._id} game={game} />
+              {upcomingGames.slice(0, 3).map((game) => (
+                <GameCard key={game._id} game={game} />
               ))}
             </div>
           ) : (
             <div className="text-center p-8">
               <h3 className="text-lg font-medium text-gray-500">
-                You have no hosted games
+                You have no upcoming hosted games
               </h3>
               <p className="text-sm text-gray-400 mt-2">
                 Create a new game above to get started

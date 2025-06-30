@@ -75,9 +75,9 @@ const SPORT_COLORS: Record<string, string> = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  Completed: "bg-gray-300 text-gray-800",
-  Upcoming: "bg-primary text-white",
-  Cancelled: "bg-red-500 text-white",
+  completed: "bg-gray-300 text-gray-800",
+  upcoming: "bg-primary text-white",
+  cancelled: "bg-red-500 text-white",
 };
 
 export const getSportColor = (sport: string): string => {
