@@ -15,7 +15,7 @@ import { useJoinActivity, useGetJoinedUsers } from "@/hooks/useUserActivity";
 import { useEnrichedActivities } from "@/hooks/useEnrichedActivities";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import type { ActivityVenue } from "@/hooks/useEnrichedActivities";
-
+import { toast } from "sonner";
 // Component to filter individual activity based on real-time player count
 function ActivityWithRealTimeFilter({
   activity,
@@ -146,6 +146,7 @@ export default function FindGames() {
         },
         {
           onSuccess: () => {
+            toast.success("Activity Joined Succesfully!");
             clearProcessed();
           },
           onError: (error) => {
