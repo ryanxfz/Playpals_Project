@@ -1,5 +1,5 @@
 import { forwardRef, useImperativeHandle } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, MapPin } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGameForm } from "@/hooks/useGameForm";
 import {
@@ -27,9 +27,23 @@ export interface GameFormRef {
     latitude: number;
     longitude: number;
   }) => void;
+  getCurrentSportType: () => string;
+  clearCustomLocation: () => void;
 }
 
-const GameForm = forwardRef<GameFormRef>((_props, ref) => {
+interface GameFormProps {
+  enableLocationPicker?: boolean;
+  onToggleLocationPicker?: () => void;
+  onDeleteCustomLocation?: () => void; // Add this new prop
+  hasCustomLocation?: boolean;
+}
+
+const GameForm = forwardRef<GameFormRef, GameFormProps>(({ 
+  enableLocationPicker = false, 
+  onToggleLocationPicker ,
+  onDeleteCustomLocation,
+  hasCustomLocation = false,
+}, ref) => {
   const {
     form,
     sportTypes,
@@ -42,8 +56,28 @@ const GameForm = forwardRef<GameFormRef>((_props, ref) => {
     onSubmit,
   } = useGameForm();
 
+  const clearCustomLocation = () => {
+    // Clear the location field in the form
+    form.setValue("location", "");
+    form.clearErrors("location");
+    
+    // Call the parent component's delete handler
+    if (onDeleteCustomLocation) {
+      onDeleteCustomLocation();
+    }
+  };
+
   useImperativeHandle(ref, () => ({
     handleLocationFromMap,
+    getCurrentSportType: () => {
+      const sportValue = form.getValues("sport");
+      if (!sportValue) {
+        return "General";
+      }
+      const selectedSport = sportTypes?.find(sport => sport._id === sportValue);
+      return selectedSport?.sportName || "General";
+    },
+    clearCustomLocation,
   }));
 
   return (
@@ -75,11 +109,45 @@ const GameForm = forwardRef<GameFormRef>((_props, ref) => {
               <TimeField control={form.control} />
             </div>
 
-            <LocationField
-              control={form.control}
-              isGeocoding={isGeocoding}
-              onLocationChange={handleLocationChange}
-            />
+            <div className="space-y-2">
+              <LocationField
+                control={form.control}
+                isGeocoding={isGeocoding}
+                onLocationChange={handleLocationChange}
+              />
+              
+              {/* Location Action Buttons */}
+              <div className="space-y-2">
+                {/* Pick Location Button */}
+                {onToggleLocationPicker && (
+                  <Button
+                    type="button"
+                    variant={enableLocationPicker ? "default" : "outline"}
+                    size="sm"
+                    onClick={onToggleLocationPicker}
+                    className="w-full flex items-center gap-2"
+                  >
+                    <MapPin className="w-4 h-4" />
+                    {enableLocationPicker ? "Cancel Location Picker" : "Pick Location from Map"}
+                  </Button>
+                )}
+                
+                {/* Delete Custom Location Button - only show if there's a custom location */}
+                {hasCustomLocation && (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    onClick={clearCustomLocation}
+                    className="w-full flex items-center gap-2"
+                  >
+                    <div className="w-4 h-4" />
+                    Remove Custom Location
+                  </Button>
+                )}
+              </div>
+            </div>
+
 
             <div className="flex justify-end">
               <Button

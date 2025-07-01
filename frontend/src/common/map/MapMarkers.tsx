@@ -19,11 +19,20 @@ interface VenueData {
   hasHostedEvent?: boolean;
 }
 
+interface CustomHostedLocation {
+  latitude: number;
+  longitude: number;
+  sportType: string;
+  address: string;
+}
+
 interface MapMarkersProps {
   markers: MarkerData[];
   venues: VenueData[];
   showSportVenues: boolean;
   onMarkerClick: (marker: MarkerData | VenueData) => void;
+  customHostedLocations?: CustomHostedLocation[];
+  hostedVenueLocations?: Array<{ latitude: number; longitude: number }>;
 }
 
 export const MapMarkers = ({
@@ -31,6 +40,7 @@ export const MapMarkers = ({
   venues,
   showSportVenues,
   onMarkerClick,
+  customHostedLocations = [],
 }: MapMarkersProps) => {
   return (
     <>
@@ -49,6 +59,31 @@ export const MapMarkers = ({
               backgroundSize: "80%",
             }}
             title={marker.label || ""}
+          />
+        </Marker>
+      ))}
+
+      {/* Custom hosted location markers */}
+      {customHostedLocations.map((location, index) => (
+        <Marker
+          key={`custom-hosted-${index}`}
+          longitude={location.longitude}
+          latitude={location.latitude}
+          onClick={() => onMarkerClick({
+            longitude: location.longitude,
+            latitude: location.latitude,
+            sport: location.sportType,
+            label: "Custom Hosted Location",
+            description: location.address,
+          })}
+        >
+          <div
+            className="w-6 h-6 bg-purple-200 rounded-full border-2 border-purple-500 shadow-sm cursor-pointer bg-center bg-no-repeat"
+            style={{
+              backgroundImage: `url(${sportIcons[location.sportType] || sportIcons["General"]})`,
+              backgroundSize: "80%",
+            }}
+            title={`Custom ${location.sportType} Location`}
           />
         </Marker>
       ))}

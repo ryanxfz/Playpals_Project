@@ -96,6 +96,7 @@ interface MarkerPopupCardProps {
     latitude: number;
     longitude: number;
   }) => void;
+  onRemoveCustomLocation?: (latitude: number, longitude: number) => void;
 }
 
 export function MarkerPopupCard({
@@ -108,6 +109,7 @@ export function MarkerPopupCard({
   formatCoordinates,
   onGetDirections,
   onChooseLocation,
+  onRemoveCustomLocation
 }: MarkerPopupCardProps) {
   const getTitleFontSize = (text: string) => {
     if (text.length > 20) return "text-sm";
@@ -122,6 +124,13 @@ export function MarkerPopupCard({
         latitude,
         longitude,
       });
+    }
+  };
+
+  const handleRemoveLocation = () => {
+    if (onRemoveCustomLocation) {
+      onRemoveCustomLocation(latitude, longitude);
+      onClose(); // Close the popup after removing
     }
   };
 
@@ -176,6 +185,19 @@ export function MarkerPopupCard({
             Choose
           </Button>
         )}
+
+        {onRemoveCustomLocation && (
+          <Button
+            variant="destructive"
+            size="sm"
+            className="flex-1"
+            onClick={handleRemoveLocation}
+          >
+            <X className="w-4 h-4" />
+            Remove
+          </Button>
+        )}
+
         <Button
           variant="outline"
           size="sm"
