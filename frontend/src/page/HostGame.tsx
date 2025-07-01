@@ -67,17 +67,8 @@ export default function HostGame() {
 
   const gameFormRef = useRef<{
     handleLocationFromMap: (location: Location) => void;
+    getCurrentSportType: () => string;
   }>(null);
-
-  const handleChooseLocation = (location: {
-    address: string;
-    latitude: number;
-    longitude: number;
-  }) => {
-    if (gameFormRef.current) {
-      gameFormRef.current.handleLocationFromMap(location);
-    }
-  };
 
   const handleViewAll = () => {
     navigate(`${routes.profile.path}?tab=hosted`);
@@ -96,6 +87,117 @@ export default function HostGame() {
     latitude: number;
     longitude: number;
   }>>([]);
+
+  const [customHostedLocations, setCustomHostedLocations] = useState<Array<{
+    latitude: number;
+    longitude: number;
+    sportType: string;
+    address: string;
+  }>>([]);
+  
+  const [enableLocationPicker, setEnableLocationPicker] = useState(false);
+
+  const handleChooseLocation = (location: {
+    address: string;
+    latitude: number;
+    longitude: number;
+  }) => {
+    if (gameFormRef.current) {
+      gameFormRef.current.handleLocationFromMap(location);
+      
+      // Get the current sport type from the form - with fallback
+      let currentSportType = "General";
+      try {
+        currentSportType = gameFormRef.current.getCurrentSportType() || "General";
+      } catch (error) {
+        console.warn("Error getting sport type:", error);
+      }
+      
+      // Add to custom hosted locations for immediate visual feedback
+      const newCustomLocation = {
+        latitude: location.latitude,
+        longitude: location.longitude,
+        sportType: currentSportType,
+        address: location.address,
+      };
+      
+      setCustomHostedLocations(prev => {
+      // Remove ALL temporary custom locations (ones that are not from hosted games)
+      // Keep only the locations that are from actual hosted games
+      const persistentLocations = prev.filter(customLoc => {
+        return hostedVenueLocations.some(hostedLoc => {
+          const distance = Math.sqrt(
+            Math.pow(hostedLoc.latitude - customLoc.latitude, 2) + 
+            Math.pow(hostedLoc.longitude - customLoc.longitude, 2)
+          );
+          return distance < 0.001;
+        });
+      });
+      
+      // Add the new location (replacing any temporary one)
+      return [...persistentLocations, newCustomLocation];
+    });
+      
+      setEnableLocationPicker(false);
+    }
+  };
+
+  const handleRemoveCustomLocation = (latitude: number, longitude: number) => {
+    // Only remove if this is a temporary location (not from hosted games)
+    setCustomHostedLocations(prev => {
+      return prev.filter(customLoc => {
+        const distance = Math.sqrt(
+          Math.pow(customLoc.latitude - latitude, 2) + 
+          Math.pow(customLoc.longitude - longitude, 2)
+        );
+        
+        // If this location matches the one to remove
+        if (distance < 0.001) {
+          // Check if it's a persistent location (from hosted games)
+          const isPersistent = hostedVenueLocations.some(hostedLoc => {
+            const persistentDistance = Math.sqrt(
+              Math.pow(hostedLoc.latitude - latitude, 2) + 
+              Math.pow(hostedLoc.longitude - longitude, 2)
+            );
+            return persistentDistance < 0.001;
+          });
+          
+          // Only remove if it's NOT persistent (i.e., it's temporary)
+          return isPersistent;
+        }
+        
+        // Keep all other locations
+        return true;
+      });
+    });
+    
+    // Clear the form location field if this was the current location
+    if (gameFormRef.current) {
+      gameFormRef.current.handleLocationFromMap({
+        address: "",
+        latitude: 0,
+        longitude: 0,
+      });
+    }
+  };
+
+  const toggleLocationPicker = () => {
+    if (enableLocationPicker) {
+      // Clear all custom hosted locations when canceling
+      
+      setCustomHostedLocations([]);
+      
+      // Clear the form location field
+      if (gameFormRef.current) {
+        gameFormRef.current.handleLocationFromMap({
+          address: "",
+          latitude: 0,
+          longitude: 0,
+        });
+      }
+    }
+    setEnableLocationPicker(!enableLocationPicker);
+  };
 
   useEffect(() => {
     if (hostedActivities.length > 0) {
@@ -143,6 +245,17 @@ export default function HostGame() {
     );
   }, []);
 
+  const hasTemporaryCustomLocation = customHostedLocations.some(customLoc => {
+    // Check if this custom location is NOT from hosted activities (i.e., it's temporary)
+    return !hostedVenueLocations.some(hostedLoc => {
+      const distance = Math.sqrt(
+        Math.pow(hostedLoc.latitude - customLoc.latitude, 2) + 
+        Math.pow(hostedLoc.longitude - customLoc.longitude, 2)
+      );
+      return distance < 0.001;
+    });
+  });
+
   return (
     <ProtectedPageWrapper>
       <div className="flex flex-col">
@@ -156,13 +269,20 @@ export default function HostGame() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-1">
-            <GameForm ref={gameFormRef} />
+            <GameForm 
+              ref={gameFormRef} 
+              enableLocationPicker={enableLocationPicker}
+              onToggleLocationPicker={toggleLocationPicker}
+              onDeleteCustomLocation={handleRemoveCustomLocation}
+              hasCustomLocation={hasTemporaryCustomLocation}
+            />
           </div>
           <div className="lg:col-span-2 flex flex-col">
-            {/* Radius Selector */}
+            {/* Map Controls - Only radius selector now */}
             <div className="mb-4 flex-shrink-0">
               <RadiusSelector value={radius} onValueChange={setRadius} />
             </div>
+
             {/* Map Container with calculated height */}
             <div className="flex-1 min-h-0">
               <Card className="h-full p-0">
@@ -171,9 +291,13 @@ export default function HostGame() {
                     height="100%"
                     showSportVenues={true}
                     onChooseLocation={handleChooseLocation}
+                    onRemoveCustomLocation={handleRemoveCustomLocation}
                     radius={radius}
                     userLocation={userLocation}
                     hostedVenueLocations={hostedVenueLocations}
+                    enableLocationPicker={enableLocationPicker}
+                    //selectedSportType={gameFormRef.current?.getCurrentSportType()}
+                    customHostedLocations={customHostedLocations}
                   />
                 </CardContent>
               </Card>
