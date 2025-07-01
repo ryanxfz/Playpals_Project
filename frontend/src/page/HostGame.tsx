@@ -14,6 +14,7 @@ import { useNavigate } from "react-router-dom";
 import { routes } from "@/constants";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
 import RadiusSelector from "@/common/filter/RadiusSelector";
+import { useGetAllSportTypes } from "@/hooks/useSportType";
 
 interface Location {
   address: string;
@@ -64,6 +65,7 @@ export default function HostGame() {
   const { user } = useAuth();
 
   const { data: hostedActivities = [] } = useActivitiesByHost(user?._id || "");
+  const { data: allSportTypes = [] } = useGetAllSportTypes();
 
   const gameFormRef = useRef<{
     handleLocationFromMap: (location: Location) => void;
@@ -122,22 +124,23 @@ export default function HostGame() {
       };
       
       setCustomHostedLocations(prev => {
-      // Remove ALL temporary custom locations (ones that are not from hosted games)
-      // Keep only the locations that are from actual hosted games
-      const persistentLocations = prev.filter(customLoc => {
-        return hostedVenueLocations.some(hostedLoc => {
-          const distance = Math.sqrt(
-            Math.pow(hostedLoc.latitude - customLoc.latitude, 2) + 
-            Math.pow(hostedLoc.longitude - customLoc.longitude, 2)
-          );
-          return distance < 0.001;
+        // Remove ONLY temporary custom locations (not the persistent ones from hosted games)
+        // Keep all locations that are from actual hosted games
+        const persistentLocations = prev.filter(customLoc => {
+          // Check if this custom location matches any hosted venue location
+          return hostedVenueLocations.some(hostedLoc => {
+            const distance = Math.sqrt(
+              Math.pow(hostedLoc.latitude - customLoc.latitude, 2) + 
+              Math.pow(hostedLoc.longitude - customLoc.longitude, 2)
+            );
+            return distance < 0.001;
+          });
         });
+        
+        // Add the new location (this will be temporary until game is hosted)
+        return [...persistentLocations, newCustomLocation];
       });
-      
-      // Add the new location (replacing any temporary one)
-      return [...persistentLocations, newCustomLocation];
-    });
-      
+        
       setEnableLocationPicker(false);
     }
   };
@@ -201,34 +204,98 @@ export default function HostGame() {
 
   useEffect(() => {
     if (hostedActivities.length > 0) {
-      const locations = hostedActivities
-        .map(activity => {
-          // Extract venue location from hosted activities
-          let venue = activity.venue;
-          if (
-            venue &&
-            typeof venue === 'object' &&
-            'location' in venue &&
-            typeof venue.location === 'object' &&
-            venue.location !== null &&
-            'latitude' in venue.location &&
-            'longitude' in venue.location
-          ) {
-            const location = venue.location as { latitude: number; longitude: number };
-            return {
+      const venueLocations: Array<{ latitude: number; longitude: number }> = [];
+      const customLocations: Array<{
+        latitude: number;
+        longitude: number;
+        sportType: string;
+        address: string;
+      }> = [];
+
+      hostedActivities.forEach(activity => {
+        // Extract venue location from hosted activities
+        let venue = activity.venue;
+        if (
+          venue &&
+          typeof venue === 'object' &&
+          'location' in venue &&
+          typeof venue.location === 'object' &&
+          venue.location !== null &&
+          'latitude' in venue.location &&
+          'longitude' in venue.location
+        ) {
+          const location = venue.location as { latitude: number; longitude: number };
+          const venueData = venue as { name?: string; address?: string; _id?: string };
+          
+          // Enhanced detection logic for custom locations
+          const isCustomLocation = 
+            !venueData._id || // No database ID means custom location
+            venueData.name === "Custom Location" ||
+            venueData.address === "Custom Location" ||
+            (venueData.address && venueData.address.includes("Custom")) ||
+            // Check if venue name equals venue address (indicating a custom location)
+            (venueData.name && venueData.address && venueData.name === venueData.address) ||
+            // Check if the venue name looks like an address (contains common address patterns)
+            (venueData.name && (
+              venueData.name.includes(',') || 
+              venueData.name.includes('Street') || 
+              venueData.name.includes('Str.') ||
+              venueData.name.includes('Road') ||
+              venueData.name.includes('Ave') ||
+              venueData.name.includes('Boulevard') ||
+              venueData.name.includes('Germany') ||
+              venueData.name.includes('Deutschland')
+            ));
+
+          if (isCustomLocation) {
+            // Enhanced sport type detection
+            let sportType = "General";
+            
+            if (activity.sportType) {
+              // Case 1: sportType is already a populated object with sportName
+              if (
+                typeof activity.sportType === 'object' &&
+                activity.sportType !== null &&
+                'sportName' in activity.sportType &&
+                typeof (activity.sportType as { sportName?: string }).sportName === 'string'
+              ) {
+                sportType = (activity.sportType as { sportName: string }).sportName;
+              }
+              // Case 2: sportType is just an ID string - look it up in allSportTypes
+              else if (typeof activity.sportType === 'string') {
+                const foundSportType = allSportTypes.find(sport => sport._id === activity.sportType);
+                if (foundSportType) {
+                  sportType = foundSportType.sportName;
+                }
+              }
+            }
+            
+            customLocations.push({
               latitude: location.latitude,
               longitude: location.longitude,
-            };
+              sportType: sportType,
+              address: venueData.address || venueData.name || "Custom Location",
+            });
+          } else {
+            venueLocations.push({
+              latitude: location.latitude,
+              longitude: location.longitude,
+            });
           }
-          return null;
-        })
-        .filter(
-          (loc): loc is { latitude: number; longitude: number } => loc !== null
-        );
-      
-      setHostedVenueLocations(locations);
+        }
+      });
+
+      console.log("Detected custom locations:", customLocations); // Debug log
+      console.log("Detected venue locations:", venueLocations); // Debug log
+
+      setHostedVenueLocations(venueLocations);
+      setCustomHostedLocations(customLocations);
+    } else {
+      // If no hosted activities, clear the arrays
+      setHostedVenueLocations([]);
+      setCustomHostedLocations([]);
     }
-  }, [hostedActivities]);
+  }, [hostedActivities, allSportTypes]);
 
   useEffect(() => {
     // Get user's location
