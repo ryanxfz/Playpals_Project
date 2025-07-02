@@ -9,6 +9,8 @@ export interface MarkerData {
   label?: string;
   description?: string;
   isSelected?: boolean;
+  isRemovable?: boolean;
+
 }
 
 export const useMapComponent = (
