@@ -26,7 +26,11 @@ export function BasePopupCard({
   return (
     <Card
       className={`border-0 shadow-xl py-0 gap-0`}
-      style={{ minWidth, maxWidth }}
+      style={{ 
+        minWidth, 
+        maxWidth: maxWidth || "400px",
+        width: "fit-content"
+      }}
     >
       <CardHeader
         className={`${headerClassName} text-white p-3 rounded-t-lg gap-0`}
