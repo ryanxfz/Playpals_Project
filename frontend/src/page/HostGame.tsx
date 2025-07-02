@@ -11,7 +11,13 @@ import { routes } from "@/constants";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
 import RadiusSelector from "@/common/filter/RadiusSelector";
 import { useGetAllSportTypes } from "@/hooks/useSportType";
-import type {GameFormRef} from "@/common/host/GameForm";
+import type { GameFormRef } from "@/common/host/GameForm";
+
+interface CustomLocation {
+  address: string;
+  latitude: number;
+  longitude: number;
+}
 
 export default function HostGame() {
   const navigate = useNavigate();
@@ -24,12 +30,7 @@ export default function HostGame() {
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   const { data: allSportTypes = [] } = useGetAllSportTypes();
 
-  const gameFormRef = useRef<{
-    handleLocationFromMap: (location: Location) => void;
-    getCurrentSportType: () => string;
-    clearCustomLocation: () => void;
-  }>(null);
-
+  const gameFormRef = useRef<GameFormRef>(null);
 
   const handleViewAll = () => {
     navigate(`${routes.profile.path}?tab=hosted`);
@@ -62,91 +63,93 @@ export default function HostGame() {
 
   const [enableLocationPicker, setEnableLocationPicker] = useState(false);
 
-  const handleChooseLocation = useCallback((location: {
-    address: string;
-    latitude: number;
-    longitude: number;
-  }) => {
-    if (gameFormRef.current) {
-      gameFormRef.current.handleLocationFromMap(location);
+  const handleChooseLocation = useCallback(
+    (location: CustomLocation) => {
+      if (gameFormRef.current) {
+        gameFormRef.current.handleLocationFromMap(location);
 
-      // Get the current sport type from the form - with fallback
-      let currentSportType = "General";
-      try {
-        currentSportType =
-          gameFormRef.current.getCurrentSportType() || "General";
-      } catch (error) {
-        console.warn("Error getting sport type:", error);
-      }
-
-      // Add to custom hosted locations for immediate visual feedback
-      const newCustomLocation = {
-        latitude: location.latitude,
-        longitude: location.longitude,
-        sportType: currentSportType,
-        address: location.address,
-      };
-
-      setCustomHostedLocations((prev) => {
-        // Remove ONLY temporary custom locations (not the persistent ones from hosted games)
-        // Keep all locations that are from actual hosted games
-        const persistentLocations = prev.filter((customLoc) => {
-          // Check if this custom location matches any hosted venue location
-          return hostedVenueLocations.some((hostedLoc) => {
-            const distance = Math.sqrt(
-              Math.pow(hostedLoc.latitude - customLoc.latitude, 2) +
-                Math.pow(hostedLoc.longitude - customLoc.longitude, 2)
-            );
-            return distance < 0.001;
-          });
-        });
-
-        // Add the new location (this will be temporary until game is hosted)
-        return [...persistentLocations, newCustomLocation];
-      });
-
-      setEnableLocationPicker(false);
-    }
-  }, [hostedVenueLocations]);
-
-  const handleRemoveCustomLocation = useCallback((latitude: number, longitude: number) => {
-    // Only remove if this is a temporary location (not from hosted games)
-    setCustomHostedLocations((prev) => {
-      return prev.filter((customLoc) => {
-        const distance = Math.sqrt(
-          Math.pow(customLoc.latitude - latitude, 2) +
-            Math.pow(customLoc.longitude - longitude, 2)
-        );
-
-        // If this location matches the one to remove
-        if (distance < 0.001) {
-          // Check if it's a persistent location (from hosted games)
-          const isPersistent = hostedVenueLocations.some((hostedLoc) => {
-            const persistentDistance = Math.sqrt(
-              Math.pow(hostedLoc.latitude - latitude, 2) +
-                Math.pow(hostedLoc.longitude - longitude, 2)
-            );
-            return persistentDistance < 0.001;
-          });
-
-          // Only remove if it's NOT persistent (i.e., it's temporary)
-          return isPersistent;
+        // Get the current sport type from the form - with fallback
+        let currentSportType = "General";
+        try {
+          currentSportType =
+            gameFormRef.current.getCurrentSportType() || "General";
+        } catch (error) {
+          console.warn("Error getting sport type:", error);
         }
 
-        // Keep all other locations
-        return true;
-      });
-    });
+        // Add to custom hosted locations for immediate visual feedback
+        const newCustomLocation = {
+          latitude: location.latitude,
+          longitude: location.longitude,
+          sportType: currentSportType,
+          address: location.address,
+        };
 
-    // Clear the form location field if this was the current location
-    if (gameFormRef.current) {
-      gameFormRef.current.handleLocationFromMap({
-        address: "",
-        latitude: 0,
-        longitude: 0,
+        setCustomHostedLocations((prev) => {
+          // Remove ONLY temporary custom locations (not the persistent ones from hosted games)
+          // Keep all locations that are from actual hosted games
+          const persistentLocations = prev.filter((customLoc) => {
+            // Check if this custom location matches any hosted venue location
+            return hostedVenueLocations.some((hostedLoc) => {
+              const distance = Math.sqrt(
+                Math.pow(hostedLoc.latitude - customLoc.latitude, 2) +
+                  Math.pow(hostedLoc.longitude - customLoc.longitude, 2)
+              );
+              return distance < 0.001;
+            });
+          });
+
+          // Add the new location (this will be temporary until game is hosted)
+          return [...persistentLocations, newCustomLocation];
+        });
+
+        setEnableLocationPicker(false);
+      }
+    },
+    [hostedVenueLocations]
+  );
+
+  const handleRemoveCustomLocation = useCallback(
+    (latitude: number, longitude: number) => {
+      // Only remove if this is a temporary location (not from hosted games)
+      setCustomHostedLocations((prev) => {
+        return prev.filter((customLoc) => {
+          const distance = Math.sqrt(
+            Math.pow(customLoc.latitude - latitude, 2) +
+              Math.pow(customLoc.longitude - longitude, 2)
+          );
+
+          // If this location matches the one to remove
+          if (distance < 0.001) {
+            // Check if it's a persistent location (from hosted games)
+            const isPersistent = hostedVenueLocations.some((hostedLoc) => {
+              const persistentDistance = Math.sqrt(
+                Math.pow(hostedLoc.latitude - latitude, 2) +
+                  Math.pow(hostedLoc.longitude - longitude, 2)
+              );
+              return persistentDistance < 0.001;
+            });
+
+            // Only remove if it's NOT persistent (i.e., it's temporary)
+            return isPersistent;
+          }
+
+          // Keep all other locations
+          return true;
+        });
       });
-    }
-  }, [hostedVenueLocations]);
+
+      // Clear the form location field if this was the current location
+      if (gameFormRef.current) {
+        gameFormRef.current.handleLocationFromMap({
+          address: "",
+          latitude: 0,
+          longitude: 0,
+        });
+      }
+    },
+    [hostedVenueLocations]
+  );
 
   const toggleLocationPicker = useCallback(() => {
     if (enableLocationPicker) {
@@ -262,14 +265,14 @@ export default function HostGame() {
       });
 
       // Only update state if arrays actually changed
-      setHostedVenueLocations(prev => {
+      setHostedVenueLocations((prev) => {
         if (JSON.stringify(prev) !== JSON.stringify(venueLocations)) {
           return venueLocations;
         }
         return prev;
       });
-      
-      setCustomHostedLocations(prev => {
+
+      setCustomHostedLocations((prev) => {
         if (JSON.stringify(prev) !== JSON.stringify(customLocations)) {
           return customLocations;
         }
@@ -277,8 +280,8 @@ export default function HostGame() {
       });
     } else if (hostedActivities.length === 0) {
       // If no hosted activities, clear the arrays only if they're not already empty
-      setHostedVenueLocations(prev => prev.length > 0 ? [] : prev);
-      setCustomHostedLocations(prev => prev.length > 0 ? [] : prev);
+      setHostedVenueLocations((prev) => (prev.length > 0 ? [] : prev));
+      setCustomHostedLocations((prev) => (prev.length > 0 ? [] : prev));
     }
   }, [hostedActivities, allSportTypes]);
 
