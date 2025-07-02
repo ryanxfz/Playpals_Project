@@ -122,7 +122,6 @@ export const useMapComponent = (
     viewState.zoom,
     locationLoaded,
     showSportVenues,
-    fetchVenues,
     radius,
   ]);
 

@@ -47,7 +47,7 @@ export const MapMarkers = ({
       {/* Main markers (red border) */}
       {markers.map((marker, index) => (
         <Marker
-          key={index}
+          key={`marker-${marker.latitude}-${marker.longitude}-${index}`}
           longitude={marker.longitude}
           latitude={marker.latitude}
           onClick={() => onMarkerClick(marker)}
@@ -66,7 +66,7 @@ export const MapMarkers = ({
       {/* Custom hosted location markers */}
       {customHostedLocations.map((location, index) => (
         <Marker
-          key={`custom-hosted-${index}`}
+          key={`custom-hosted-${location.latitude}-${location.longitude}-${index}`}
           longitude={location.longitude}
           latitude={location.latitude}
           onClick={() => onMarkerClick({
@@ -92,7 +92,7 @@ export const MapMarkers = ({
       {showSportVenues &&
         venues.map((venue, index) => (
           <Marker
-            key={`venue-${index}`}
+            key={`venue-${venue.latitude}-${venue.longitude}-${venue.sport}-${index}`}
             longitude={venue.longitude}
             latitude={venue.latitude}
             onClick={() => onMarkerClick(venue)}

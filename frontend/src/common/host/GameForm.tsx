@@ -34,14 +34,12 @@ export interface GameFormRef {
 interface GameFormProps {
   enableLocationPicker?: boolean;
   onToggleLocationPicker?: () => void;
-  onDeleteCustomLocation?: (latitude: number, longitude: number) => void;
   hasCustomLocation?: boolean;
 }
 
 const GameForm = forwardRef<GameFormRef, GameFormProps>(({ 
   enableLocationPicker = false, 
-  onToggleLocationPicker ,
-  onDeleteCustomLocation,
+  onToggleLocationPicker,
   hasCustomLocation = false,
 }, ref) => {
   const {
@@ -66,21 +64,13 @@ const GameForm = forwardRef<GameFormRef, GameFormProps>(({
     // Clear the location field in the form
     form.setValue("location", "");
     form.clearErrors("location");
-    
-    // Call the parent component's delete handler
-    if (onDeleteCustomLocation) {
-      const currentLocation = form.getValues("location") as LocationType | string;
-      if (
-        currentLocation &&
-        typeof currentLocation === "object" &&
-        "latitude" in currentLocation &&
-        "longitude" in currentLocation
-      ) {
-        onDeleteCustomLocation(
-          (currentLocation as LocationType).latitude,
-          (currentLocation as LocationType).longitude
-        );
-      }
+  };
+
+  const handleClearButtonClick = () => {
+    clearCustomLocation();
+    // Also toggle location picker off to clear temporary markers
+    if (enableLocationPicker && onToggleLocationPicker) {
+
     }
   };
 
@@ -155,7 +145,7 @@ const GameForm = forwardRef<GameFormRef, GameFormProps>(({
                     type="button"
                     variant="destructive"
                     size="sm"
-                    onClick={clearCustomLocation}
+                    onClick={handleClearButtonClick}
                     className="w-full flex items-center gap-2"
                   >
                     <div className="w-4 h-4" />

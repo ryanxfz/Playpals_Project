@@ -2,7 +2,7 @@ import GameCard from "@/common/host/GameCard";
 import GameForm from "@/common/host/GameForm";
 import MapComponent from "@/common/map/MapComponent";
 import { Card, CardContent } from "@/components/ui/card";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useMemo, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useActivitiesByHost } from "@/hooks/useActivities";
 import { Button } from "@/components/ui/button";
@@ -18,14 +18,17 @@ export default function HostGame() {
   const { user } = useAuth();
 
   const { data: hostedActivities = [] } = useActivitiesByHost(user?._id);
-  console.log(hostedActivities);
 
   const upcomingGames = hostedActivities
     .filter((game) => game.status === "upcoming")
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   const { data: allSportTypes = [] } = useGetAllSportTypes();
 
-  const gameFormRef = useRef<GameFormRef>(null);
+  const gameFormRef = useRef<{
+    handleLocationFromMap: (location: Location) => void;
+    getCurrentSportType: () => string;
+    clearCustomLocation: () => void;
+  }>(null);
 
 
   const handleViewAll = () => {
@@ -40,37 +43,42 @@ export default function HostGame() {
       }
     | undefined
   >(undefined);
-  
-  const [hostedVenueLocations, setHostedVenueLocations] = useState<Array<{
-    latitude: number;
-    longitude: number;
-  }>>([]);
 
-  const [customHostedLocations, setCustomHostedLocations] = useState<Array<{
-    latitude: number;
-    longitude: number;
-    sportType: string;
-    address: string;
-  }>>([]);
-  
+  const [hostedVenueLocations, setHostedVenueLocations] = useState<
+    Array<{
+      latitude: number;
+      longitude: number;
+    }>
+  >([]);
+
+  const [customHostedLocations, setCustomHostedLocations] = useState<
+    Array<{
+      latitude: number;
+      longitude: number;
+      sportType: string;
+      address: string;
+    }>
+  >([]);
+
   const [enableLocationPicker, setEnableLocationPicker] = useState(false);
 
-  const handleChooseLocation = (location: {
+  const handleChooseLocation = useCallback((location: {
     address: string;
     latitude: number;
     longitude: number;
   }) => {
     if (gameFormRef.current) {
       gameFormRef.current.handleLocationFromMap(location);
-      
+
       // Get the current sport type from the form - with fallback
       let currentSportType = "General";
       try {
-        currentSportType = gameFormRef.current.getCurrentSportType() || "General";
+        currentSportType =
+          gameFormRef.current.getCurrentSportType() || "General";
       } catch (error) {
         console.warn("Error getting sport type:", error);
       }
-      
+
       // Add to custom hosted locations for immediate visual feedback
       const newCustomLocation = {
         latitude: location.latitude,
@@ -78,58 +86,58 @@ export default function HostGame() {
         sportType: currentSportType,
         address: location.address,
       };
-      
-      setCustomHostedLocations(prev => {
+
+      setCustomHostedLocations((prev) => {
         // Remove ONLY temporary custom locations (not the persistent ones from hosted games)
         // Keep all locations that are from actual hosted games
-        const persistentLocations = prev.filter(customLoc => {
+        const persistentLocations = prev.filter((customLoc) => {
           // Check if this custom location matches any hosted venue location
-          return hostedVenueLocations.some(hostedLoc => {
+          return hostedVenueLocations.some((hostedLoc) => {
             const distance = Math.sqrt(
-              Math.pow(hostedLoc.latitude - customLoc.latitude, 2) + 
-              Math.pow(hostedLoc.longitude - customLoc.longitude, 2)
+              Math.pow(hostedLoc.latitude - customLoc.latitude, 2) +
+                Math.pow(hostedLoc.longitude - customLoc.longitude, 2)
             );
             return distance < 0.001;
           });
         });
-        
+
         // Add the new location (this will be temporary until game is hosted)
         return [...persistentLocations, newCustomLocation];
       });
-        
+
       setEnableLocationPicker(false);
     }
-  };
+  }, [hostedVenueLocations]);
 
-  const handleRemoveCustomLocation = (latitude: number, longitude: number) => {
+  const handleRemoveCustomLocation = useCallback((latitude: number, longitude: number) => {
     // Only remove if this is a temporary location (not from hosted games)
-    setCustomHostedLocations(prev => {
-      return prev.filter(customLoc => {
+    setCustomHostedLocations((prev) => {
+      return prev.filter((customLoc) => {
         const distance = Math.sqrt(
-          Math.pow(customLoc.latitude - latitude, 2) + 
-          Math.pow(customLoc.longitude - longitude, 2)
+          Math.pow(customLoc.latitude - latitude, 2) +
+            Math.pow(customLoc.longitude - longitude, 2)
         );
-        
+
         // If this location matches the one to remove
         if (distance < 0.001) {
           // Check if it's a persistent location (from hosted games)
-          const isPersistent = hostedVenueLocations.some(hostedLoc => {
+          const isPersistent = hostedVenueLocations.some((hostedLoc) => {
             const persistentDistance = Math.sqrt(
-              Math.pow(hostedLoc.latitude - latitude, 2) + 
-              Math.pow(hostedLoc.longitude - longitude, 2)
+              Math.pow(hostedLoc.latitude - latitude, 2) +
+                Math.pow(hostedLoc.longitude - longitude, 2)
             );
             return persistentDistance < 0.001;
           });
-          
+
           // Only remove if it's NOT persistent (i.e., it's temporary)
           return isPersistent;
         }
-        
+
         // Keep all other locations
         return true;
       });
     });
-    
+
     // Clear the form location field if this was the current location
     if (gameFormRef.current) {
       gameFormRef.current.handleLocationFromMap({
@@ -138,14 +146,14 @@ export default function HostGame() {
         longitude: 0,
       });
     }
-  };
+  }, [hostedVenueLocations]);
 
-  const toggleLocationPicker = () => {
+  const toggleLocationPicker = useCallback(() => {
     if (enableLocationPicker) {
       // Clear all custom hosted locations when canceling
-      
+
       setCustomHostedLocations([]);
-      
+
       // Clear the form location field
       if (gameFormRef.current) {
         gameFormRef.current.handleLocationFromMap({
@@ -156,10 +164,10 @@ export default function HostGame() {
       }
     }
     setEnableLocationPicker(!enableLocationPicker);
-  };
+  }, [enableLocationPicker]);
 
   useEffect(() => {
-    if (hostedActivities.length > 0) {
+    if (hostedActivities.length > 0 && allSportTypes.length > 0) {
       const venueLocations: Array<{ latitude: number; longitude: number }> = [];
       const customLocations: Array<{
         latitude: number;
@@ -168,64 +176,76 @@ export default function HostGame() {
         address: string;
       }> = [];
 
-      hostedActivities.forEach(activity => {
+      hostedActivities.forEach((activity) => {
         // Extract venue location from hosted activities
-        let venue = activity.venue;
+        const venue = activity.venue;
         if (
           venue &&
-          typeof venue === 'object' &&
-          'location' in venue &&
-          typeof venue.location === 'object' &&
+          typeof venue === "object" &&
+          "location" in venue &&
+          typeof venue.location === "object" &&
           venue.location !== null &&
-          'latitude' in venue.location &&
-          'longitude' in venue.location
+          "latitude" in venue.location &&
+          "longitude" in venue.location
         ) {
-          const location = venue.location as { latitude: number; longitude: number };
-          const venueData = venue as { name?: string; address?: string; _id?: string };
-          
+          const location = venue.location as {
+            latitude: number;
+            longitude: number;
+          };
+          const venueData = venue as {
+            name?: string;
+            address?: string;
+            _id?: string;
+          };
+
           // Enhanced detection logic for custom locations
-          const isCustomLocation = 
+          const isCustomLocation =
             !venueData._id || // No database ID means custom location
             venueData.name === "Custom Location" ||
             venueData.address === "Custom Location" ||
             (venueData.address && venueData.address.includes("Custom")) ||
             // Check if venue name equals venue address (indicating a custom location)
-            (venueData.name && venueData.address && venueData.name === venueData.address) ||
+            (venueData.name &&
+              venueData.address &&
+              venueData.name === venueData.address) ||
             // Check if the venue name looks like an address (contains common address patterns)
-            (venueData.name && (
-              venueData.name.includes(',') || 
-              venueData.name.includes('Street') || 
-              venueData.name.includes('Str.') ||
-              venueData.name.includes('Road') ||
-              venueData.name.includes('Ave') ||
-              venueData.name.includes('Boulevard') ||
-              venueData.name.includes('Germany') ||
-              venueData.name.includes('Deutschland')
-            ));
+            (venueData.name &&
+              (venueData.name.includes(",") ||
+                venueData.name.includes("Street") ||
+                venueData.name.includes("Str.") ||
+                venueData.name.includes("Road") ||
+                venueData.name.includes("Ave") ||
+                venueData.name.includes("Boulevard") ||
+                venueData.name.includes("Germany") ||
+                venueData.name.includes("Deutschland")));
 
           if (isCustomLocation) {
             // Enhanced sport type detection
             let sportType = "General";
-            
+
             if (activity.sportType) {
               // Case 1: sportType is already a populated object with sportName
               if (
-                typeof activity.sportType === 'object' &&
+                typeof activity.sportType === "object" &&
                 activity.sportType !== null &&
-                'sportName' in activity.sportType &&
-                typeof (activity.sportType as { sportName?: string }).sportName === 'string'
+                "sportName" in activity.sportType &&
+                typeof (activity.sportType as { sportName?: string })
+                  .sportName === "string"
               ) {
-                sportType = (activity.sportType as { sportName: string }).sportName;
+                sportType = (activity.sportType as { sportName: string })
+                  .sportName;
               }
               // Case 2: sportType is just an ID string - look it up in allSportTypes
-              else if (typeof activity.sportType === 'string') {
-                const foundSportType = allSportTypes.find(sport => sport._id === activity.sportType);
+              else if (typeof activity.sportType === "string") {
+                const foundSportType = allSportTypes.find(
+                  (sport) => sport._id === activity.sportType
+                );
                 if (foundSportType) {
                   sportType = foundSportType.sportName;
                 }
               }
             }
-            
+
             customLocations.push({
               latitude: location.latitude,
               longitude: location.longitude,
@@ -241,15 +261,24 @@ export default function HostGame() {
         }
       });
 
-      console.log("Detected custom locations:", customLocations); // Debug log
-      console.log("Detected venue locations:", venueLocations); // Debug log
-
-      setHostedVenueLocations(venueLocations);
-      setCustomHostedLocations(customLocations);
-    } else {
-      // If no hosted activities, clear the arrays
-      setHostedVenueLocations([]);
-      setCustomHostedLocations([]);
+      // Only update state if arrays actually changed
+      setHostedVenueLocations(prev => {
+        if (JSON.stringify(prev) !== JSON.stringify(venueLocations)) {
+          return venueLocations;
+        }
+        return prev;
+      });
+      
+      setCustomHostedLocations(prev => {
+        if (JSON.stringify(prev) !== JSON.stringify(customLocations)) {
+          return customLocations;
+        }
+        return prev;
+      });
+    } else if (hostedActivities.length === 0) {
+      // If no hosted activities, clear the arrays only if they're not already empty
+      setHostedVenueLocations(prev => prev.length > 0 ? [] : prev);
+      setCustomHostedLocations(prev => prev.length > 0 ? [] : prev);
     }
   }, [hostedActivities, allSportTypes]);
 
@@ -268,16 +297,18 @@ export default function HostGame() {
     );
   }, []);
 
-  const hasTemporaryCustomLocation = customHostedLocations.some(customLoc => {
-    // Check if this custom location is NOT from hosted activities (i.e., it's temporary)
-    return !hostedVenueLocations.some(hostedLoc => {
-      const distance = Math.sqrt(
-        Math.pow(hostedLoc.latitude - customLoc.latitude, 2) + 
-        Math.pow(hostedLoc.longitude - customLoc.longitude, 2)
-      );
-      return distance < 0.001;
+  const hasTemporaryCustomLocation = useMemo(() => {
+    return customHostedLocations.some((customLoc) => {
+      // Check if this custom location is NOT from hosted activities (i.e., it's temporary)
+      return !hostedVenueLocations.some((hostedLoc) => {
+        const distance = Math.sqrt(
+          Math.pow(hostedLoc.latitude - customLoc.latitude, 2) +
+            Math.pow(hostedLoc.longitude - customLoc.longitude, 2)
+        );
+        return distance < 0.001;
+      });
     });
-  });
+  }, [customHostedLocations, hostedVenueLocations]);
 
   return (
     <ProtectedPageWrapper>
@@ -292,11 +323,10 @@ export default function HostGame() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-1">
-            <GameForm 
-              ref={gameFormRef} 
+            <GameForm
+              ref={gameFormRef}
               enableLocationPicker={enableLocationPicker}
               onToggleLocationPicker={toggleLocationPicker}
-              onDeleteCustomLocation={handleRemoveCustomLocation}
               hasCustomLocation={hasTemporaryCustomLocation}
             />
           </div>
