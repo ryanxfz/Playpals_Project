@@ -11,12 +11,7 @@ import { routes } from "@/constants";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
 import RadiusSelector from "@/common/filter/RadiusSelector";
 import { useGetAllSportTypes } from "@/hooks/useSportType";
-
-interface Location {
-  address: string;
-  latitude: number;
-  longitude: number;
-}
+import type {GameFormRef} from "@/common/host/GameForm";
 
 export default function HostGame() {
   const navigate = useNavigate();
@@ -30,10 +25,8 @@ export default function HostGame() {
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   const { data: allSportTypes = [] } = useGetAllSportTypes();
 
-  const gameFormRef = useRef<{
-    handleLocationFromMap: (location: Location) => void;
-    getCurrentSportType: () => string;
-  }>(null);
+  const gameFormRef = useRef<GameFormRef>(null);
+
 
   const handleViewAll = () => {
     navigate(`${routes.profile.path}?tab=hosted`);

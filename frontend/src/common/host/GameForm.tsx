@@ -34,7 +34,7 @@ export interface GameFormRef {
 interface GameFormProps {
   enableLocationPicker?: boolean;
   onToggleLocationPicker?: () => void;
-  onDeleteCustomLocation?: () => void; // Add this new prop
+  onDeleteCustomLocation?: (latitude: number, longitude: number) => void;
   hasCustomLocation?: boolean;
 }
 
@@ -56,6 +56,12 @@ const GameForm = forwardRef<GameFormRef, GameFormProps>(({
     onSubmit,
   } = useGameForm();
 
+  type LocationType = {
+    address: string;
+    latitude: number;
+    longitude: number;
+  };
+
   const clearCustomLocation = () => {
     // Clear the location field in the form
     form.setValue("location", "");
@@ -63,7 +69,18 @@ const GameForm = forwardRef<GameFormRef, GameFormProps>(({
     
     // Call the parent component's delete handler
     if (onDeleteCustomLocation) {
-      onDeleteCustomLocation();
+      const currentLocation = form.getValues("location") as LocationType | string;
+      if (
+        currentLocation &&
+        typeof currentLocation === "object" &&
+        "latitude" in currentLocation &&
+        "longitude" in currentLocation
+      ) {
+        onDeleteCustomLocation(
+          (currentLocation as LocationType).latitude,
+          (currentLocation as LocationType).longitude
+        );
+      }
     }
   };
 
