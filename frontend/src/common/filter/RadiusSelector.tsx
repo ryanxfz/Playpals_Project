@@ -12,6 +12,8 @@ interface RadiusSelectorProps {
   className?: string;
   size?: "sm" | "default";
   options?: number[];
+  disabled?: boolean;
+  loading?: boolean;
 }
 
 export default function RadiusSelector({
@@ -19,16 +21,22 @@ export default function RadiusSelector({
   onValueChange,
   className,
   size = "default",
-  options = [2, 3, 5, 10, 20, 50],
+  options = [2, 5, 10],
+  disabled = false,
+  loading = false,
 }: RadiusSelectorProps) {
   return (
     <div className={`flex items-center gap-4 ${className}`}>
       <Select
         value={value.toString()}
-        onValueChange={(val) => onValueChange(Number(val))}
+        onValueChange={(val) => !disabled && !loading ? onValueChange(Number(val)) : undefined}
+        disabled={disabled || loading}
       >
-        <SelectTrigger size={size} className="w-fit min-w-[80px">
-          <SelectValue placeholder="Select radius (Km)" />
+        <SelectTrigger 
+          size={size} 
+          className={`w-fit min-w-[80px] ${(disabled || loading) ? 'opacity-50 cursor-not-allowed' : ''}`}
+        >
+          <SelectValue placeholder={loading ? "Loading..." : "Select radius (Km)"} />
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (

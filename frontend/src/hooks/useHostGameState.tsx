@@ -23,6 +23,7 @@ export const useHostGameState = () => {
     CustomHostedLocation[]
   >([]);
   const [enableLocationPicker, setEnableLocationPicker] = useState(false);
+  const [venuesLoading, setVenuesLoading] = useState(false);
 
   // Get user's location on mount
   useEffect(() => {
@@ -58,7 +59,10 @@ export const useHostGameState = () => {
     setHostedVenueLocations,
     setCustomHostedLocations,
     setEnableLocationPicker,
+    setVenuesLoading,
     // Handlers
     handleSportChange,
+    // Loading state
+    venuesLoading,
   };
 };

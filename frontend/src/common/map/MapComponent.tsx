@@ -36,6 +36,8 @@ interface MapComponentProps {
     sportType: string;
     address: string;
   }>;
+  onRadiusChange?: (radius: number) => void;
+  onVenuesLoadingChange?: (loading: boolean) => void;
 }
 
 export default function MapComponent({
@@ -47,7 +49,7 @@ export default function MapComponent({
   mapStyle = "mapbox://styles/mapbox/streets-v12",
   markers = [],
   showSportVenues = false,
-  radius = 5,
+  radius = 2,
   userLocation,
   onRemoveCustomLocation,
   hostedVenueLocations = [],
@@ -55,6 +57,7 @@ export default function MapComponent({
   enableLocationPicker = false,
   customHostedLocations = [],
   selectedSportType,
+  onVenuesLoadingChange,
 }: MapComponentProps) {
   const {
     viewState,
@@ -75,6 +78,7 @@ export default function MapComponent({
     zoomToUserLocation,
     zoomIn,
     zoomOut,
+    venuesLoading,
     mapRef,
   } = useMapComponent(
     longitude,
@@ -140,6 +144,13 @@ export default function MapComponent({
       }));
     }
   }, [markers, setSelectedMarker, setViewState]);
+
+  // Report venues loading state to parent
+  useEffect(() => {
+    if (onVenuesLoadingChange) {
+      onVenuesLoadingChange(venuesLoading);
+    }
+  }, [venuesLoading, onVenuesLoadingChange]);
 
   const handleMarkerClickWithRemovable = useCallback(
     (marker: MarkerData) => {

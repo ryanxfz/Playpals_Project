@@ -47,7 +47,7 @@ export const useMapComponent = (
   } | null>(null);
 
   const mapRef = useRef<MapRef>(null);
-  const { venues, fetchVenues } = useSportVenues();
+  const { venues, fetchVenues, loading: venuesLoading } = useSportVenues();
   const { reverseGeocode, isGeocoding } = useGeocoding();
 
   // Calculate bounds based on radius when provided, otherwise use default offset
@@ -245,6 +245,7 @@ export const useMapComponent = (
     zoomIn,
     zoomOut,
     isGeocoding,
+    venuesLoading,
     mapRef,
   };
 };

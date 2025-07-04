@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import MapComponent from "../common/map/MapComponent";
 import FindGameCard from "@/find/FindGameCard";
 import { Input } from "@/components/ui/input";
@@ -63,11 +63,33 @@ export default function FindGames() {
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(
     null
   );
+  const [isLoadingFilter, setIsLoadingFilter] = useState(false);
 
   const queryClient = useQueryClient();
   const userLocation = useUserLocation();
   const { activities, clearProcessed } =
     useEnrichedActivities(availableActivities);
+
+  // Handle loading state for radius changes
+  const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
+  useEffect(() => {
+    setIsLoadingFilter(true);
+    
+    if (loadingTimeoutRef.current) {
+      clearTimeout(loadingTimeoutRef.current);
+    }
+    
+    loadingTimeoutRef.current = setTimeout(() => {
+      setIsLoadingFilter(false);
+    }, 500); // 500ms delay to simulate filtering
+    
+    return () => {
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+      }
+    };
+  }, [radius, selectedSportType]);
 
   useEffect(() => {
     updatePastActivitiesStatus()
@@ -177,7 +199,7 @@ export default function FindGames() {
               />
             </div>
             <div className="flex items-center gap-4">
-              <RadiusSelector value={radius} onValueChange={setRadius} />
+              <RadiusSelector value={radius} onValueChange={setRadius} loading={isLoadingFilter} />
             </div>
             <div className="w-80">
               <Input

@@ -77,14 +77,16 @@ const MapControls = ({
   enableLocationPicker,
   onRadiusChange,
   onToggleLocationPicker,
+  venuesLoading,
 }: {
   radius: number;
   enableLocationPicker: boolean;
   onRadiusChange: (value: number) => void;
   onToggleLocationPicker: () => void;
+  venuesLoading?: boolean;
 }) => (
   <div className="flex mb-4 items-center gap-2">
-    <RadiusSelector value={radius} onValueChange={onRadiusChange} />
+    <RadiusSelector value={radius} onValueChange={onRadiusChange} loading={venuesLoading} />
     <Button
       variant={enableLocationPicker ? "default" : "outline"}
       size={"default"}
@@ -117,10 +119,12 @@ export default function HostGame() {
     hostedVenueLocations,
     customHostedLocations,
     enableLocationPicker,
+    venuesLoading,
     setRadius,
     setHostedVenueLocations,
     setCustomHostedLocations,
     setEnableLocationPicker,
+    setVenuesLoading,
     handleSportChange,
   } = useHostGameState();
 
@@ -177,6 +181,7 @@ export default function HostGame() {
               enableLocationPicker={enableLocationPicker}
               onRadiusChange={setRadius}
               onToggleLocationPicker={handleToggleLocationPicker}
+              venuesLoading={venuesLoading}
             />
 
             {/* Map Container with calculated height */}
@@ -194,6 +199,7 @@ export default function HostGame() {
                     enableLocationPicker={enableLocationPicker}
                     customHostedLocations={customHostedLocations}
                     selectedSportType={selectedSportType}
+                    onVenuesLoadingChange={setVenuesLoading}
                   />
                 </CardContent>
               </Card>
