@@ -3,8 +3,9 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import { useMapComponent, type MarkerData } from "@/hooks/useMapComponent";
 import { MapMarkers } from "@/common/map/MapMarkers";
 import { UserLocationPopupCard, MarkerPopupCard } from "@/common/map/PopupCard";
+import { MapActions } from "@/common/map/MapActions";
 import "./MapComponent.css";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 
 interface MapComponentProps {
   width?: number | string;
@@ -66,6 +67,13 @@ export default function MapComponent({
     setShowUserPopup,
     locationLoaded,
     venues,
+    pendingLocation,
+    handleMapClick,
+    formatCoordinates,
+    getDirections,
+    handleMarkerClick,
+    zoomToUserLocation,
+    mapRef,
   } = useMapComponent(
     longitude,
     latitude,
@@ -73,119 +81,76 @@ export default function MapComponent({
     showSportVenues,
     radius,
     userLocation,
-    selectedSportType
+    selectedSportType,
+    onChooseLocation,
+    enableLocationPicker
   );
 
-  const checkIfVenueHasHostedEvent = useCallback((venueLat: number, venueLng: number) => {
-    return hostedVenueLocations.some(location => {
-      const distance = Math.sqrt(
-        Math.pow(location.latitude - venueLat, 2) + 
-        Math.pow(location.longitude - venueLng, 2)
-      );
-      return distance < 0.001; // Small tolerance for coordinate matching
-    });
-  }, [hostedVenueLocations]);
+  const checkIfVenueHasHostedEvent = useCallback(
+    (venueLat: number, venueLng: number) => {
+      return hostedVenueLocations.some((location) => {
+        const distance = Math.sqrt(
+          Math.pow(location.latitude - venueLat, 2) +
+            Math.pow(location.longitude - venueLng, 2)
+        );
+        return distance < 0.001; // Small tolerance for coordinate matching
+      });
+    },
+    [hostedVenueLocations]
+  );
 
-  const isRemovableCustomLocation = useCallback((latitude: number, longitude: number) => {
-    // Check if this location is NOT from hosted venue locations (persistent)
-    const isPersistent = hostedVenueLocations.some(hostedLoc => {
-      const distance = Math.sqrt(
-        Math.pow(hostedLoc.latitude - latitude, 2) + 
-        Math.pow(hostedLoc.longitude - longitude, 2)
-      );
-      return distance < 0.001;
-    });
-    return !isPersistent; // Removable if not persistent
-  }, [hostedVenueLocations]);
+  const isRemovableCustomLocation = useCallback(
+    (latitude: number, longitude: number) => {
+      // Check if this location is NOT from hosted venue locations (persistent)
+      const isPersistent = hostedVenueLocations.some((hostedLoc) => {
+        const distance = Math.sqrt(
+          Math.pow(hostedLoc.latitude - latitude, 2) +
+            Math.pow(hostedLoc.longitude - longitude, 2)
+        );
+        return distance < 0.001;
+      });
+      return !isPersistent; // Removable if not persistent
+    },
+    [hostedVenueLocations]
+  );
 
   // Update venues with hosted event information
-  const venuesWithHostedInfo = venues?.map(venue => ({
-    ...venue,
-    hasHostedEvent: checkIfVenueHasHostedEvent(venue.latitude, venue.longitude)
-  })) || [];
+  const venuesWithHostedInfo =
+    venues?.map((venue) => ({
+      ...venue,
+      hasHostedEvent: checkIfVenueHasHostedEvent(
+        venue.latitude,
+        venue.longitude
+      ),
+    })) || [];
 
   useEffect(() => {
-    const selectedMarkerFromProps = markers.find(marker => marker.isSelected);
-      if (selectedMarkerFromProps) {
-        setSelectedMarker(selectedMarkerFromProps);
-        
-        // Center the map on the selected marker
-        setViewState(prevState => ({
-          ...prevState,
-          longitude: selectedMarkerFromProps.longitude,
-          latitude: selectedMarkerFromProps.latitude,
-          zoom: prevState.zoom || 15 // Keep current zoom or set to 15 if undefined
-        }));
-      }
+    const selectedMarkerFromProps = markers.find((marker) => marker.isSelected);
+    if (selectedMarkerFromProps) {
+      setSelectedMarker(selectedMarkerFromProps);
+
+      // Center the map on the selected marker
+      setViewState((prevState) => ({
+        ...prevState,
+        longitude: selectedMarkerFromProps.longitude,
+        latitude: selectedMarkerFromProps.latitude,
+        zoom: prevState.zoom || 15, // Keep current zoom or set to 15 if undefined
+      }));
+    }
   }, [markers, setSelectedMarker, setViewState]);
 
-  const formatCoordinates = useCallback((lat: number, lng: number) => {
-    return `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-  }, []);
-
-  const getDirections = useCallback((lat: number, lng: number) => {
-    window.open(
-      `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`,
-      "_blank"
-    );
-  }, []);
-
-  const handleMarkerClick = useCallback((marker: MarkerData) => {
-    setSelectedMarker({
-      ...marker,
-      isRemovable: marker.label === "Custom Hosted Location" 
-        ? isRemovableCustomLocation(marker.latitude, marker.longitude)
-        : false
-    });
-  }, [setSelectedMarker, isRemovableCustomLocation]);
-
-  const [pendingLocation, setPendingLocation] = useState<{
-    latitude: number;
-    longitude: number;
-  } | null>(null);
-
-  const handleMapClick = useCallback(async (event: { lngLat: { lat: number; lng: number } }) => {
-    if (!enableLocationPicker || !onChooseLocation) return;
-    
-    const { lngLat } = event;
-    const lat = lngLat.lat;
-    const lng = lngLat.lng;
-    
-    // Set pending location immediately for visual feedback
-    setPendingLocation({ latitude: lat, longitude: lng });
-    
-    try {
-      // Reverse geocode to get address
-      const response = await fetch(
-        `https://api.mapbox.com/geocoding/v5/mapbox.places/${lng},${lat}.json?access_token=${import.meta.env.VITE_MAPBOX_ACCESS_TOKEN}`
-      );
-      const data = await response.json();
-      
-      let address = "Custom Location";
-      if (data.features && data.features.length > 0) {
-        address = data.features[0].place_name || "Custom Location";
-      }
-      
-      onChooseLocation({
-        address,
-        latitude: lat,
-        longitude: lng,
+  const handleMarkerClickWithRemovable = useCallback(
+    (marker: MarkerData) => {
+      handleMarkerClick({
+        ...marker,
+        isRemovable:
+          marker.label === "Custom Hosted Location"
+            ? isRemovableCustomLocation(marker.latitude, marker.longitude)
+            : false,
       });
-      
-      // Clear pending location after successful selection
-      setPendingLocation(null);
-      
-    } catch (error) {
-      console.error("Error reverse geocoding:", error);
-      // Still call onChooseLocation with basic info
-      onChooseLocation({
-        address: "Custom Location",
-        latitude: lat,
-        longitude: lng,
-      });
-      setPendingLocation(null);
-    }
-  }, [enableLocationPicker, onChooseLocation]);
+    },
+    [handleMarkerClick, isRemovableCustomLocation]
+  );
 
   return (
     <div className="w-full h-full overflow-hidden rounded-lg border shadow-md relative">
@@ -194,7 +159,15 @@ export default function MapComponent({
           Click on the map to set a custom location
         </div>
       )}
+
+      {/* Map actions container */}
+      <MapActions
+        locationLoaded={locationLoaded}
+        onZoomToUserLocation={zoomToUserLocation}
+      />
+
       <Map
+        ref={mapRef}
         mapboxAccessToken={import.meta.env.VITE_MAPBOX_ACCESS_TOKEN}
         {...viewState}
         onMove={(evt) => setViewState(evt.viewState)}
@@ -207,7 +180,7 @@ export default function MapComponent({
           markers={markers}
           venues={venuesWithHostedInfo}
           showSportVenues={showSportVenues}
-          onMarkerClick={handleMarkerClick}
+          onMarkerClick={handleMarkerClickWithRemovable}
           customHostedLocations={customHostedLocations}
           hostedVenueLocations={hostedVenueLocations}
         />
@@ -221,7 +194,6 @@ export default function MapComponent({
             <div className="w-6 h-6 bg-purple-500 rounded-full border-2 border-white shadow-lg animate-pulse" />
           </Marker>
         )}
-
 
         {/* User location marker */}
         {locationLoaded && (
