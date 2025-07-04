@@ -29,29 +29,25 @@ export const MapActions = ({
       )}
 
       {/* Zoom controls */}
-      <div className="flex flex-col gap-1">
-        {/* Zoom in button */}
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={onZoomIn}
-          className="bg-white hover:bg-gray-50 border-gray-300 shadow-md "
-        >
-          <Plus className="w-4 h-4 text-gray-600" />
-        </Button>
+      {/* Zoom in button */}
+      <Button
+        variant="outline"
+        size="icon"
+        onClick={onZoomIn}
+        className="bg-white hover:bg-gray-50 border-gray-300 shadow-md "
+      >
+        <Plus className="w-4 h-4 text-gray-600" />
+      </Button>
 
-        {/* Zoom out button */}
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={onZoomOut}
-          className="bg-white hover:bg-gray-50 border-gray-300 shadow-md"
-        >
-          <Minus className="w-4 h-4 text-gray-600" />
-        </Button>
-      </div>
-
-      {/* Future actions can be added here */}
+      {/* Zoom out button */}
+      <Button
+        variant="outline"
+        size="icon"
+        onClick={onZoomOut}
+        className="bg-white hover:bg-gray-50 border-gray-300 shadow-md"
+      >
+        <Minus className="w-4 h-4 text-gray-600" />
+      </Button>
     </div>
   );
 };
