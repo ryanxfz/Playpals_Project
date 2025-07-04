@@ -73,6 +73,8 @@ export default function MapComponent({
     getDirections,
     handleMarkerClick,
     zoomToUserLocation,
+    zoomIn,
+    zoomOut,
     mapRef,
   } = useMapComponent(
     longitude,
@@ -164,6 +166,8 @@ export default function MapComponent({
       <MapActions
         locationLoaded={locationLoaded}
         onZoomToUserLocation={zoomToUserLocation}
+        onZoomIn={zoomIn}
+        onZoomOut={zoomOut}
       />
 
       <Map

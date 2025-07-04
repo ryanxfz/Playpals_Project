@@ -207,6 +207,24 @@ export const useMapComponent = (
     }
   }, [locationLoaded, userLongitude, userLatitude]);
 
+  const zoomIn = useCallback(() => {
+    if (mapRef.current) {
+      const currentZoom = mapRef.current.getZoom();
+      mapRef.current.zoomTo(currentZoom + 1, {
+        duration: 300,
+      });
+    }
+  }, []);
+
+  const zoomOut = useCallback(() => {
+    if (mapRef.current) {
+      const currentZoom = mapRef.current.getZoom();
+      mapRef.current.zoomTo(currentZoom - 1, {
+        duration: 300,
+      });
+    }
+  }, []);
+
   return {
     viewState,
     setViewState,
@@ -224,6 +242,8 @@ export const useMapComponent = (
     getDirections,
     handleMarkerClick,
     zoomToUserLocation,
+    zoomIn,
+    zoomOut,
     isGeocoding,
     mapRef,
   };

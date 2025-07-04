@@ -1,14 +1,18 @@
-import { LocateFixed } from "lucide-react";
+import { LocateFixed, Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface MapActionsProps {
   locationLoaded: boolean;
   onZoomToUserLocation: () => void;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
 }
 
 export const MapActions = ({
   locationLoaded,
   onZoomToUserLocation,
+  onZoomIn,
+  onZoomOut,
 }: MapActionsProps) => {
   return (
     <div className="absolute bottom-6 right-2 z-10 flex flex-col gap-2">
@@ -18,12 +22,34 @@ export const MapActions = ({
           variant="outline"
           size="icon"
           onClick={onZoomToUserLocation}
-          title="Zoom to my location"
           className="bg-white hover:bg-gray-50 border-gray-300 shadow-md"
         >
-          <LocateFixed className="w-4 h-4 text-gray-600" />
+          <LocateFixed className="w-3 h-3 text-gray-600" />
         </Button>
       )}
+
+      {/* Zoom controls */}
+      <div className="flex flex-col gap-1">
+        {/* Zoom in button */}
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={onZoomIn}
+          className="bg-white hover:bg-gray-50 border-gray-300 shadow-md "
+        >
+          <Plus className="w-4 h-4 text-gray-600" />
+        </Button>
+
+        {/* Zoom out button */}
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={onZoomOut}
+          className="bg-white hover:bg-gray-50 border-gray-300 shadow-md"
+        >
+          <Minus className="w-4 h-4 text-gray-600" />
+        </Button>
+      </div>
 
       {/* Future actions can be added here */}
     </div>
