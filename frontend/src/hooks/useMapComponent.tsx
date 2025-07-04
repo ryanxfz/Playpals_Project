@@ -10,7 +10,6 @@ export interface MarkerData {
   description?: string;
   isSelected?: boolean;
   isRemovable?: boolean;
-
 }
 
 export const useMapComponent = (
@@ -23,6 +22,7 @@ export const useMapComponent = (
     latitude: number;
     longitude: number;
   },
+  selectedSportType?: string
 ) => {
   const [viewState, setViewState] = useState({
     longitude,
@@ -114,7 +114,7 @@ export const useMapComponent = (
   useEffect(() => {
     if (locationLoaded && showSportVenues) {
       if (radius || viewState.zoom >= 13) {
-        fetchVenues(debouncedBounds);
+        fetchVenues(debouncedBounds, selectedSportType);
       }
     }
   }, [
@@ -123,6 +123,8 @@ export const useMapComponent = (
     locationLoaded,
     showSportVenues,
     radius,
+    selectedSportType,
+    fetchVenues,
   ]);
 
   return {

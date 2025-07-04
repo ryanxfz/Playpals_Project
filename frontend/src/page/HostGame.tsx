@@ -2,7 +2,7 @@ import GameCard from "@/common/host/GameCard";
 import GameForm from "@/common/host/GameForm";
 import MapComponent from "@/common/map/MapComponent";
 import { Card, CardContent } from "@/components/ui/card";
-import { useRef, useState, useEffect, useMemo, useCallback } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useActivitiesByHost } from "@/hooks/useActivities";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import ProtectedPageWrapper from "@/components/ui/page-wrapper";
 import RadiusSelector from "@/common/filter/RadiusSelector";
 import { useGetAllSportTypes } from "@/hooks/useSportType";
 import type { GameFormRef } from "@/common/host/GameForm";
+import { MapPinCheck, MapPinX } from "lucide-react";
 
 interface CustomLocation {
   address: string;
@@ -37,6 +38,7 @@ export default function HostGame() {
   };
 
   const [radius, setRadius] = useState(2);
+  const [selectedSportType, setSelectedSportType] = useState<string>("");
   const [userLocation, setUserLocation] = useState<
     | {
         latitude: number;
@@ -141,11 +143,7 @@ export default function HostGame() {
 
       // Clear the form location field if this was the current location
       if (gameFormRef.current) {
-        gameFormRef.current.handleLocationFromMap({
-          address: "",
-          latitude: 0,
-          longitude: 0,
-        });
+        gameFormRef.current.clearCustomLocation();
       }
     },
     [hostedVenueLocations]
@@ -153,21 +151,49 @@ export default function HostGame() {
 
   const toggleLocationPicker = useCallback(() => {
     if (enableLocationPicker) {
-      // Clear all custom hosted locations when canceling
-
-      setCustomHostedLocations([]);
+      // Only clear temporary custom locations when canceling (not persistent ones)
+      setCustomHostedLocations((prev) => {
+        // Keep only locations that are from actual hosted games (persistent)
+        return prev.filter((customLoc) => {
+          return hostedVenueLocations.some((hostedLoc) => {
+            const distance = Math.sqrt(
+              Math.pow(hostedLoc.latitude - customLoc.latitude, 2) +
+                Math.pow(hostedLoc.longitude - customLoc.longitude, 2)
+            );
+            return distance < 0.001;
+          });
+        });
+      });
 
       // Clear the form location field
       if (gameFormRef.current) {
-        gameFormRef.current.handleLocationFromMap({
-          address: "",
-          latitude: 0,
-          longitude: 0,
-        });
+        gameFormRef.current.clearCustomLocation();
       }
     }
     setEnableLocationPicker(!enableLocationPicker);
-  }, [enableLocationPicker]);
+  }, [enableLocationPicker, hostedVenueLocations]);
+
+  const handleClearCustomLocation = useCallback(() => {
+    // Clear only temporary custom locations (not persistent ones)
+    setCustomHostedLocations((prev) => {
+      return prev.filter((customLoc) => {
+        return hostedVenueLocations.some((hostedLoc) => {
+          const distance = Math.sqrt(
+            Math.pow(hostedLoc.latitude - customLoc.latitude, 2) +
+              Math.pow(hostedLoc.longitude - customLoc.longitude, 2)
+          );
+          return distance < 0.001;
+        });
+      });
+    });
+
+    // Turn off location picker
+    setEnableLocationPicker(false);
+  }, [hostedVenueLocations]);
+
+  const handleSportChange = useCallback((sportName: string) => {
+    setSelectedSportType(sportName);
+  }, []);
 
   useEffect(() => {
     if (hostedActivities.length > 0 && allSportTypes.length > 0) {
@@ -300,19 +326,6 @@ export default function HostGame() {
     );
   }, []);
 
-  const hasTemporaryCustomLocation = useMemo(() => {
-    return customHostedLocations.some((customLoc) => {
-      // Check if this custom location is NOT from hosted activities (i.e., it's temporary)
-      return !hostedVenueLocations.some((hostedLoc) => {
-        const distance = Math.sqrt(
-          Math.pow(hostedLoc.latitude - customLoc.latitude, 2) +
-            Math.pow(hostedLoc.longitude - customLoc.longitude, 2)
-        );
-        return distance < 0.001;
-      });
-    });
-  }, [customHostedLocations, hostedVenueLocations]);
-
   return (
     <ProtectedPageWrapper>
       <div className="flex flex-col">
@@ -328,15 +341,25 @@ export default function HostGame() {
           <div className="lg:col-span-1">
             <GameForm
               ref={gameFormRef}
-              enableLocationPicker={enableLocationPicker}
-              onToggleLocationPicker={toggleLocationPicker}
-              hasCustomLocation={hasTemporaryCustomLocation}
+              onClearCustomLocation={handleClearCustomLocation}
+              onSportChange={handleSportChange}
             />
           </div>
           <div className="lg:col-span-2 flex flex-col">
-            {/* Map Controls - Only radius selector now */}
-            <div className="mb-4 flex-shrink-0">
+            <div className="flex mb-4 items-center gap-2">
               <RadiusSelector value={radius} onValueChange={setRadius} />
+              <Button
+                variant={enableLocationPicker ? "default" : "outline"}
+                size={"default"}
+                onClick={toggleLocationPicker}
+                className="flex items-center gap-2"
+              >
+                {enableLocationPicker ? (
+                  <MapPinX className="w-4 h-4" />
+                ) : (
+                  <MapPinCheck className="w-4 h-4" />
+                )}
+              </Button>
             </div>
 
             {/* Map Container with calculated height */}
@@ -352,8 +375,8 @@ export default function HostGame() {
                     userLocation={userLocation}
                     hostedVenueLocations={hostedVenueLocations}
                     enableLocationPicker={enableLocationPicker}
-                    //selectedSportType={gameFormRef.current?.getCurrentSportType()}
                     customHostedLocations={customHostedLocations}
+                    selectedSportType={selectedSportType}
                   />
                 </CardContent>
               </Card>

@@ -1,5 +1,5 @@
 import { forwardRef, useImperativeHandle } from "react";
-import { Loader2, MapPin } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGameForm } from "@/hooks/useGameForm";
 import {
@@ -34,20 +34,12 @@ export interface GameFormRef {
 }
 
 interface GameFormProps {
-  enableLocationPicker?: boolean;
-  onToggleLocationPicker?: () => void;
-  hasCustomLocation?: boolean;
+  onClearCustomLocation?: () => void;
+  onSportChange?: (sportName: string) => void;
 }
 
 const GameForm = forwardRef<GameFormRef, GameFormProps>(
-  (
-    {
-      enableLocationPicker = false,
-      onToggleLocationPicker,
-      hasCustomLocation = false,
-    },
-    ref
-  ) => {
+  ({ onClearCustomLocation, onSportChange }, ref) => {
     const {
       form,
       sportTypes,
@@ -60,18 +52,22 @@ const GameForm = forwardRef<GameFormRef, GameFormProps>(
       onSubmit,
     } = useGameForm();
 
-
     const clearCustomLocation = () => {
       // Clear the location field in the form
       form.setValue("location", "");
       form.clearErrors("location");
     };
 
-    const handleClearButtonClick = () => {
+    const handleClearCustomLocation = () => {
       clearCustomLocation();
-      // Also toggle location picker off to clear temporary markers
-      if (enableLocationPicker && onToggleLocationPicker) {
-        onToggleLocationPicker();
+      if (onClearCustomLocation) {
+        onClearCustomLocation();
+      }
+    };
+
+    const handleSportChange = (sportName: string) => {
+      if (onSportChange) {
+        onSportChange(sportName);
       }
     };
 
@@ -110,6 +106,7 @@ const GameForm = forwardRef<GameFormRef, GameFormProps>(
                   control={form.control}
                   sportTypes={sportTypes}
                   sportTypesLoading={sportTypesLoading}
+                  onSportChange={handleSportChange}
                 />
                 <MaxPlayersField control={form.control} />
               </div>
@@ -119,46 +116,12 @@ const GameForm = forwardRef<GameFormRef, GameFormProps>(
                 <TimeField control={form.control} />
               </div>
 
-              <div className="space-y-2">
-                <LocationField
-                  control={form.control}
-                  isGeocoding={isGeocoding}
-                  onLocationChange={handleLocationChange}
-                />
-
-                {/* Location Action Buttons */}
-                <div className="space-y-2">
-                  {/* Pick Location Button */}
-                  {onToggleLocationPicker && (
-                    <Button
-                      type="button"
-                      variant={enableLocationPicker ? "default" : "outline"}
-                      size="sm"
-                      onClick={onToggleLocationPicker}
-                      className="w-full flex items-center gap-2"
-                    >
-                      <MapPin className="w-4 h-4" />
-                      {enableLocationPicker
-                        ? "Cancel Location Picker"
-                        : "Pick Location from Map"}
-                    </Button>
-                  )}
-
-                  {/* Delete Custom Location Button - only show if there's a custom location */}
-                  {hasCustomLocation && (
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="sm"
-                      onClick={handleClearButtonClick}
-                      className="w-full flex items-center gap-2"
-                    >
-                      <div className="w-4 h-4" />
-                      Remove Custom Location
-                    </Button>
-                  )}
-                </div>
-              </div>
+              <LocationField
+                control={form.control}
+                isGeocoding={isGeocoding}
+                onLocationChange={handleLocationChange}
+                onClearCustomLocation={handleClearCustomLocation}
+              />
 
               <div className="flex justify-end">
                 <Button

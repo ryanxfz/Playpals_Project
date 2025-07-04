@@ -4,7 +4,7 @@ import { useMapComponent, type MarkerData } from "@/hooks/useMapComponent";
 import { MapMarkers } from "@/common/map/MapMarkers";
 import { UserLocationPopupCard, MarkerPopupCard } from "@/common/map/PopupCard";
 import "./MapComponent.css";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 
 interface MapComponentProps {
   width?: number | string;
@@ -53,6 +53,7 @@ export default function MapComponent({
   onChooseLocation,
   enableLocationPicker = false,
   customHostedLocations = [],
+  selectedSportType,
 }: MapComponentProps) {
   const {
     viewState,
@@ -71,10 +72,11 @@ export default function MapComponent({
     zoom,
     showSportVenues,
     radius,
-    userLocation
+    userLocation,
+    selectedSportType
   );
 
-  const checkIfVenueHasHostedEvent = (venueLat: number, venueLng: number) => {
+  const checkIfVenueHasHostedEvent = useCallback((venueLat: number, venueLng: number) => {
     return hostedVenueLocations.some(location => {
       const distance = Math.sqrt(
         Math.pow(location.latitude - venueLat, 2) + 
@@ -82,9 +84,9 @@ export default function MapComponent({
       );
       return distance < 0.001; // Small tolerance for coordinate matching
     });
-  };
+  }, [hostedVenueLocations]);
 
-  const isRemovableCustomLocation = (latitude: number, longitude: number) => {
+  const isRemovableCustomLocation = useCallback((latitude: number, longitude: number) => {
     // Check if this location is NOT from hosted venue locations (persistent)
     const isPersistent = hostedVenueLocations.some(hostedLoc => {
       const distance = Math.sqrt(
@@ -94,9 +96,7 @@ export default function MapComponent({
       return distance < 0.001;
     });
     return !isPersistent; // Removable if not persistent
-  };
-
-  
+  }, [hostedVenueLocations]);
 
   // Update venues with hosted event information
   const venuesWithHostedInfo = venues?.map(venue => ({
@@ -117,34 +117,34 @@ export default function MapComponent({
           zoom: prevState.zoom || 15 // Keep current zoom or set to 15 if undefined
         }));
       }
-  }, [markers]);
+  }, [markers, setSelectedMarker, setViewState]);
 
-  const formatCoordinates = (lat: number, lng: number) => {
+  const formatCoordinates = useCallback((lat: number, lng: number) => {
     return `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-  };
+  }, []);
 
-  const getDirections = (lat: number, lng: number) => {
+  const getDirections = useCallback((lat: number, lng: number) => {
     window.open(
       `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`,
       "_blank"
     );
-  };
+  }, []);
 
-  const handleMarkerClick = (marker: any) => {
+  const handleMarkerClick = useCallback((marker: MarkerData) => {
     setSelectedMarker({
       ...marker,
       isRemovable: marker.label === "Custom Hosted Location" 
         ? isRemovableCustomLocation(marker.latitude, marker.longitude)
         : false
     });
-  };
+  }, [setSelectedMarker, isRemovableCustomLocation]);
 
   const [pendingLocation, setPendingLocation] = useState<{
     latitude: number;
     longitude: number;
   } | null>(null);
 
-  const handleMapClick = async (event: any) => {
+  const handleMapClick = useCallback(async (event: { lngLat: { lat: number; lng: number } }) => {
     if (!enableLocationPicker || !onChooseLocation) return;
     
     const { lngLat } = event;
@@ -185,7 +185,7 @@ export default function MapComponent({
       });
       setPendingLocation(null);
     }
-  };
+  }, [enableLocationPicker, onChooseLocation]);
 
   return (
     <div className="w-full h-full overflow-hidden rounded-lg border shadow-md relative">

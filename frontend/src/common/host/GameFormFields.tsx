@@ -26,6 +26,7 @@ import {
   SelectValue,
   SelectContent,
 } from "@/components/ui/select";
+import { Loader2, X } from "lucide-react";
 
 interface SportType {
   _id?: string;
@@ -77,10 +78,12 @@ export const SportField = ({
   control,
   sportTypes,
   sportTypesLoading,
+  onSportChange,
 }: {
   control: Control<GameFormData>;
   sportTypes: SportType[];
   sportTypesLoading: boolean;
+  onSportChange?: (sportName: string) => void;
 }) => (
   <FormField
     control={control}
@@ -88,7 +91,18 @@ export const SportField = ({
     render={({ field }) => (
       <FormItem>
         <FormLabel>Sport</FormLabel>
-        <Select onValueChange={field.onChange} value={field.value}>
+        <Select
+          onValueChange={(value) => {
+            field.onChange(value);
+            if (onSportChange) {
+              const selectedSport = sportTypes.find(
+                (sport) => sport._id === value
+              );
+              onSportChange(selectedSport?.sportName || "");
+            }
+          }}
+          value={field.value}
+        >
           <FormControl>
             <SelectTrigger className="w-full">
               <SelectValue
@@ -207,34 +221,60 @@ export const TimeField = ({ control }: { control: Control<GameFormData> }) => (
   />
 );
 
-export const LocationField = ({
+export function LocationField({
   control,
   isGeocoding,
   onLocationChange,
+  onClearCustomLocation,
 }: {
   control: Control<GameFormData>;
   isGeocoding: boolean;
-  onLocationChange: (address: string) => void;
-}) => (
-  <FormField
-    control={control}
-    name="location"
-    render={({ field }) => (
-      <FormItem>
-        <FormLabel>Location</FormLabel>
-        <FormControl>
-          <Input
-            placeholder="Enter address or click on map marker"
-            {...field}
-            onChange={(e) => {
-              field.onChange(e);
-              onLocationChange(e.target.value);
-            }}
-            disabled={isGeocoding}
-          />
-        </FormControl>
-        <FormMessage />
-      </FormItem>
-    )}
-  />
-);
+  onLocationChange: (value: string) => void;
+  onClearCustomLocation?: () => void;
+}) {
+  return (
+    <FormField
+      control={control}
+      name="location"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>Location *</FormLabel>
+          <FormControl>
+            <div className="relative">
+              <Input
+                {...field}
+                placeholder="Enter location address..."
+                onChange={(e) => {
+                  field.onChange(e);
+                  onLocationChange(e.target.value);
+                }}
+                disabled={isGeocoding}
+                className="pr-8"
+              />
+              {isGeocoding && (
+                <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                  <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
+                </div>
+              )}
+              {!isGeocoding && field.value && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    field.onChange("");
+                    if (onClearCustomLocation) {
+                      onClearCustomLocation();
+                    }
+                  }}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+}

@@ -23,7 +23,7 @@ interface UseSportVenuesReturn {
   venues: MarkerData[];
   loading: boolean;
   error: string | null;
-  fetchVenues: (bounds: Bounds) => Promise<void>;
+  fetchVenues: (bounds: Bounds, selectedSportType?: string) => Promise<void>;
   clearVenues: () => void;
 }
 
@@ -80,7 +80,7 @@ export const useSportVenues = (): UseSportVenuesReturn => {
   const abortControllerRef = useRef<AbortController | null>(null);
   const lastRequestTime = useRef<number>(0);
 
-  const fetchVenues = useCallback(async (bounds: Bounds) => {
+  const fetchVenues = useCallback(async (bounds: Bounds, selectedSportType?: string) => {
     const now = Date.now();
     if (now - lastRequestTime.current < 3000) {
       return;
@@ -89,7 +89,7 @@ export const useSportVenues = (): UseSportVenuesReturn => {
 
     const cacheKey = `${Math.round(bounds.north * 100)}-${Math.round(
       bounds.south * 100
-    )}-${Math.round(bounds.east * 100)}-${Math.round(bounds.west * 100)}`;
+    )}-${Math.round(bounds.east * 100)}-${Math.round(bounds.west * 100)}-${selectedSportType || 'all'}`;
 
     const cached = cache.current.get(cacheKey);
     if (cached && now - cached.timestamp < 600000) {
@@ -109,7 +109,8 @@ export const useSportVenues = (): UseSportVenuesReturn => {
     try {
       const osmVenues = await fetchOSMVenues(
         bounds,
-        abortControllerRef.current.signal
+        abortControllerRef.current.signal,
+        selectedSportType
       );
       cache.current.set(cacheKey, { data: osmVenues, timestamp: now });
 
@@ -141,9 +142,46 @@ export const useSportVenues = (): UseSportVenuesReturn => {
 
 const fetchOSMVenues = async (
   bounds: Bounds,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  selectedSportType?: string
 ): Promise<MarkerData[]> => {
-  const overpassQuery = `
+  let sportFilter = "";
+  if (selectedSportType && selectedSportType !== "General") {
+    const sportMap: Record<string, string> = {
+      Basketball: "basketball",
+      Running: "running|athletics",
+      Cycling: "cycling",
+      Soccer: "football|soccer",
+      Football: "football|soccer",
+      Badminton: "badminton",
+      Rugby: "rugby",
+      Tennis: "tennis",
+      "Table tennis": "table_tennis",
+      Padel: "padel",
+      Frisbee: "frisbee",
+      Volleyball: "volleyball",
+      Golf: "golf",
+    };
+
+    const osmSportName = sportMap[selectedSportType];
+    if (osmSportName) {
+      sportFilter = `["sport"~"^(${osmSportName})$"]`;
+    }
+  }
+  
+  const overpassQuery =
+    selectedSportType && selectedSportType !== "General" && sportFilter
+      ? `
+    [out:json][timeout:20];
+    (
+      node["leisure"~"^(sports_centre|stadium|swimming_pool|pitch)$"]${sportFilter}["leisure"!="fitness_centre"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
+      node${sportFilter}["leisure"!="fitness_centre"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
+      way["leisure"~"^(sports_centre|stadium|swimming_pool|pitch)$"]${sportFilter}["leisure"!="fitness_centre"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
+      way${sportFilter}["leisure"!="fitness_centre"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
+    );
+    out center;
+  `
+      : `
     [out:json][timeout:20];
     (
       node["leisure"~"^(sports_centre|stadium|swimming_pool|pitch)$"]["leisure"!="fitness_centre"](${bounds.south},${bounds.west},${bounds.north},${bounds.east});
