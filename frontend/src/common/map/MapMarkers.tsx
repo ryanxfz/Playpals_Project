@@ -69,18 +69,22 @@ export const MapMarkers = ({
           key={`custom-hosted-${location.latitude}-${location.longitude}-${index}`}
           longitude={location.longitude}
           latitude={location.latitude}
-          onClick={() => onMarkerClick({
-            longitude: location.longitude,
-            latitude: location.latitude,
-            sport: location.sportType,
-            label: "Custom Hosted Location",
-            description: location.address,
-          })}
+          onClick={() =>
+            onMarkerClick({
+              longitude: location.longitude,
+              latitude: location.latitude,
+              sport: location.sportType,
+              label: "Custom Hosted Location",
+              description: location.address,
+            })
+          }
         >
           <div
             className="w-6 h-6 bg-purple-200 rounded-full border-2 border-purple-500 shadow-sm cursor-pointer bg-center bg-no-repeat"
             style={{
-              backgroundImage: `url(${sportIcons[location.sportType] || sportIcons["General"]})`,
+              backgroundImage: `url(${
+                sportIcons[location.sportType] || sportIcons["General"]
+              })`,
               backgroundSize: "80%",
             }}
             title={`Custom ${location.sportType} Location`}
@@ -103,9 +107,7 @@ export const MapMarkers = ({
                 ${
                   venue.hasHostedEvent
                     ? "bg-purple-200 border-primary" // Purple for venues where you've hosted
-                    : venue.source === "mapbox"
-                    ? "bg-blue-200 border-blue-500"
-                    : "bg-green-200 border-green-500"
+                    : "bg-purple-200"
                 }
               `}
               style={{
