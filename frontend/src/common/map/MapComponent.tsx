@@ -6,6 +6,7 @@ import { UserLocationPopupCard, MarkerPopupCard } from "@/common/map/PopupCard";
 import { MapActions } from "@/common/map/MapActions";
 import "./MapComponent.css";
 import { useEffect, useCallback } from "react";
+import type { HostedLocation } from "@/hooks/useActivityLocations";
 
 interface VenueData {
   longitude: number;
@@ -38,15 +39,9 @@ interface MapComponentProps {
     longitude: number;
   }) => void;
   onRemoveCustomLocation?: (latitude: number, longitude: number) => void;
-  hostedVenueLocations?: Array<{ latitude: number; longitude: number }>;
   enableLocationPicker?: boolean;
   selectedSportType?: string;
-  customHostedLocations?: Array<{
-    latitude: number;
-    longitude: number;
-    sportType: string;
-    address: string;
-  }>;
+  hostedLocations?: HostedLocation[];
   onRadiusChange?: (radius: number) => void;
   onVenuesLoadingChange?: (loading: boolean) => void;
 }
@@ -63,10 +58,9 @@ export default function MapComponent({
   radius = 2,
   userLocation,
   onRemoveCustomLocation,
-  hostedVenueLocations = [],
   onChooseLocation,
   enableLocationPicker = false,
-  customHostedLocations = [],
+  hostedLocations = [],
   selectedSportType,
   onVenuesLoadingChange,
 }: MapComponentProps) {
@@ -105,35 +99,24 @@ export default function MapComponent({
 
   const checkIfVenueHasHostedEvent = useCallback(
     (venueLat: number, venueLng: number) => {
-      // Check in regular hosted venues
-      const isInHostedVenues = hostedVenueLocations.some((location) => {
+      // Check in hosted locations
+      return hostedLocations.some((location) => {
+        if (!location.isPersistent) return false; // Only check persistent locations
         const distance = Math.sqrt(
           Math.pow(location.latitude - venueLat, 2) +
             Math.pow(location.longitude - venueLng, 2)
         );
         return distance < 0.001; // Small tolerance for coordinate matching
       });
-
-      // Check in custom hosted locations
-      const isInCustomHostedVenues = customHostedLocations.some((location) => {
-        const distance = Math.sqrt(
-          Math.pow(location.latitude - venueLat, 2) +
-            Math.pow(location.longitude - venueLng, 2)
-        );
-        return distance < 0.001; // Small tolerance for coordinate matching
-      });
-
-      const hasHostedEvent = isInHostedVenues || isInCustomHostedVenues;
-
-      return hasHostedEvent;
     },
-    [hostedVenueLocations, customHostedLocations]
+    [hostedLocations]
   );
 
   const isRemovableCustomLocation = useCallback(
     (latitude: number, longitude: number) => {
-      // Check if this location is NOT from hosted venue locations (persistent)
-      const isPersistent = hostedVenueLocations.some((hostedLoc) => {
+      // Check if this location is NOT persistent (from hosted games)
+      const isPersistent = hostedLocations.some((hostedLoc) => {
+        if (!hostedLoc.isPersistent) return false;
         const distance = Math.sqrt(
           Math.pow(hostedLoc.latitude - latitude, 2) +
             Math.pow(hostedLoc.longitude - longitude, 2)
@@ -142,7 +125,7 @@ export default function MapComponent({
       });
       return !isPersistent; // Removable if not persistent
     },
-    [hostedVenueLocations]
+    [hostedLocations]
   );
 
   // Update venues with hosted event information
@@ -178,7 +161,24 @@ export default function MapComponent({
   }, [venuesLoading, onVenuesLoadingChange]);
 
   const handleMarkerClickWithRemovable = useCallback(
-    (marker: MarkerData | VenueData) => {
+    (marker: MarkerData | VenueData | HostedLocation) => {
+      // Handle HostedLocation objects
+      if ('isPersistent' in marker) {
+        const hostedLocation = marker as HostedLocation;
+        handleMarkerClick({
+          longitude: hostedLocation.longitude,
+          latitude: hostedLocation.latitude,
+          sport: hostedLocation.sportType,
+          label: hostedLocation.isCustomLocation ? "Custom Hosted Location" : "Hosted Venue",
+          description: hostedLocation.address,
+          isRemovable: !hostedLocation.isPersistent,
+          hasHostedEvent: hostedLocation.isPersistent,
+          isCustomLocation: hostedLocation.isCustomLocation,
+        });
+        return;
+      }
+
+      // Handle regular markers and venues
       handleMarkerClick({
         ...marker,
         isRemovable:
@@ -222,8 +222,7 @@ export default function MapComponent({
           venues={venuesWithHostedInfo}
           showSportVenues={showSportVenues}
           onMarkerClick={handleMarkerClickWithRemovable}
-          customHostedLocations={customHostedLocations}
-          hostedVenueLocations={hostedVenueLocations}
+          hostedLocations={hostedLocations}
         />
 
         {/* Pending location marker */}

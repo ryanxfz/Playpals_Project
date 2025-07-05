@@ -2,7 +2,7 @@ import GameCard from "@/common/host/GameCard";
 import GameForm from "@/common/host/GameForm";
 import MapComponent from "@/common/map/MapComponent";
 import { Card, CardContent } from "@/components/ui/card";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useActivitiesByHost } from "@/hooks/useActivities";
 import { Button } from "@/components/ui/button";
@@ -14,8 +14,8 @@ import { useGetAllSportTypes } from "@/hooks/useSportType";
 import type { GameFormRef } from "@/common/host/GameForm";
 import { MapPinCheck, MapPinX } from "lucide-react";
 import { useHostGameState } from "@/hooks/useHostGameState";
-import { useLocationHandlers } from "@/hooks/useLocationHandlers";
-import { useActivityLocations } from "@/hooks/useActivityLocations";
+import { useLocationHandlersWithHostedLocations } from "@/hooks/useLocationHandlers";
+import { useHostedLocations, type HostedLocation } from "@/hooks/useActivityLocations";
 import type { IActivity } from "@/services/activity.service";
 
 const HostGameHeader = () => (
@@ -116,17 +116,16 @@ export default function HostGame() {
     radius,
     selectedSportType,
     userLocation,
-    hostedVenueLocations,
-    customHostedLocations,
     enableLocationPicker,
     venuesLoading,
     setRadius,
-    setHostedVenueLocations,
-    setCustomHostedLocations,
     setEnableLocationPicker,
     setVenuesLoading,
     handleSportChange,
   } = useHostGameState();
+
+  // Hosted locations state management
+  const [hostedLocations, setHostedLocations] = useState<HostedLocation[]>([]);
 
   // Location handlers
   const {
@@ -134,19 +133,18 @@ export default function HostGame() {
     handleRemoveCustomLocation,
     toggleLocationPicker,
     handleClearCustomLocation,
-  } = useLocationHandlers(
+  } = useLocationHandlersWithHostedLocations(
     gameFormRef,
-    hostedVenueLocations,
-    setCustomHostedLocations,
+    hostedLocations,
+    setHostedLocations,
     setEnableLocationPicker
   );
 
-  // Activity locations effect
-  useActivityLocations(
+  // Process hosted activities into locations
+  useHostedLocations(
     hostedActivities,
     allSportTypes,
-    setHostedVenueLocations,
-    setCustomHostedLocations
+    setHostedLocations
   );
 
   // Derived data
@@ -195,9 +193,8 @@ export default function HostGame() {
                     onRemoveCustomLocation={handleRemoveCustomLocation}
                     radius={radius}
                     userLocation={userLocation}
-                    hostedVenueLocations={hostedVenueLocations}
+                    hostedLocations={hostedLocations}
                     enableLocationPicker={enableLocationPicker}
-                    customHostedLocations={customHostedLocations}
                     selectedSportType={selectedSportType}
                     onVenuesLoadingChange={setVenuesLoading}
                   />

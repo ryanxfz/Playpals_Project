@@ -1,5 +1,6 @@
 import { Marker } from "react-map-gl/mapbox";
 import sportIcons from "@/constants/sportIcons";
+import type { HostedLocation } from "@/hooks/useActivityLocations";
 
 interface MarkerData {
   longitude: number;
@@ -19,20 +20,12 @@ interface VenueData {
   hasHostedEvent?: boolean;
 }
 
-interface CustomHostedLocation {
-  latitude: number;
-  longitude: number;
-  sportType: string;
-  address: string;
-}
-
 interface MapMarkersProps {
   markers: MarkerData[];
   venues: VenueData[];
   showSportVenues: boolean;
-  onMarkerClick: (marker: MarkerData | VenueData) => void;
-  customHostedLocations?: CustomHostedLocation[];
-  hostedVenueLocations?: Array<{ latitude: number; longitude: number }>;
+  onMarkerClick: (marker: MarkerData | VenueData | HostedLocation) => void;
+  hostedLocations?: HostedLocation[];
 }
 
 export const MapMarkers = ({
@@ -40,8 +33,19 @@ export const MapMarkers = ({
   venues,
   showSportVenues,
   onMarkerClick,
-  customHostedLocations = [],
+  hostedLocations = [],
 }: MapMarkersProps) => {
+  // Helper function to check if a location is close to any hosted location
+  const isNearHostedLocation = (lat: number, lng: number): boolean => {
+    return hostedLocations.some((hostedLoc) => {
+      const distance = Math.sqrt(
+        Math.pow(hostedLoc.latitude - lat, 2) +
+          Math.pow(hostedLoc.longitude - lng, 2)
+      );
+      return distance < 0.001;
+    });
+  };
+
   return (
     <>
       {/* Main markers (red border) */}
@@ -63,61 +67,65 @@ export const MapMarkers = ({
         </Marker>
       ))}
 
-      {/* Custom hosted location markers */}
-      {customHostedLocations.map((location, index) => (
+      {/* Hosted location markers */}
+      {hostedLocations.map((location, index) => (
         <Marker
-          key={`custom-hosted-${location.latitude}-${location.longitude}-${index}`}
+          key={`hosted-${location.latitude}-${location.longitude}-${index}`}
           longitude={location.longitude}
           latitude={location.latitude}
-          onClick={() =>
-            onMarkerClick({
-              longitude: location.longitude,
-              latitude: location.latitude,
-              sport: location.sportType,
-              label: "Custom Hosted Location",
-              description: location.address,
-            })
-          }
+          onClick={() => onMarkerClick(location)}
         >
           <div
-            className="w-6 h-6 bg-purple-200 rounded-full border-2 border-purple-500 shadow-sm cursor-pointer bg-center bg-no-repeat"
+            className={`
+              rounded-full shadow-sm cursor-pointer bg-center bg-no-repeat
+              ${
+                location.isPersistent
+                  ? location.isCustomLocation
+                    ? "w-5 h-5 bg-purple-200 border-2 border-primary" // Persistent custom hosted
+                    : "w-5 h-5 bg-purple-200 border-2 border-primary" // Persistent venue hosted
+                  : "w-6 h-6 bg-purple-200 border-2 border-purple-500" // Temporary location
+              }
+            `}
             style={{
               backgroundImage: `url(${
                 sportIcons[location.sportType] || sportIcons["General"]
               })`,
-              backgroundSize: "80%",
+              backgroundSize: location.isPersistent ? "70%" : "80%",
             }}
-            title={`Custom ${location.sportType} Location`}
+            title={
+              location.isPersistent
+                ? location.isCustomLocation
+                  ? `Hosted ${location.sportType} Location`
+                  : "Hosted Venue"
+                : `Custom ${location.sportType} Location`
+            }
           />
         </Marker>
       ))}
 
-      {/* Sport venues markers */}
+      {/* Sport venues markers - filter out duplicates with hosted locations */}
       {showSportVenues &&
-        venues.map((venue, index) => (
-          <Marker
-            key={`venue-${venue.latitude}-${venue.longitude}-${venue.sport}-${index}`}
-            longitude={venue.longitude}
-            latitude={venue.latitude}
-            onClick={() => onMarkerClick(venue)}
-          >
-            <div
-              className={`
-                w-5 h-5 rounded-full border shadow-sm cursor-pointer opacity-80 bg-center bg-no-repeat
-                ${
-                  venue.hasHostedEvent
-                    ? "bg-purple-200 border-primary" // Purple for venues where you've hosted
-                    : "bg-purple-200"
-                }
-              `}
-              style={{
-                backgroundImage: `url(${sportIcons[venue.sport] || ""})`,
-                backgroundSize: "70%",
-              }}
-              title={venue.label || "Sport Venue"}
-            />
-          </Marker>
-        ))}
+        venues
+          .filter(
+            (venue) => !isNearHostedLocation(venue.latitude, venue.longitude)
+          )
+          .map((venue, index) => (
+            <Marker
+              key={`venue-${venue.latitude}-${venue.longitude}-${venue.sport}-${index}`}
+              longitude={venue.longitude}
+              latitude={venue.latitude}
+              onClick={() => onMarkerClick(venue)}
+            >
+              <div
+                className="w-5 h-5 bg-purple-200 rounded-full border shadow-sm cursor-pointer opacity-80 bg-center bg-no-repeat"
+                style={{
+                  backgroundImage: `url(${sportIcons[venue.sport] || ""})`,
+                  backgroundSize: "70%",
+                }}
+                title={venue.label || "Sport Venue"}
+              />
+            </Marker>
+          ))}
     </>
   );
 };

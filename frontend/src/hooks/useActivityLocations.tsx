@@ -15,6 +15,15 @@ interface CustomHostedLocation extends LocationState {
   sportType: string;
   address: string;
 }
+export interface HostedLocation {
+  latitude: number;
+  longitude: number;
+  sportType: string;
+  address: string;
+  isCustomLocation: boolean;
+  isPersistent: boolean;
+  venueId?: string;
+}
 
 // Utility function to detect if a venue is a custom location
 const isCustomVenue = (venue: ActivityVenue): boolean => {
@@ -138,4 +147,51 @@ export const useActivityLocations = (
     setHostedVenueLocations,
     setCustomHostedLocations,
   ]);
+};
+export const useHostedLocations = (
+  hostedActivities: IActivity[],
+  allSportTypes: ISportType[],
+  setHostedLocations: React.Dispatch<React.SetStateAction<HostedLocation[]>>
+) => {
+  useEffect(() => {
+    if (hostedActivities.length > 0 && allSportTypes.length > 0) {
+      const hostedLocations: HostedLocation[] = [];
+
+      hostedActivities.forEach((activity) => {
+        const venue = activity.venue;
+
+        // Skip if venue is just a string ID or doesn't have location
+        if (typeof venue === "string" || !venue.location) {
+          return;
+        }
+
+        const sportType = getSportTypeName(activity.sportType, allSportTypes);
+        const isCustom = isCustomVenue(venue);
+
+        hostedLocations.push({
+          latitude: venue.location.latitude,
+          longitude: venue.location.longitude,
+          sportType: sportType,
+          address:
+            venue.address ||
+            venue.name ||
+            (isCustom ? "Custom Location" : "Venue"),
+          isCustomLocation: isCustom,
+          isPersistent: true, // All hosted activities are persistent
+          venueId: isCustom ? undefined : venue._id,
+        });
+      });
+
+      // Only update state if array actually changed
+      setHostedLocations((prev) => {
+        if (!arraysEqual(prev, hostedLocations)) {
+          return hostedLocations;
+        }
+        return prev;
+      });
+    } else if (hostedActivities.length === 0) {
+      // If no hosted activities, clear the array only if it's not already empty
+      setHostedLocations((prev) => (prev.length > 0 ? [] : prev));
+    }
+  }, [hostedActivities, allSportTypes, setHostedLocations]);
 };
