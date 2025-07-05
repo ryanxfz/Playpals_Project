@@ -135,7 +135,6 @@ export default function HostGame() {
     handleClearCustomLocation,
   } = useLocationHandlersWithHostedLocations(
     gameFormRef,
-    hostedLocations,
     setHostedLocations,
     setEnableLocationPicker
   );

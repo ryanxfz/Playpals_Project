@@ -25,7 +25,7 @@ function isSportTypeObject(sportType: ActivitySportType): sportType is { _id: st
 
 interface ProfileGameCardProps {
   game: IActivity;
-  type: String;
+  type: string;
 }
 
 function adaptGameForModal (game: IActivity, venue?: any, sportType?: any): any{

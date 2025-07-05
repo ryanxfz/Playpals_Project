@@ -5,7 +5,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface ActivityHistoryContentProps {
   activities: IPopulatedUserActivity[] | IActivity[] | undefined;
-  type: String;
+  type: string;
 }
 
 const extractActivityData = (
@@ -49,7 +49,7 @@ const ActivityCard = ({
   type
 }: {
   activity: IPopulatedUserActivity | IActivity;
-  type: String;
+  type: string;
 }) => {
   const activityData = extractActivityData(activity);
 
