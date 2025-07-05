@@ -5,15 +5,15 @@ import { getSportColor, getStatusColor } from "@/constants";
 import type { IActivity, ActivityVenue, ActivitySportType } from "@/services/activity.service";
 import { useGetSportTypeById } from "@/hooks/useSportType";
 import { useVenueById } from "@/hooks/useVenue";
-import { useGetJoinedUsers } from "@/hooks/useUserActivity";
+import { useGetJoinedUsers, useLeaveActivity } from "@/hooks/useUserActivity";
 import { Button } from "@/components/ui/button";
-import { useLeaveActivity } from "@/hooks/useUserActivity";
 import { useAuth } from "@/hooks/useAuth";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useDeleteActivity } from "@/hooks/useActivities";
 import { useNavigate } from "react-router-dom";
 import ActivityDetailModal from "@/find/ActivityDetailModal";
+import { useGeocoding } from "@/hooks/useGeocoding";
 
 function isVenueObject(venue: ActivityVenue): venue is { _id: string; name: string; address: string; location?: { latitude: number; longitude: number } } {
   return typeof venue === "object" && venue !== null && "_id" in venue;
@@ -121,6 +121,45 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
       setIsDeleting(false);
     }
   };
+
+  const { reverseGeocode, isGeocoding } = useGeocoding();
+  const [fullAddress, setFullAddress] = useState<string>("");
+
+  useEffect(() => {
+    // Check if venue has location data
+    const venueLocation = isVenueObject(game.venue) 
+      ? game.venue.location 
+      : venue?.location;
+      
+    if (venueLocation) {
+      const getAddress = async () => {
+        try {
+          const lat = venueLocation.latitude;
+          const lng = venueLocation.longitude;
+
+          if (lat && lng) {
+            const result = await reverseGeocode(lat, lng);
+            if (result) {
+              setFullAddress(
+                result.full_address ||
+                result.display_name ||
+                "Address not found"
+              );
+            } else {
+              setFullAddress("Address not available");
+            }
+          } else {
+            setFullAddress("Coordinates not available");
+          }
+        } catch (error) {
+          console.error("Error getting address:", error);
+          setFullAddress("Address not available");
+        }
+      };
+
+      getAddress();
+    }
+  }, [game.venue, venue, reverseGeocode]);
   
   return (
     <>
@@ -156,8 +195,12 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
             <span>{gameData.time}</span>
           </div>
           <div className="flex items-center gap-2">
-            <MapPin className="w-3 h-3" />
-            <span>{gameData.location}</span>
+            <MapPin className="w-3 h-3 min-w-[12px]" />
+            <div className="overflow-hidden">
+              <div className="text-xs text-gray-500 truncate max-w-[200px]">
+                {isGeocoding ? "Loading address..." : fullAddress}
+              </div>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <Users className="w-3 h-3" />
