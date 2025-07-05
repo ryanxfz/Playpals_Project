@@ -76,9 +76,15 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleHostDetails = () => {
-    navigate('/host-details');
-  }
+const handleHostDetails = () => {
+  navigate('/host-details', { 
+    state: { 
+      activity: game,
+      venue: venue,
+      sportType: sportType
+    } 
+  });
+}
 
   const handleJoinDetails = (e: React.MouseEvent) => {
     e.stopPropagation();
