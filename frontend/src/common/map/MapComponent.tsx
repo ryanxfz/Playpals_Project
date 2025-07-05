@@ -7,6 +7,17 @@ import { MapActions } from "@/common/map/MapActions";
 import "./MapComponent.css";
 import { useEffect, useCallback } from "react";
 
+interface VenueData {
+  longitude: number;
+  latitude: number;
+  sport: string;
+  label?: string;
+  description?: string;
+  source?: string;
+  hasHostedEvent?: boolean;
+  isCustomLocation?: boolean;
+}
+
 interface MapComponentProps {
   width?: number | string;
   height?: number | string;
@@ -94,15 +105,29 @@ export default function MapComponent({
 
   const checkIfVenueHasHostedEvent = useCallback(
     (venueLat: number, venueLng: number) => {
-      return hostedVenueLocations.some((location) => {
+      // Check in regular hosted venues
+      const isInHostedVenues = hostedVenueLocations.some((location) => {
         const distance = Math.sqrt(
           Math.pow(location.latitude - venueLat, 2) +
             Math.pow(location.longitude - venueLng, 2)
         );
         return distance < 0.001; // Small tolerance for coordinate matching
       });
+
+      // Check in custom hosted locations
+      const isInCustomHostedVenues = customHostedLocations.some((location) => {
+        const distance = Math.sqrt(
+          Math.pow(location.latitude - venueLat, 2) +
+            Math.pow(location.longitude - venueLng, 2)
+        );
+        return distance < 0.001; // Small tolerance for coordinate matching
+      });
+
+      const hasHostedEvent = isInHostedVenues || isInCustomHostedVenues;
+
+      return hasHostedEvent;
     },
-    [hostedVenueLocations]
+    [hostedVenueLocations, customHostedLocations]
   );
 
   const isRemovableCustomLocation = useCallback(
@@ -153,13 +178,14 @@ export default function MapComponent({
   }, [venuesLoading, onVenuesLoadingChange]);
 
   const handleMarkerClickWithRemovable = useCallback(
-    (marker: MarkerData) => {
+    (marker: MarkerData | VenueData) => {
       handleMarkerClick({
         ...marker,
         isRemovable:
           marker.label === "Custom Hosted Location"
             ? isRemovableCustomLocation(marker.latitude, marker.longitude)
             : false,
+        hasHostedEvent: marker.hasHostedEvent || false,
       });
     },
     [handleMarkerClick, isRemovableCustomLocation]
@@ -267,6 +293,10 @@ export default function MapComponent({
               onChooseLocation={onChooseLocation}
               onRemoveCustomLocation={
                 selectedMarker.isRemovable ? onRemoveCustomLocation : undefined
+              }
+              hasHostedEvent={selectedMarker.hasHostedEvent}
+              isCustomLocation={
+                selectedMarker.label === "Custom Hosted Location"
               }
             />
           </Popup>

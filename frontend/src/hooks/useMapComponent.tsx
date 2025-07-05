@@ -11,6 +11,8 @@ export interface MarkerData {
   description?: string;
   isSelected?: boolean;
   isRemovable?: boolean;
+  hasHostedEvent?: boolean;
+  isCustomLocation?: boolean;
 }
 
 export const useMapComponent = (

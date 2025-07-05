@@ -26,10 +26,10 @@ export function BasePopupCard({
   return (
     <Card
       className={`border-0 shadow-xl py-0 gap-0`}
-      style={{ 
-        minWidth, 
+      style={{
+        minWidth,
         maxWidth: maxWidth || "400px",
-        width: "fit-content"
+        width: "fit-content",
       }}
     >
       <CardHeader
@@ -101,6 +101,8 @@ interface MarkerPopupCardProps {
     longitude: number;
   }) => void;
   onRemoveCustomLocation?: (latitude: number, longitude: number) => void;
+  hasHostedEvent?: boolean;
+  isCustomLocation?: boolean;
 }
 
 export function MarkerPopupCard({
@@ -113,7 +115,9 @@ export function MarkerPopupCard({
   formatCoordinates,
   onGetDirections,
   onChooseLocation,
-  onRemoveCustomLocation
+  onRemoveCustomLocation,
+  hasHostedEvent = false,
+  isCustomLocation = false,
 }: MarkerPopupCardProps) {
   const getTitleFontSize = (text: string) => {
     if (text.length > 20) return "text-sm";
@@ -178,7 +182,7 @@ export function MarkerPopupCard({
       )}
 
       <div className="flex gap-2 pt-2">
-        {onChooseLocation && (
+        {onChooseLocation && !hasHostedEvent && !isCustomLocation && (
           <Button
             variant="default"
             size="sm"
@@ -190,7 +194,7 @@ export function MarkerPopupCard({
           </Button>
         )}
 
-        {onRemoveCustomLocation && (
+        {onRemoveCustomLocation && !hasHostedEvent && !isCustomLocation && (
           <Button
             variant="destructive"
             size="sm"
@@ -205,7 +209,7 @@ export function MarkerPopupCard({
         <Button
           variant="outline"
           size="sm"
-          className="flex-1"
+          className={hasHostedEvent || isCustomLocation ? "w-full" : "flex-1"}
           onClick={() => onGetDirections(latitude, longitude)}
         >
           <Navigation className="w-4 h-4" />
