@@ -2,7 +2,7 @@ import { useLocation, Navigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, MapPin, MapPinned, ArrowLeft } from "lucide-react";
+import { Calendar, Clock, MapPin, Navigation, ArrowLeft, Edit, Ban } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getSportColor, getStatusColor } from "@/constants";
 import { useGeocoding } from "@/hooks/useGeocoding";
@@ -13,6 +13,9 @@ import { Marker } from "react-map-gl/mapbox";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { getInitials } from '@/lib/utils';
+import { useDeleteActivity } from '@/hooks/useActivities';
 
 export default function HostDetails() {
   const location = useLocation();
@@ -23,7 +26,9 @@ export default function HostDetails() {
   const { data: joinedUsers } = useGetJoinedUsers(activity?._id);
   const leaveActivity = useLeaveActivity(); // For kicking players
   const [processingUser, setProcessingUser] = useState<string | null>(null);
-  
+  const [isDeleting, setIsDeleting] = useState(false);
+  const deleteActivity = useDeleteActivity();
+
   if (!activity) {
     return <Navigate to="/profile" replace />;
   }
@@ -86,6 +91,21 @@ export default function HostDetails() {
       toast.error(`Failed to remove ${userName} from the game`);
     } finally {
       setProcessingUser(null);
+    }
+  };
+
+    const handleCancel = async () => {
+    if (!activity._id) return;
+
+    try { 
+      setIsDeleting(true);
+      await deleteActivity.mutateAsync(activity._id);
+      toast.success(`You have cancelled a game!`);
+    } catch (e) {
+      console.error("Error cancelling game", e);
+      toast.error("Failed to cancel a game!");
+    } finally {
+      setIsDeleting(false);
     }
   };
   
@@ -198,7 +218,7 @@ export default function HostDetails() {
                         }
                       }}
                     >
-                      <MapPinned />
+                      <Navigation className="w-4 h-4" />
                       Get Directions
                     </Button>
                   </div>
@@ -212,7 +232,7 @@ export default function HostDetails() {
           {/* Players Section */}
             <div className="lg:col-span-1">
               <Card>
-                <CardHeader className="pb-2">
+                <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-lg">Players</CardTitle>
                     <Badge variant="outline">
@@ -221,6 +241,7 @@ export default function HostDetails() {
                   </div>
                 </CardHeader>
                 <CardContent>
+                  <ScrollArea className="h-[260px]">
                   <div className="space-y-3 max-h-[400px] overflow-y-auto">
                     {joinedUsers && joinedUsers.length > 0 ? (
                       joinedUsers.map((user) => {
@@ -235,8 +256,9 @@ export default function HostDetails() {
                           >
                             <div className="flex items-center gap-3">
                               <Avatar className="h-8 w-8">
-                                <AvatarFallback className="bg-primary text-white">
-                                  {userData.name?.substring(0, 2).toUpperCase()}
+                                <AvatarFallback className="text-md font-bold bg-primary text-white border border-primary">
+                                
+                                  {getInitials(userData.name)}
                                 </AvatarFallback>
                               </Avatar>
                               <p className="font-medium">{userData.name}</p>
@@ -246,9 +268,9 @@ export default function HostDetails() {
                               <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">HOST</Badge>
                             ) : (
                               <Button
-                                variant="ghost"
-                                size="sm"
-                                className="text-red-500 hover:bg-red-50"
+                                size={'sm'}
+                                variant="destructive" 
+                                className=" bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
                                 disabled={processingUser === userData._id}
                                 onClick={() => handleKickPlayer(userData._id, userData.name)}
                               >
@@ -268,17 +290,19 @@ export default function HostDetails() {
                       </div>
                     )}
                   </div>
+                  </ScrollArea>
                 </CardContent>
               </Card>
 
               {/* Game Actions */}
               <div className="mt-6">
-                <h3 className="font-medium text-gray-700 mb-3">Game Actions</h3>
-                <div className="space-y-3">
-                  <Button variant="outline" className="w-full justify-start">
+                <div className="flex gap-2 space-y-3">
+                  <Button variant="default" className="flex-1 w-full justify-start">
+                    <Edit />
                     Edit Game Details
                   </Button>
-                  <Button variant="destructive" className="w-full justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200">
+                  <Button variant="destructive" className="flex-1 w-full justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200" onClick={handleCancel} disabled={isDeleting}>
+                    <Ban />
                     Cancel Game
                   </Button>
                 </div>
