@@ -12,6 +12,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useDeleteActivity } from "@/hooks/useActivities";
+import { useNavigate } from "react-router-dom";
+import ActivityDetailModal from "@/find/ActivityDetailModal";
 
 function isVenueObject(venue: ActivityVenue): venue is { _id: string; name: string; address: string; location?: { latitude: number; longitude: number } } {
   return typeof venue === "object" && venue !== null && "_id" in venue;
@@ -24,6 +26,18 @@ function isSportTypeObject(sportType: ActivitySportType): sportType is { _id: st
 interface ProfileGameCardProps {
   game: IActivity;
   type: String;
+}
+
+function adaptGameForModal (game: IActivity, venue?: any, sportType?: any): any{
+  return {
+    ...game,
+    venueDetails: isVenueObject(game.venue) 
+      ? game.venue 
+      : venue,
+    sportTypeDetails: isSportTypeObject(game.sportType)
+      ? game.sportType
+      : { sportName: sportType?.sportName || "Sport" }
+  };
 }
 
 export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
@@ -59,14 +73,18 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
   const deleteActivity = useDeleteActivity();
   const [isLeaving, setIsLeaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const navigate = useNavigate();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleHostDetails = () => {
-
+    navigate('/host-details');
   }
 
-  const handleJoinDetails = () => {
-    
-  }
+  const handleJoinDetails = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsModalOpen(true);
+  };
+
 
   const handleLeave = async () => {
     if (!user?._id) {
@@ -105,6 +123,7 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
   };
   
   return (
+    <>
     <Card className="h-full hover:shadow-md transition-shadow flex flex-col">
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between">
@@ -198,5 +217,12 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
         </div>
       </CardContent>
     </Card>
+    <ActivityDetailModal
+            activity={adaptGameForModal(game, venue, sportType)}
+            isOpen={isModalOpen}
+            onClose={() => setIsModalOpen(false)}
+          />
+    </>
+    
   );
 }
