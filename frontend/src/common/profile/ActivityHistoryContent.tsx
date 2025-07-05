@@ -1,10 +1,11 @@
 import type { IPopulatedUserActivity } from "@/services/useractivity.service";
 import type { IActivity } from "@/services/activity.service";
-import GameCard from "../host/GameCard";
+import ProfileGameCard from "./ProfileGameCard";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface ActivityHistoryContentProps {
   activities: IPopulatedUserActivity[] | IActivity[] | undefined;
+  type: String;
 }
 
 const extractActivityData = (
@@ -45,8 +46,10 @@ const generateKey = (
 
 const ActivityCard = ({
   activity,
+  type
 }: {
   activity: IPopulatedUserActivity | IActivity;
+  type: String;
 }) => {
   const activityData = extractActivityData(activity);
 
@@ -54,11 +57,11 @@ const ActivityCard = ({
     return <div className="p-4 text-center text-muted-foreground"></div>;
   }
 
-  return <GameCard game={activityData} />;
+  return <ProfileGameCard game={activityData} type={type}/>;
 };
 
 export const ActivityHistoryContent = ({
-  activities,
+  activities, type
 }: ActivityHistoryContentProps) => {
   if (!activities?.length) {
     return (
@@ -76,7 +79,7 @@ export const ActivityHistoryContent = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 pb-4">
           {activities.map((activity, index) => (
             <div key={generateKey(activity, index)}>
-              <ActivityCard activity={activity} />
+              <ActivityCard activity={activity} type={type}/>
             </div>
           ))}
         </div>

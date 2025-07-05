@@ -37,11 +37,11 @@ export const ActivityHistoryCard = ({
         </TabsList>
 
         <TabsContent value="joined" className="flex-grow overflow-hidden">
-          <ActivityHistoryContent activities={joinedActivities} />
+          <ActivityHistoryContent activities={joinedActivities} type="joined"/>
         </TabsContent>
 
         <TabsContent value="hosted" className="flex-grow overflow-hidden">
-          <ActivityHistoryContent activities={hostedActivities} />
+          <ActivityHistoryContent activities={hostedActivities} type="hosted" />
         </TabsContent>
       </Tabs>
     </Card>
