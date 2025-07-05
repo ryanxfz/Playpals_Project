@@ -2,7 +2,7 @@ import { useLocation, Navigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, MapPin, Users, ArrowLeft, UserX } from "lucide-react";
+import { Calendar, Clock, MapPin, MapPinned, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getSportColor, getStatusColor } from "@/constants";
 import { useGeocoding } from "@/hooks/useGeocoding";
@@ -118,7 +118,7 @@ export default function HostDetails() {
               latitude={venueLocation.latitude}
               anchor="bottom"
             >
-              <div className="text-red-500">
+              <div className="text-primary">
                 <div className="relative">
                   <MapPin className="w-8 h-8" />
                   <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-white rounded-full" />
@@ -134,30 +134,35 @@ export default function HostDetails() {
       </div>
       
       {/* Game details and players info card */}
-      <Card className="w-full shadow-sm">
+      <div className="grid grid-cols-1 lg:grid-cols-6 gap-8">
+      <Card className="w-full shadow-sm lg:col-span-4">
         <CardHeader>
-          <div className="flex items-center justify-between">
             <div>
-              <div className="flex items-center gap-2 mb-2">
+              <CardTitle className="text-2xl pb-4">{activity.title}</CardTitle>
+              <div className="flex items-center gap-2">
                 <Badge className={getSportColor(gameData.sport)}>
                   {gameData.sport}
                 </Badge>
                 <Badge className={getStatusColor(activity.status)}>
                   {activity.status}
                 </Badge>
-              </div>
-              <CardTitle className="text-2xl">{activity.title}</CardTitle>
             </div>
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <h3 className="font-semibold text-lg mb-2">Description</h3>
+            <p className="text-gray-700">
+              {activity.description || "No description provided."}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
             {/* Left side: Game Details */}
             <div className="space-y-4">
               <h3 className="font-semibold text-lg">Game Details</h3>
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <Calendar className="w-5 h-5 text-blue-500" />
+                  <Calendar className="w-5 h-5 text-primary" />
                   <div>
                     <p className="font-medium">{gameData.date}</p>
                     <p className="text-sm text-gray-600">Date</p>
@@ -165,7 +170,7 @@ export default function HostDetails() {
                 </div>
                 
                 <div className="flex items-center gap-3">
-                  <Clock className="w-5 h-5 text-green-500" />
+                  <Clock className="w-5 h-5 text-primary" />
                   <div>
                     <p className="font-medium">{gameData.time}</p>
                     <p className="text-sm text-gray-600">Time</p>
@@ -173,7 +178,7 @@ export default function HostDetails() {
                 </div>
                 
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-red-500 mt-1" />
+                  <MapPin className="w-5 h-5 text-primary" />
                   <div>
                     <p className="font-medium">
                       {typeof activity.venue === 'object' ? activity.venue.name : venue?.name || "Venue not specified"}
@@ -182,7 +187,6 @@ export default function HostDetails() {
                       {isGeocoding ? "Loading address..." : fullAddress}
                     </p>
                     <Button
-                      variant="outline"
                       size="sm"
                       className="mt-2"
                       onClick={() => {
@@ -194,79 +198,94 @@ export default function HostDetails() {
                         }
                       }}
                     >
+                      <MapPinned />
                       Get Directions
                     </Button>
                   </div>
                 </div>
-                
-                <div className="mt-6">
-                  <h3 className="font-semibold text-lg mb-2">Description</h3>
-                  <p className="text-gray-700">
-                    {activity.description || "No description provided."}
-                  </p>
-                </div>
               </div>
-            </div>
-            
-            {/* Right side: Players List */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-lg">Players</h3>
-                <div className="flex items-center gap-2">
-                  <Users className="w-5 h-5 text-purple-500" />
-                  <span className="font-medium">
-                    {joinedUsers?.length || 0} / {activity.maxPlayers}
-                  </span>
-                </div>
-              </div>
-              
-              <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
-                {joinedUsers && joinedUsers.length > 0 ? (
-                  joinedUsers.map((user) => {
-                    // Check if user object is properly populated
-                    const userData = typeof user.userId === 'object' ? user.userId as { _id: string; name: string } : null;
-                    if (!userData) return null;
-                    
-                    return (
-                      <div 
-                        key={userData._id} 
-                        className="flex items-center justify-between p-3 rounded-md bg-gray-50 hover:bg-gray-100 transition-colors"
-                      >
-                        <div className="flex items-center gap-3">
-                          <Avatar className="h-8 w-8">
-                            <AvatarFallback>{userData.name?.substring(0, 2).toUpperCase()}</AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <p className="font-medium">{userData.name}</p>
-                            <p className="text-xs text-gray-500">{user.joinedAt ? new Date(user.joinedAt).toLocaleDateString() : "Unknown date"}</p>
-                          </div>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                          disabled={processingUser === userData._id}
-                          onClick={() => handleKickPlayer(userData._id, userData.name)}
-                        >
-                          {processingUser === userData._id ? (
-                            <div className="h-4 w-4 animate-spin rounded-full border-2 border-red-500 border-t-transparent" />
-                          ) : (
-                            <UserX className="h-4 w-4" />
-                          )}
-                        </Button>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <div className="text-center py-8 text-gray-500">
-                    No players have joined yet
-                  </div>
-                )}
-              </div>
-            </div>
+            </div>           
           </div>
         </CardContent>
       </Card>
+      <div className="lg:col-span-2">
+          {/* Players Section */}
+            <div className="lg:col-span-1">
+              <Card>
+                <CardHeader className="pb-2">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-lg">Players</CardTitle>
+                    <Badge variant="outline">
+                      {joinedUsers?.length || 0} / {activity.maxPlayers}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3 max-h-[400px] overflow-y-auto">
+                    {joinedUsers && joinedUsers.length > 0 ? (
+                      joinedUsers.map((user) => {
+                        // Check if user object is properly populated
+                        const userData = typeof user.userId === 'object' ? user.userId as { _id: string; name: string } : null;
+                        if (!userData) return null;
+                        
+                        return (
+                          <div 
+                            key={userData._id} 
+                            className="flex items-center justify-between p-3 rounded-md bg-gray-50 hover:bg-gray-100 transition-colors"
+                          >
+                            <div className="flex items-center gap-3">
+                              <Avatar className="h-8 w-8">
+                                <AvatarFallback className="bg-primary text-white">
+                                  {userData.name?.substring(0, 2).toUpperCase()}
+                                </AvatarFallback>
+                              </Avatar>
+                              <p className="font-medium">{userData.name}</p>
+                            </div>
+                            {/* Host badge or remove button */}
+                            {userData._id === (typeof activity.hostId === 'object' ? activity.hostId._id : activity.hostId) ? (
+                              <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">HOST</Badge>
+                            ) : (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-red-500 hover:bg-red-50"
+                                disabled={processingUser === userData._id}
+                                onClick={() => handleKickPlayer(userData._id, userData.name)}
+                              >
+                                {processingUser === userData._id ? (
+                                  "Removing..."
+                                ) : (
+                                  "Remove"
+                                )}
+                              </Button>
+                            )}
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <div className="text-center py-8 text-gray-500">
+                        No players have joined yet
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Game Actions */}
+              <div className="mt-6">
+                <h3 className="font-medium text-gray-700 mb-3">Game Actions</h3>
+                <div className="space-y-3">
+                  <Button variant="outline" className="w-full justify-start">
+                    Edit Game Details
+                  </Button>
+                  <Button variant="destructive" className="w-full justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200">
+                    Cancel Game
+                  </Button>
+                </div>
+              </div>
+            </div>
+        </div>
+      </div>
     </div>
   );
 }
