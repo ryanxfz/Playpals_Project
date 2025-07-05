@@ -29,7 +29,7 @@ export const ActivityHistoryCard = ({
   console.log(joinedActivities);
 
   return (
-    <Card className="w-full h-full max-w-d p-4">
+    <Card className="w-full h-full max-w-d pl-8 pr-8">
       <Tabs defaultValue={activeTab} className="h-full flex flex-col">
         <TabsList>
           <TabsTrigger value="joined">Joined Games</TabsTrigger>

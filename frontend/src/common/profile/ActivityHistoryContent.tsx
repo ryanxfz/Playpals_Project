@@ -73,7 +73,7 @@ export const ActivityHistoryContent = ({
   return (
     <div className="h-full">
       <ScrollArea className="h-full" style={{ maxHeight: containerHeight }}>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 pb-4">
           {activities.map((activity, index) => (
             <div key={generateKey(activity, index)}>
               <ActivityCard activity={activity} />
