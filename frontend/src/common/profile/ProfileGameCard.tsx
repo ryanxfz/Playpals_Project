@@ -7,6 +7,10 @@ import { useGetSportTypeById } from "@/hooks/useSportType";
 import { useVenueById } from "@/hooks/useVenue";
 import { useGetJoinedUsers } from "@/hooks/useUserActivity";
 import { Button } from "@/components/ui/button";
+import { useLeaveActivity } from "@/hooks/useUserActivity";
+import { useAuth } from "@/hooks/useAuth";
+import { useState } from "react";
+import { toast } from "sonner";
 
 function isVenueObject(venue: ActivityVenue): venue is { _id: string; name: string; address: string; location?: { latitude: number; longitude: number } } {
   return typeof venue === "object" && venue !== null && "_id" in venue;
@@ -49,17 +53,38 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
     players: `${joinedUsers?.length || 0}/${game.maxPlayers || 0}`,
   };
 
+  const { user } = useAuth();
+  const leaveActivity = useLeaveActivity();
+  const [isLeaving, setIsLeaving] = useState(false);
+
   const handleHostDetails = () => {
-    
+
   }
 
   const handleJoinDetails = () => {
 
   }
 
-  const handleLeave = () => {
+const handleLeave = async () => {
+    if (!user?._id) {
+      return;
+    }
 
-  }
+    try {
+      setIsLeaving(true);
+      await leaveActivity.mutateAsync({
+        userId: user._id,
+        activityId: game._id,
+      });
+      toast.success(`You have left a game!`);
+
+    } catch (error) {
+      console.error("Failed to leave game:", error);
+      toast.success(`Failed to leave a game!`);
+    } finally {
+      setIsLeaving(false);
+    }
+  };
 
   const handleCancel = () => {
 
@@ -119,14 +144,19 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
           >
             Details
           </Button>
-          <Button
+          {
+            game.status === "upcoming" && (
+            <Button
             variant="default"
             size="sm"
             className="bg-indigo-600 hover:bg-indigo-700"
             onClick={handleLeave}
+            disabled={isLeaving}
           >
             Leave Game
-          </Button>
+            </Button>
+            )
+          }
           </>
           ) :
           (
