@@ -1,5 +1,6 @@
 import { ActivityModel, IActivity } from '../schema/activity.schema';
 import { ObjectId } from 'mongodb';
+import { UserActivityModel } from '../schema/useractivity.schema';
 
 export async function createActivity(input: unknown): Promise<IActivity> {
     const activity = new ActivityModel(input as any);
@@ -88,10 +89,11 @@ export async function deleteActivity(id: string): Promise<boolean> {
     }
 
     const result = await ActivityModel.findByIdAndDelete(id);
+
+    await UserActivityModel.deleteMany({ activitiyId: id });
     return result !== null;
 }
 /* 
-getActivities with ... amount of free space (can be done here or in frontend)
 getActivitiesByVenue
 getActivitiesByDateTime
 getActivitiesByStatus

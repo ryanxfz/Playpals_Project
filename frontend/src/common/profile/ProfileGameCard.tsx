@@ -11,6 +11,7 @@ import { useLeaveActivity } from "@/hooks/useUserActivity";
 import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useDeleteActivity } from "@/hooks/useActivities";
 
 function isVenueObject(venue: ActivityVenue): venue is { _id: string; name: string; address: string; location?: { latitude: number; longitude: number } } {
   return typeof venue === "object" && venue !== null && "_id" in venue;
@@ -55,17 +56,19 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
 
   const { user } = useAuth();
   const leaveActivity = useLeaveActivity();
+  const deleteActivity = useDeleteActivity();
   const [isLeaving, setIsLeaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleHostDetails = () => {
 
   }
 
   const handleJoinDetails = () => {
-
+    
   }
 
-const handleLeave = async () => {
+  const handleLeave = async () => {
     if (!user?._id) {
       return;
     }
@@ -80,15 +83,26 @@ const handleLeave = async () => {
 
     } catch (error) {
       console.error("Failed to leave game:", error);
-      toast.success(`Failed to leave a game!`);
+      toast.error(`Failed to leave a game!`);
     } finally {
       setIsLeaving(false);
     }
   };
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
+    if (!game._id) return;
 
-  }
+    try { 
+      setIsDeleting(true);
+      await deleteActivity.mutateAsync(game._id);
+      toast.success(`You have cancelled a game!`);
+    } catch (e) {
+      console.error("Error cancelling game", e);
+      toast.error("Failed to cancel a game!");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
   
   return (
     <Card className="h-full hover:shadow-md transition-shadow flex flex-col">
@@ -174,6 +188,7 @@ const handleLeave = async () => {
             size="sm"
             className="bg-indigo-600 hover:bg-indigo-700"
             onClick={handleCancel}
+            disabled={isDeleting}
           >
             Cancel Game
           </Button>

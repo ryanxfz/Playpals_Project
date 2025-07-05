@@ -209,3 +209,20 @@ export const useCreateGame = () => {
     },
   });
 };
+
+export const useDeleteActivity = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: (activityId: string) => 
+      activityService.deleteActivity(activityId),
+    onSuccess: () => {
+      // Invalidate relevant queries to refresh data
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.activities });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userActivities });
+    },
+    onError: (error) => {
+      console.error("Error deleting activity:", error);
+    },
+  });
+};
