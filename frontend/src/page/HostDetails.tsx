@@ -241,7 +241,7 @@ export default function HostDetails() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <ScrollArea className="h-[260px]">
+                  <ScrollArea className="h-[310px]">
                   <div className="space-y-3 max-h-[400px] overflow-y-auto">
                     {joinedUsers && joinedUsers.length > 0 ? (
                       joinedUsers.map((user) => {
@@ -296,7 +296,7 @@ export default function HostDetails() {
 
               {/* Game Actions */}
               <div className="mt-6">
-                <div className="flex gap-2 space-y-3">
+                <div className="flex gap-2">
                   <Button variant="default" className="flex-1 w-full justify-start">
                     <Edit />
                     Edit Game Details
