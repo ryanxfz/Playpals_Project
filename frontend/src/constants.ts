@@ -1,4 +1,4 @@
-import { Landing, Chat, FindGame, HostGame, Profile } from "./page";
+import { Landing, Chat, FindGame, HostGame, Profile, HostDetails } from "./page";
 
 export const routes = {
   landing: {
@@ -25,6 +25,10 @@ export const routes = {
     path: "/profile",
     Element: Profile,
   },
+  hostDetails: {
+    path: "/host-details",
+    Element: HostDetails,
+  }
 };
 
 export const navigationItems = [
