@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar, Clock, MapPin, Users } from "lucide-react";
+import { Ban, Calendar, Clock, DoorOpen, MapPin, Users } from "lucide-react";
 import { getSportColor, getStatusColor } from "@/constants";
 import type { IActivity, ActivityVenue, ActivitySportType } from "@/services/activity.service";
 import { useGetSportTypeById } from "@/hooks/useSportType";
@@ -14,6 +14,14 @@ import { useNavigate } from "react-router-dom";
 import ActivityDetailModal from "@/find/ActivityDetailModal";
 import { useGeocoding } from "@/hooks/useGeocoding";
 import { activityService } from "@/services/activity.service";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 function isVenueObject(venue: ActivityVenue): venue is { _id: string; name: string; address: string; location?: { latitude: number; longitude: number } } {
   return typeof venue === "object" && venue !== null && "_id" in venue;
@@ -44,6 +52,7 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
   // Handle both populated and non-populated sportType
   const sportTypeId = isSportTypeObject(game.sportType) ? game.sportType._id : game.sportType;
   const { data: sportType } = useGetSportTypeById(typeof game.sportType === 'string' ? sportTypeId : undefined);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
   // Handle both populated and non-populated venue
   let venueId: string | undefined;
@@ -112,25 +121,29 @@ const handleHostDetails = () => {
     }
   };
 
-  const handleCancel = async () => {
-      if (!game._id) return;
-  
-      try { 
-        setIsDeleting(true);
-        await activityService.updateActivity(game._id, {
-          ...game,
-          status: "cancelled"
-        });
-        
-        toast.success(`Game has been cancelled successfully`);
-        navigate(-1); 
-      } catch (e) {
-        console.error("Error cancelling game", e);
-        toast.error("Failed to cancel the game!");
-      } finally {
-        setIsDeleting(false);
-      }
-    };
+const handleCancelConfirmation = () => {
+    setShowCancelConfirm(true);
+  };
+
+const handleCancel = async () => {
+  if (!game._id) return;
+
+  try { 
+    setIsDeleting(true);
+    await activityService.updateActivity(game._id, {
+      ...game,
+      status: "cancelled"
+    });
+    
+    toast.success(`Game has been cancelled successfully`);
+    navigate(-1); 
+  } catch (e) {
+    console.error("Error cancelling game", e);
+    toast.error("Failed to cancel the game!");
+  } finally {
+    setIsDeleting(false);
+  }
+};
 
   const { reverseGeocode, isGeocoding } = useGeocoding();
   const [fullAddress, setFullAddress] = useState<string>("");
@@ -224,7 +237,6 @@ const handleHostDetails = () => {
             <>
           <Button
             variant="outline"
-            size="sm"
             className="mr-2"
             onClick={handleJoinDetails}
           >
@@ -233,12 +245,12 @@ const handleHostDetails = () => {
           {
             game.status === "upcoming" && (
             <Button
-            variant="default"
-            size="sm"
-            className="bg-indigo-600 hover:bg-indigo-700"
+            variant="destructive" 
+            className="justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200" 
             onClick={handleLeave}
             disabled={isLeaving}
           >
+            <DoorOpen />
             Leave Game
             </Button>
             )
@@ -249,19 +261,18 @@ const handleHostDetails = () => {
             <>
             <Button
             variant="outline"
-            size="sm"
             className="mr-2"
             onClick={handleHostDetails}
           >
             Details
           </Button>
-          <Button
-            variant="default"
-            size="sm"
-            className="bg-indigo-600 hover:bg-indigo-700"
-            onClick={handleCancel}
+          <Button 
+            variant="destructive" 
+            className="justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200" 
+            onClick={handleCancelConfirmation} 
             disabled={isDeleting}
           >
+            <Ban />
             Cancel Game
           </Button>
           </>
@@ -275,6 +286,33 @@ const handleHostDetails = () => {
             isOpen={isModalOpen}
             onClose={() => setIsModalOpen(false)}
           />
+      {/* Cancel Game Confirmation Dialog */}
+  <Dialog open={showCancelConfirm} onOpenChange={setShowCancelConfirm}>
+    <DialogContent>
+      <DialogHeader>
+        <DialogTitle>Cancel Game</DialogTitle>
+        <DialogDescription>
+          Are you sure you want to cancel this game? This action cannot be undone.
+        </DialogDescription>
+      </DialogHeader>
+      <DialogFooter className="gap-2 sm:gap-2">
+        <Button 
+          variant="outline" 
+          onClick={() => setShowCancelConfirm(false)}
+        >
+          Keep Game Active
+        </Button>
+        <Button 
+          variant="destructive" 
+          className="bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
+          onClick={handleCancel}
+          disabled={isDeleting}
+        >
+          {isDeleting ? "Cancelling..." : "Yes, Cancel Game"}
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
     </>
     
   );

@@ -36,6 +36,7 @@ export default function HostDetails() {
   const [processingUser, setProcessingUser] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [playerToKick, setPlayerToKick] = useState<{id: string, name: string} | null>(null);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
   if (!activity) {
     return <Navigate to="/profile" replace />;
@@ -101,14 +102,18 @@ const handleKickPlayer = async () => {
       activityId: activity._id,
     });
     toast.success(`${playerToKick.name} has been removed from the game`);
-  } catch (error) {
+    } catch (error) {
     console.error("Failed to remove player:", error);
     toast.error(`Failed to remove ${playerToKick.name} from the game`);
   } finally {
     setProcessingUser(null);
     setPlayerToKick(null); // Close the dialog
   }
-};
+  };
+
+  const handleCancelConfirmation = () => {
+    setShowCancelConfirm(true);
+  };
 
   const handleCancel = async () => {
     if (!activity._id) return;
@@ -319,7 +324,12 @@ const handleKickPlayer = async () => {
                     Edit Game Details
                   </Button>
                   { activity.status === "upcoming" && (
-                  <Button variant="destructive" className="flex-1 w-full justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200" onClick={handleCancel} disabled={isDeleting}>
+                  <Button 
+                    variant="destructive" 
+                    className="flex-1 w-full justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200" 
+                    onClick={handleCancelConfirmation} 
+                    disabled={isDeleting}
+                  >
                     <Ban />
                     Cancel Game
                   </Button>
@@ -358,6 +368,33 @@ const handleKickPlayer = async () => {
       </Button>
     </DialogFooter>
   </DialogContent>
+  </Dialog>
+  {/* Cancel Game Confirmation Dialog */}
+  <Dialog open={showCancelConfirm} onOpenChange={setShowCancelConfirm}>
+    <DialogContent>
+      <DialogHeader>
+        <DialogTitle>Cancel Game</DialogTitle>
+        <DialogDescription>
+          Are you sure you want to cancel this game? This action cannot be undone.
+        </DialogDescription>
+      </DialogHeader>
+      <DialogFooter className="gap-2 sm:gap-2">
+        <Button 
+          variant="outline" 
+          onClick={() => setShowCancelConfirm(false)}
+        >
+          Keep Game Active
+        </Button>
+        <Button 
+          variant="destructive" 
+          className="bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
+          onClick={handleCancel}
+          disabled={isDeleting}
+        >
+          {isDeleting ? "Cancelling..." : "Yes, Cancel Game"}
+        </Button>
+      </DialogFooter>
+    </DialogContent>
   </Dialog>
   </>
   );
