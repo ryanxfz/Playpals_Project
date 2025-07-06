@@ -10,10 +10,10 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { useDeleteActivity } from "@/hooks/useActivities";
 import { useNavigate } from "react-router-dom";
 import ActivityDetailModal from "@/find/ActivityDetailModal";
 import { useGeocoding } from "@/hooks/useGeocoding";
+import { activityService } from "@/services/activity.service";
 
 function isVenueObject(venue: ActivityVenue): venue is { _id: string; name: string; address: string; location?: { latitude: number; longitude: number } } {
   return typeof venue === "object" && venue !== null && "_id" in venue;
@@ -70,7 +70,6 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
 
   const { user } = useAuth();
   const leaveActivity = useLeaveActivity();
-  const deleteActivity = useDeleteActivity();
   const [isLeaving, setIsLeaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const navigate = useNavigate();
@@ -114,19 +113,24 @@ const handleHostDetails = () => {
   };
 
   const handleCancel = async () => {
-    if (!game._id) return;
-
-    try { 
-      setIsDeleting(true);
-      await deleteActivity.mutateAsync(game._id);
-      toast.success(`You have cancelled a game!`);
-    } catch (e) {
-      console.error("Error cancelling game", e);
-      toast.error("Failed to cancel a game!");
-    } finally {
-      setIsDeleting(false);
-    }
-  };
+      if (!game._id) return;
+  
+      try { 
+        setIsDeleting(true);
+        await activityService.updateActivity(game._id, {
+          ...game,
+          status: "cancelled"
+        });
+        
+        toast.success(`Game has been cancelled successfully`);
+        navigate(-1); 
+      } catch (e) {
+        console.error("Error cancelling game", e);
+        toast.error("Failed to cancel the game!");
+      } finally {
+        setIsDeleting(false);
+      }
+    };
 
   const { reverseGeocode, isGeocoding } = useGeocoding();
   const [fullAddress, setFullAddress] = useState<string>("");

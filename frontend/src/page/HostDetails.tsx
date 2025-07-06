@@ -15,7 +15,15 @@ import { toast } from "sonner";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { getInitials } from '@/lib/utils';
-import { useDeleteActivity } from '@/hooks/useActivities';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { activityService } from '@/services/activity.service';
 
 export default function HostDetails() {
   const location = useLocation();
@@ -27,7 +35,7 @@ export default function HostDetails() {
   const leaveActivity = useLeaveActivity(); // For kicking players
   const [processingUser, setProcessingUser] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const deleteActivity = useDeleteActivity();
+  const [playerToKick, setPlayerToKick] = useState<{id: string, name: string} | null>(null);
 
   if (!activity) {
     return <Navigate to="/profile" replace />;
@@ -75,41 +83,55 @@ export default function HostDetails() {
     }
   }, [activity, venue, reverseGeocode]);
   
-  // Function to kick a player from the game
-  const handleKickPlayer = async (userId: string, userName: string) => {
-    if (!userId || !activity?._id) return;
-    
-    try {
-      setProcessingUser(userId);
-      await leaveActivity.mutateAsync({
-        userId,
-        activityId: activity._id,
-      });
-      toast.success(`${userName} has been removed from the game`);
-    } catch (error) {
-      console.error("Failed to remove player:", error);
-      toast.error(`Failed to remove ${userName} from the game`);
-    } finally {
-      setProcessingUser(null);
-    }
-  };
+// Replace the direct handleKickPlayer call with this:
+const handleKickConfirmation = (userId: string, userName: string) => {
+  setPlayerToKick({ id: userId, name: userName });
+};
 
-    const handleCancel = async () => {
+// Update the actual kick function
+const handleKickPlayer = async () => {
+  if (!playerToKick || !activity?._id) {
+    return;
+  }
+  
+  try {
+    setProcessingUser(playerToKick.id);
+    await leaveActivity.mutateAsync({
+      userId: playerToKick.id,
+      activityId: activity._id,
+    });
+    toast.success(`${playerToKick.name} has been removed from the game`);
+  } catch (error) {
+    console.error("Failed to remove player:", error);
+    toast.error(`Failed to remove ${playerToKick.name} from the game`);
+  } finally {
+    setProcessingUser(null);
+    setPlayerToKick(null); // Close the dialog
+  }
+};
+
+  const handleCancel = async () => {
     if (!activity._id) return;
 
     try { 
       setIsDeleting(true);
-      await deleteActivity.mutateAsync(activity._id);
-      toast.success(`You have cancelled a game!`);
+      await activityService.updateActivity(activity._id, {
+        ...activity,
+        status: "cancelled"
+      });
+      
+      toast.success(`Game has been cancelled successfully`);
+      navigate(-1); 
     } catch (e) {
       console.error("Error cancelling game", e);
-      toast.error("Failed to cancel a game!");
+      toast.error("Failed to cancel the game!");
     } finally {
       setIsDeleting(false);
     }
   };
   
   return (
+    <>
     <div className="container mx-auto py-8">
       <Button 
         variant="outline" 
@@ -268,18 +290,13 @@ export default function HostDetails() {
                               <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">HOST</Badge>
                             ) : (
                               <Button
-                                size={'sm'}
-                                variant="destructive" 
-                                className=" bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
-                                disabled={processingUser === userData._id}
-                                onClick={() => handleKickPlayer(userData._id, userData.name)}
-                              >
-                                {processingUser === userData._id ? (
-                                  "Removing..."
-                                ) : (
-                                  "Remove"
-                                )}
-                              </Button>
+                                  size={'sm'}
+                                  variant="destructive" 
+                                  className="bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
+                                  onClick={() => handleKickConfirmation(userData._id, userData.name)}
+                                >
+                                  Remove
+                                </Button>
                             )}
                           </div>
                         );
@@ -301,15 +318,47 @@ export default function HostDetails() {
                     <Edit />
                     Edit Game Details
                   </Button>
+                  { activity.status === "upcoming" && (
                   <Button variant="destructive" className="flex-1 w-full justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200" onClick={handleCancel} disabled={isDeleting}>
                     <Ban />
                     Cancel Game
                   </Button>
+                  )
+                  }
+
                 </div>
               </div>
             </div>
         </div>
       </div>
     </div>
+    {/* Kick Player Confirmation Dialog */}
+  <Dialog open={!!playerToKick} onOpenChange={(open) => !open && setPlayerToKick(null)}>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Remove Player</DialogTitle>
+      <DialogDescription>
+        Are you sure you want to remove <span className="font-semibold">{playerToKick?.name}</span> from this game?
+      </DialogDescription>
+    </DialogHeader>
+    <DialogFooter className="gap-2 sm:gap-2">
+      <Button 
+        variant="outline" 
+        onClick={() => setPlayerToKick(null)}
+      >
+        Cancel
+      </Button>
+      <Button 
+        variant="destructive" 
+        className=" bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
+        onClick={handleKickPlayer}
+        disabled={processingUser === playerToKick?.id}
+      >
+        {processingUser === playerToKick?.id ? "Removing..." : "Remove Player"}
+      </Button>
+    </DialogFooter>
+  </DialogContent>
+  </Dialog>
+  </>
   );
 }
