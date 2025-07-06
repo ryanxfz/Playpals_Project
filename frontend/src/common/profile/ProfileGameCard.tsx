@@ -13,7 +13,6 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import ActivityDetailModal from "@/find/ActivityDetailModal";
 import { useGeocoding } from "@/hooks/useGeocoding";
-import { activityService } from "@/services/activity.service";
 import {
   Dialog,
   DialogContent,
@@ -22,6 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useUpdateActivity } from '@/hooks/useActivities';
 
 function isVenueObject(venue: ActivityVenue): venue is { _id: string; name: string; address: string; location?: { latitude: number; longitude: number } } {
   return typeof venue === "object" && venue !== null && "_id" in venue;
@@ -49,12 +49,10 @@ function adaptGameForModal (game: IActivity, venue?: any, sportType?: any): any{
 }
 
 export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
-  // Handle both populated and non-populated sportType
   const sportTypeId = isSportTypeObject(game.sportType) ? game.sportType._id : game.sportType;
   const { data: sportType } = useGetSportTypeById(typeof game.sportType === 'string' ? sportTypeId : undefined);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
-  // Handle both populated and non-populated venue
   let venueId: string | undefined;
   if (game.venue) {
     if (isVenueObject(game.venue)) {
@@ -83,6 +81,7 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const updateActivity = useUpdateActivity();
 
 const handleHostDetails = () => {
   navigate('/host-details', { 
@@ -130,13 +129,18 @@ const handleCancel = async () => {
 
   try { 
     setIsDeleting(true);
-    await activityService.updateActivity(game._id, {
-      ...game,
-      status: "cancelled"
+    await updateActivity.mutateAsync({
+      id: game._id,
+      activity: {
+        ...game,
+        status: "cancelled"
+      }
     });
+
+    setShowCancelConfirm(false);
     
     toast.success(`Game has been cancelled successfully`);
-    navigate(-1); 
+    navigate('/profile'); 
   } catch (e) {
     console.error("Error cancelling game", e);
     toast.error("Failed to cancel the game!");
@@ -266,15 +270,19 @@ const handleCancel = async () => {
           >
             Details
           </Button>
-          <Button 
-            variant="destructive" 
-            className="justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200" 
-            onClick={handleCancelConfirmation} 
-            disabled={isDeleting}
-          >
-            <Ban />
-            Cancel Game
-          </Button>
+          {
+            game.status === "upcoming" && (
+            <Button 
+              variant="destructive" 
+              className="justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200" 
+              onClick={handleCancelConfirmation} 
+              disabled={isDeleting}
+            >
+              <Ban />
+              Cancel Game
+            </Button>
+            )
+          }
           </>
           )
           }

@@ -226,3 +226,31 @@ export const useDeleteActivity = () => {
     },
   });
 };
+
+export const useUpdateActivity = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: ({ 
+      id, 
+      activity 
+    }: { 
+      id: string; 
+      activity: Partial<IActivity> 
+    }) => activityService.updateActivity(id, activity),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.activities });
+      queryClient.invalidateQueries({ queryKey: [...QUERY_KEYS.activities, "host"] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userActivities });
+      
+      if (variables.id) {
+        queryClient.invalidateQueries({ 
+          queryKey: [...QUERY_KEYS.activities, variables.id] 
+        });
+      }
+    },
+    onError: (error) => {
+      console.error("Error updating activity:", error);
+    },
+  });
+};

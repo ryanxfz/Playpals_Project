@@ -23,7 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { activityService } from '@/services/activity.service';
+import { useUpdateActivity } from '@/hooks/useActivities';
 
 export default function HostDetails() {
   const location = useLocation();
@@ -37,6 +37,7 @@ export default function HostDetails() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [playerToKick, setPlayerToKick] = useState<{id: string, name: string} | null>(null);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const updateActivity = useUpdateActivity();
 
   if (!activity) {
     return <Navigate to="/profile" replace />;
@@ -116,24 +117,27 @@ const handleKickPlayer = async () => {
   };
 
   const handleCancel = async () => {
-    if (!activity._id) return;
+  if (!activity._id) return;
 
-    try { 
-      setIsDeleting(true);
-      await activityService.updateActivity(activity._id, {
+  try { 
+    setIsDeleting(true);
+    await updateActivity.mutateAsync({
+      id: activity._id,
+      activity: {
         ...activity,
         status: "cancelled"
-      });
-      
-      toast.success(`Game has been cancelled successfully`);
-      navigate(-1); 
-    } catch (e) {
-      console.error("Error cancelling game", e);
-      toast.error("Failed to cancel the game!");
-    } finally {
-      setIsDeleting(false);
-    }
-  };
+      }
+    });
+    
+    toast.success(`Game has been cancelled successfully`);
+    navigate('/profile'); 
+  } catch (e) {
+    console.error("Error cancelling game", e);
+    toast.error("Failed to cancel the game!");
+  } finally {
+    setIsDeleting(false);
+  }
+};
   
   return (
     <>
