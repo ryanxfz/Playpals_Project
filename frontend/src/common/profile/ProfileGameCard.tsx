@@ -52,6 +52,8 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
   const sportTypeId = isSportTypeObject(game.sportType) ? game.sportType._id : game.sportType;
   const { data: sportType } = useGetSportTypeById(typeof game.sportType === 'string' ? sportTypeId : undefined);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [ShowLeaveConfirm, setShowLeaveConfirm] = useState(false);
+
 
   let venueId: string | undefined;
   if (game.venue) {
@@ -82,6 +84,7 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const updateActivity = useUpdateActivity();
+
 
 const handleHostDetails = () => {
   navigate('/host-details', { 
@@ -119,6 +122,10 @@ const handleHostDetails = () => {
       setIsLeaving(false);
     }
   };
+
+  const handleLeaveConfirmation = () => {
+    setShowLeaveConfirm(true)
+  }
 
 const handleCancelConfirmation = () => {
     setShowCancelConfirm(true);
@@ -251,7 +258,7 @@ const handleCancel = async () => {
             <Button
             variant="destructive" 
             className="justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200" 
-            onClick={handleLeave}
+            onClick={handleLeaveConfirmation}
             disabled={isLeaving}
           >
             <DoorOpen />
@@ -317,6 +324,34 @@ const handleCancel = async () => {
           disabled={isDeleting}
         >
           {isDeleting ? "Cancelling..." : "Yes, Cancel Game"}
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
+
+        {/* Leave Game Confirmation Dialog */}
+  <Dialog open={ShowLeaveConfirm} onOpenChange={setShowLeaveConfirm}>
+    <DialogContent>
+      <DialogHeader>
+        <DialogTitle>Leave Game</DialogTitle>
+        <DialogDescription>
+          Are you sure you want to leave this game?
+        </DialogDescription>
+      </DialogHeader>
+      <DialogFooter className="gap-2 sm:gap-2">
+        <Button 
+          variant="outline" 
+          onClick={() => setShowLeaveConfirm(false)}
+        >
+          Stay in this game
+        </Button>
+        <Button 
+          variant="destructive" 
+          className="bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
+          onClick={handleLeave}
+          disabled={isDeleting}
+        >
+          {isDeleting ? "Leaving..." : "Yes, Leave Game"}
         </Button>
       </DialogFooter>
     </DialogContent>
