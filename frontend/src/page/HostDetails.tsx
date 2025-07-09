@@ -2,7 +2,7 @@ import { useLocation, Navigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, MapPin, Navigation, ArrowLeft, Edit, Ban } from "lucide-react";
+import { Calendar, Clock, MapPin, Navigation, ArrowLeft, Edit, Ban, MessageCircleMore } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getSportColor, getStatusColor } from "@/constants";
 import { useGeocoding } from "@/hooks/useGeocoding";
@@ -189,7 +189,10 @@ const handleKickPlayer = async () => {
       <Card className="w-full shadow-sm lg:col-span-4">
         <CardHeader>
             <div>
+              <div className='flex gap-2'>
               <CardTitle className="text-2xl pb-4">{activity.title}</CardTitle>
+              <Button variant="ghost" size={'sm'}><MessageCircleMore/></Button>
+              </div>
               <div className="flex items-center gap-2">
                 <Badge className={getSportColor(gameData.sport)}>
                   {gameData.sport}
