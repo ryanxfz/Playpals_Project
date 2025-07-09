@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Ban, Calendar, Clock, DoorOpen, MapPin, Users } from "lucide-react";
+import { Ban, Calendar, Clock, MapPin, Users, Menu, MessageCircleMore, LogOut, Trash } from "lucide-react";
 import { getSportColor, getStatusColor } from "@/constants";
 import type { IActivity, ActivityVenue, ActivitySportType } from "@/services/activity.service";
 import { useGetSportTypeById } from "@/hooks/useSportType";
@@ -21,7 +21,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useUpdateActivity } from '@/hooks/useActivities';
+import { useDeleteActivity, useUpdateActivity } from '@/hooks/useActivities';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+
 
 function isVenueObject(venue: ActivityVenue): venue is { _id: string; name: string; address: string; location?: { latitude: number; longitude: number } } {
   return typeof venue === "object" && venue !== null && "_id" in venue;
@@ -84,6 +86,8 @@ export default function ProfileGameCard({ game, type }: ProfileGameCardProps) {
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const updateActivity = useUpdateActivity();
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const deleteActivity = useDeleteActivity();
 
 
 const handleHostDetails = () => {
@@ -101,6 +105,18 @@ const handleHostDetails = () => {
     setIsModalOpen(true);
   };
 
+  const handleDeleteFromProfile = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setShowDeleteConfirm(true);
+  };
+
+  const handleLeaveConfirmation = () => {
+    setShowLeaveConfirm(true)
+  }
+
+  const handleCancelConfirmation = () => {
+    setShowCancelConfirm(true);
+  };
 
   const handleLeave = async () => {
     if (!user?._id) {
@@ -121,14 +137,6 @@ const handleHostDetails = () => {
     } finally {
       setIsLeaving(false);
     }
-  };
-
-  const handleLeaveConfirmation = () => {
-    setShowLeaveConfirm(true)
-  }
-
-const handleCancelConfirmation = () => {
-    setShowCancelConfirm(true);
   };
 
 const handleCancel = async () => {
@@ -154,7 +162,27 @@ const handleCancel = async () => {
   } finally {
     setIsDeleting(false);
   }
-};
+  };
+
+  const handleDelete = async () => {
+    if (!user?._id || !game._id) {
+      return;
+    }
+
+    try {
+      setIsDeleting(true);
+      await deleteActivity.mutateAsync(
+       game._id
+      );
+      toast.success("Game removed from your profile");
+      setShowDeleteConfirm(false);
+    } catch (error) {
+      console.error("Failed to remove game from profile:", error);
+      toast.error("Failed to remove game from your profile");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const { reverseGeocode, isGeocoding } = useGeocoding();
   const [fullAddress, setFullAddress] = useState<string>("");
@@ -200,17 +228,69 @@ const handleCancel = async () => {
     <Card className="h-full hover:shadow-md transition-shadow flex flex-col">
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Badge
-                variant="default"
-                className={getSportColor(gameData.sport)}
-              >
-                {gameData.sport}
-              </Badge>
-              <Badge variant="default" className={getStatusColor(game.status)}>
-                {game.status}
-              </Badge>
+          <div className="space-y-1 flex-grow">
+            <div className="flex items-center justify-between">
+              <div className="flex gap-2">
+                <Badge
+                  variant="default"
+                  className={getSportColor(gameData.sport)}
+                >
+                  {gameData.sport}
+                </Badge>
+                <Badge variant="default" className={getStatusColor(game.status)}>
+                  {game.status}
+                </Badge>
+              </div>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                    <Menu className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-48" align="end">
+                  <DropdownMenuItem>
+                    <MessageCircleMore />
+                    Open Chat
+                  </DropdownMenuItem>
+                  {game.status === "upcoming" && type === "joined" && (
+                    <DropdownMenuItem 
+                      className="text-red-600"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleLeaveConfirmation();
+                      }}
+                    >
+                      <LogOut className="text-red-600" />
+                      Leave Game
+                    </DropdownMenuItem>
+                  )}
+                  {game.status === "upcoming" && type === "hosted" && (
+                    <DropdownMenuItem 
+                      className="text-red-600"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleCancelConfirmation();
+                      }}
+                    >
+                      <Ban className=" text-red-600" />
+                      Cancel Game
+                    </DropdownMenuItem>
+                  )}
+                 {game.status !== "upcoming" && (
+                    <DropdownMenuItem 
+                      className="text-red-600"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteFromProfile(e);
+                      }}
+                    >
+                      <Trash className=" text-red-600" />
+                      Remove Game
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
             <CardTitle className="text-base font-semibold">
               {game.title}
@@ -243,64 +323,31 @@ const handleCancel = async () => {
         </div>
 
         <div className="flex justify-end items-center pt-4 mt-auto">
-          {type === "joined" ? 
-          (
-            <>
-          <Button
-            variant="outline"
-            className="mr-2"
-            onClick={handleJoinDetails}
-          >
-            Details
-          </Button>
-          {
-            game.status === "upcoming" && (
+          {type === "joined" ? (
             <Button
-            variant="destructive" 
-            className="justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200" 
-            onClick={handleLeaveConfirmation}
-            disabled={isLeaving}
-          >
-            <DoorOpen />
-            Leave Game
-            </Button>
-            )
-          }
-          </>
-          ) :
-          (
-            <>
-            <Button
-            variant="outline"
-            className="mr-2"
-            onClick={handleHostDetails}
-          >
-            Details
-          </Button>
-          {
-            game.status === "upcoming" && (
-            <Button 
-              variant="destructive" 
-              className="justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200" 
-              onClick={handleCancelConfirmation} 
-              disabled={isDeleting}
+              variant="outline"
+              onClick={handleJoinDetails}
             >
-              <Ban />
-              Cancel Game
+              Details
             </Button>
-            )
-          }
-          </>
-          )
-          }
+          ) : (
+            <Button
+              variant="outline"
+              onClick={handleHostDetails}
+            >
+              Details
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>
+
     <ActivityDetailModal
             activity={adaptGameForModal(game, venue, sportType)}
             isOpen={isModalOpen}
             onClose={() => setIsModalOpen(false)}
           />
+          
       {/* Cancel Game Confirmation Dialog */}
   <Dialog open={showCancelConfirm} onOpenChange={setShowCancelConfirm}>
     <DialogContent>
@@ -349,12 +396,39 @@ const handleCancel = async () => {
           variant="destructive" 
           className="bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
           onClick={handleLeave}
-          disabled={isDeleting}
+          disabled={isLeaving}
         >
           {isDeleting ? "Leaving..." : "Yes, Leave Game"}
         </Button>
       </DialogFooter>
     </DialogContent>
+  </Dialog>
+
+  <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Remove Game</DialogTitle>
+      <DialogDescription>
+        Are you sure you want to remove this game from your profile? This action cannot be undone.
+      </DialogDescription>
+    </DialogHeader>
+    <DialogFooter className="gap-2 sm:gap-2">
+      <Button 
+        variant="outline" 
+        onClick={() => setShowDeleteConfirm(false)}
+      >
+        Cancel
+      </Button>
+      <Button 
+        variant="destructive" 
+        className="bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
+        onClick={handleDelete}
+        disabled={isDeleting}
+      >
+        {isDeleting ? "Removing..." : "Remove Game"}
+      </Button>
+    </DialogFooter>
+  </DialogContent>
   </Dialog>
     </>
     
