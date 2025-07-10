@@ -24,6 +24,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useUpdateActivity } from '@/hooks/useActivities';
+import { Checkbox } from "@/components/ui/checkbox";
+import { Trash2 } from "lucide-react";
 
 export default function HostDetails() {
   const location = useLocation();
@@ -38,6 +40,44 @@ export default function HostDetails() {
   const [playerToKick, setPlayerToKick] = useState<{id: string, name: string} | null>(null);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const updateActivity = useUpdateActivity();
+  const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
+  const [playersToDelete, setPlayersToDelete] = useState<{ids: string[]} | null>(null);
+
+  const togglePlayerSelection = (playerId: string) => {
+    setSelectedPlayers(prev => 
+      prev.includes(playerId)
+        ? prev.filter(id => id !== playerId)
+        : [...prev, playerId]
+    );
+  };
+
+  const handleBulkDelete = () => {
+    if (selectedPlayers.length === 0) return;
+    setPlayersToDelete({ ids: selectedPlayers });
+  };
+
+  const confirmBulkDelete = async () => {
+  if (!playersToDelete?.ids.length || !activity?._id) return;
+  
+  try {
+    setIsDeleting(true);
+    // Process each player removal in sequence
+    for (const playerId of playersToDelete.ids) {
+      await leaveActivity.mutateAsync({
+        userId: playerId,
+        activityId: activity._id,
+      });
+    }
+    toast.success(`${playersToDelete.ids.length} players have been removed from the game`);
+    setSelectedPlayers([]);
+  } catch (error) {
+    console.error("Failed to remove players:", error);
+    toast.error("Failed to remove some players from the game");
+  } finally {
+    setIsDeleting(false);
+    setPlayersToDelete(null);
+  }
+  };
 
   if (!activity) {
     return <Navigate to="/profile" replace />;
@@ -84,13 +124,7 @@ export default function HostDetails() {
       getAddress();
     }
   }, [activity, venue, reverseGeocode]);
-  
-// Replace the direct handleKickPlayer call with this:
-const handleKickConfirmation = (userId: string, userName: string) => {
-  setPlayerToKick({ id: userId, name: userName });
-};
 
-// Update the actual kick function
 const handleKickPlayer = async () => {
   if (!playerToKick || !activity?._id) {
     return;
@@ -264,51 +298,65 @@ const handleKickPlayer = async () => {
       </Card>
       <div className="lg:col-span-2">
           {/* Players Section */}
-            <div className="lg:col-span-1">
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
+          <div className="lg:col-span-1">
+            <Card>
+              <CardHeader>
+                  <div className="flex items-center gap-2 justify-between">
                     <CardTitle className="text-lg">Players</CardTitle>
-                    <Badge variant="outline">
+                    <div className='flex gap-2'>
+                      {selectedPlayers.length > 0 && (
+                        <Button
+                          variant="destructive" 
+                          size="sm"
+                          onClick={handleBulkDelete}
+                          className="flex-1 w-full justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200" 
+                        >
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          Delete Selected
+                        </Button>
+                      )}
+                    <Badge variant="outline" className='flex justify-end h-8'>
                       {joinedUsers?.length || 0} / {activity.maxPlayers}
                     </Badge>
+                    </div>
                   </div>
-                </CardHeader>
-                <CardContent>
-                  <ScrollArea className="h-[310px]">
-                  <div className="space-y-3 max-h-[400px] overflow-y-auto">
+              </CardHeader>
+              <CardContent>
+                <ScrollArea className="h-[310px]">
+                  <div className="space-y-3 pr-3">
                     {joinedUsers && joinedUsers.length > 0 ? (
                       joinedUsers.map((user) => {
                         // Check if user object is properly populated
                         const userData = typeof user.userId === 'object' ? user.userId as { _id: string; name: string } : null;
                         if (!userData) return null;
                         
+                        const isHost = userData._id === (typeof activity.hostId === 'object' ? activity.hostId._id : activity.hostId);
+                        
                         return (
                           <div 
                             key={userData._id} 
                             className="flex items-center justify-between p-3 rounded-md bg-gray-50 hover:bg-gray-100 transition-colors"
                           >
-                            <div className="flex items-center gap-3">
-                              <Avatar className="h-8 w-8">
+                            <div className="flex items-center">
+                              <div className="w-6 flex items-center justify-center">
+                                {!isHost && (
+                                  <Checkbox
+                                    checked={selectedPlayers.includes(userData._id)}
+                                    onCheckedChange={() => togglePlayerSelection(userData._id)}
+                                    className="data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
+                                  />
+                                )}
+                              </div>
+                              <Avatar className="h-8 w-8 ml-3">
                                 <AvatarFallback className="text-md font-bold bg-primary text-white border border-primary">
-                                
                                   {getInitials(userData.name)}
                                 </AvatarFallback>
                               </Avatar>
-                              <p className="font-medium">{userData.name}</p>
+                              <p className="font-medium ml-3">{userData.name}</p>
                             </div>
                             {/* Host badge or remove button */}
-                            {userData._id === (typeof activity.hostId === 'object' ? activity.hostId._id : activity.hostId) ? (
+                            {isHost && (
                               <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">HOST</Badge>
-                            ) : (
-                              <Button
-                                  size={'sm'}
-                                  variant="destructive" 
-                                  className="bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
-                                  onClick={() => handleKickConfirmation(userData._id, userData.name)}
-                                >
-                                  Remove
-                                </Button>
                             )}
                           </div>
                         );
@@ -319,9 +367,9 @@ const handleKickPlayer = async () => {
                       </div>
                     )}
                   </div>
-                  </ScrollArea>
-                </CardContent>
-              </Card>
+                </ScrollArea>
+              </CardContent>
+            </Card>
 
               {/* Game Actions */}
               <div className="mt-6">
@@ -403,6 +451,34 @@ const handleKickPlayer = async () => {
       </DialogFooter>
     </DialogContent>
   </Dialog>
+
+  {/* Bulk Delete Confirmation Dialog */}
+<Dialog open={!!playersToDelete} onOpenChange={(open) => !open && setPlayersToDelete(null)}>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Remove Multiple Players</DialogTitle>
+      <DialogDescription>
+        Are you sure you want to remove {playersToDelete?.ids.length} selected players from this game?
+      </DialogDescription>
+    </DialogHeader>
+    <DialogFooter className="gap-2 sm:gap-2">
+      <Button 
+        variant="outline" 
+        onClick={() => setPlayersToDelete(null)}
+      >
+        Cancel
+      </Button>
+      <Button 
+        variant="destructive" 
+        className="bg-red-50 hover:bg-red-100 text-red-600 border-red-200"
+        onClick={confirmBulkDelete}
+        disabled={isDeleting}
+      >
+        {isDeleting ? "Removing..." : "Remove Selected Players"}
+      </Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
   </>
   );
 }
