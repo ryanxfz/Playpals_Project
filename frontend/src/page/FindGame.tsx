@@ -145,13 +145,17 @@ export default function FindGames() {
   }, [filteredActivities, selectedActivityId]);
 
   const handleCardClick = useCallback(
-    (activityId: string, longitude: number, latitude: number) => {
-      setSelectedActivityId(activityId);
-      setMapViewState((prevState) => ({
-        ...prevState,
-        longitude,
-        latitude,
-      }));
+  (activityId: string, longitude: number, latitude: number) => {
+    setSelectedActivityId(null); // clear it temporarily
+
+      setTimeout(() => {
+        setSelectedActivityId(activityId); // re-set it to trigger popup
+        setMapViewState((prevState) => ({
+          ...prevState,
+          longitude,
+          latitude,
+        }));
+      }, 10); // short delay is enough
     },
     []
   );
