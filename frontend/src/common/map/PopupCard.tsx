@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { type ReactNode } from "react";
+import { useGeocoding } from "@/hooks/useGeocoding";
+import { useEffect, useState } from "react";
 
 interface BasePopupCardProps {
   onClose: () => void;
@@ -66,8 +68,24 @@ export function UserLocationPopupCard({
   onClose,
   latitude,
   longitude,
-  formatCoordinates,
 }: UserLocationPopupCardProps) {
+  const { reverseGeocode, isGeocoding } = useGeocoding();
+  const [address, setAddress] = useState<string>("");
+
+  useEffect(() => {
+    const fetchAddress = async () => {
+      try {
+        const result = await reverseGeocode(latitude, longitude);
+        setAddress(
+          result?.full_address || result?.display_name || "Address not found"
+        );
+      } catch {
+        setAddress("Address not available");
+      }
+    };
+
+    fetchAddress();
+  }, [latitude, longitude, reverseGeocode]);
   return (
     <BasePopupCard
       onClose={onClose}
@@ -79,7 +97,7 @@ export function UserLocationPopupCard({
       <div className="flex items-center gap-2 text-muted-foreground">
         <MapPin className="w-4 h-4" />
         <span className="text-sm">
-          {formatCoordinates(latitude, longitude)}
+          {isGeocoding ? "Loading address..." : address}
         </span>
       </div>
     </BasePopupCard>
@@ -112,13 +130,30 @@ export function MarkerPopupCard({
   sport,
   latitude,
   longitude,
-  formatCoordinates,
   onGetDirections,
   onChooseLocation,
   onRemoveCustomLocation,
   hasHostedEvent = false,
   isCustomLocation = false,
 }: MarkerPopupCardProps) {
+  const { reverseGeocode, isGeocoding } = useGeocoding();
+  const [address, setAddress] = useState<string>("");
+
+  useEffect(() => {
+    const fetchAddress = async () => {
+      try {
+        const result = await reverseGeocode(latitude, longitude);
+        setAddress(
+          result?.full_address || result?.display_name || "Address not found"
+        );
+      } catch {
+        setAddress("Address not available");
+      }
+    };
+
+    fetchAddress();
+  }, [latitude, longitude, reverseGeocode]);
+
   const getTitleFontSize = (text: string) => {
     if (text.length > 20) return "text-sm";
     if (text.length > 10) return "text-base";
@@ -171,7 +206,7 @@ export function MarkerPopupCard({
       <div className="flex items-center gap-2 text-muted-foreground text-xs">
         <MapPin className="w-3 h-3" />
         <span className="font-mono">
-          {formatCoordinates(latitude, longitude)}
+          {isGeocoding ? "Loading address..." : address}
         </span>
       </div>
 
