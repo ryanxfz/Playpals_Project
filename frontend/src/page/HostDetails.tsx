@@ -26,6 +26,8 @@ import {
 import { useUpdateActivity } from '@/hooks/useActivities';
 import { Checkbox } from "@/components/ui/checkbox";
 import { Trash2 } from "lucide-react";
+import EditGameModal from "@/common/profile/EditGameModal";
+import type { IActivity } from '@/services/activity.service';
 
 export default function HostDetails() {
   const location = useLocation();
@@ -42,6 +44,7 @@ export default function HostDetails() {
   const updateActivity = useUpdateActivity();
   const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
   const [playersToDelete, setPlayersToDelete] = useState<{ids: string[]} | null>(null);
+  const [showEditModal, setShowEditModal] = useState(false);
 
   const togglePlayerSelection = (playerId: string) => {
     setSelectedPlayers(prev => 
@@ -171,7 +174,26 @@ const handleKickPlayer = async () => {
   } finally {
     setIsDeleting(false);
   }
-};
+  };
+
+  const handleEditButtonClick = () => {
+  setShowEditModal(true);
+  };
+
+  const handleActivityUpdated = (updatedActivity: IActivity) => {
+  // Update local state with the new activity data
+  activity.title = updatedActivity.title;
+  activity.description = updatedActivity.description;
+  activity.date = updatedActivity.date;
+  activity.maxPlayers = updatedActivity.maxPlayers;
+  
+  // Update game data
+  gameData.date = new Date(updatedActivity.date).toLocaleDateString();
+  gameData.time = new Date(updatedActivity.date).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  };
   
   return (
     <>
@@ -374,8 +396,12 @@ const handleKickPlayer = async () => {
               {/* Game Actions */}
               <div className="mt-6">
                 <div className="flex gap-2">
-                  <Button variant="default" className="flex-1 w-full justify-start">
-                    <Edit />
+                  <Button 
+                    variant="default" 
+                    className="flex-1 w-full justify-start"
+                    onClick={handleEditButtonClick}
+                  >
+                    <Edit className="mr-2 h-4 w-4" />
                     Edit Game Details
                   </Button>
                   { activity.status === "upcoming" && (
@@ -479,6 +505,13 @@ const handleKickPlayer = async () => {
     </DialogFooter>
   </DialogContent>
 </Dialog>
+
+<EditGameModal
+  activity={activity}
+  isOpen={showEditModal}
+  onClose={() => setShowEditModal(false)}
+  onUpdate={handleActivityUpdated}
+/>
   </>
   );
 }
