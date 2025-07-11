@@ -1,7 +1,8 @@
 import { Badge } from "@/components/ui/badge";
+// import ChatGroup from "@/common/chat/ChatSidebar";
 
-interface Group {
-  id: number;
+export interface ChatGroup {
+  id: string;
   name: string;
   members: number;
   lastMessage: string;
@@ -12,9 +13,9 @@ interface Group {
 }
 
 interface ChatItemProps {
-  groups: Group[];
-  selectedGroup: Group;
-  onSelectGroup: (group: Group) => void;
+  groups: ChatGroup[];
+  selectedGroup: ChatGroup;
+  onSelectGroup: (group: ChatGroup) => void;
 }
 
 export default function ChatItem({
