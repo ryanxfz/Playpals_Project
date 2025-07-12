@@ -146,7 +146,7 @@ export default function ChatMessage({
                 </h1>
                 <div className="flex items-center gap-2">
                   <p className="text-sm text-gray-600">
-                    {memberCount} members • {isConnected ? 'Connected' : 'Disconnected'}
+                    {memberCount} members • 
                   </p>
                   <Button
                     variant="ghost"
