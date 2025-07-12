@@ -130,9 +130,6 @@ export default function ChatMembersList({
                             <Crown className="w-4 h-4 text-yellow-500 flex-shrink-0" />
                           )}
                         </div>
-                        <p className="text-sm text-gray-500 truncate">
-                          {member.email}
-                        </p>
                         {isHost && (
                           <Badge variant="outline" className="text-xs mt-1">
                             Host
