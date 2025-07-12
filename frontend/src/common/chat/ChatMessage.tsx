@@ -31,14 +31,39 @@ interface ChatMessageProps {
   isLoading: boolean;
 }
 
-// Helper function to format time
+// Helper function for date time
 const formatTime = (timestamp: Date | string) => {
   const date = new Date(timestamp);
-  return date.toLocaleTimeString([], { 
+  const now = new Date();
+  
+  //check if today
+  const isToday = date.toDateString() === now.toDateString();
+  
+  //check if yesterday
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const isYesterday = date.toDateString() === yesterday.toDateString();
+  
+  //time
+  const timeString = date.toLocaleTimeString([], { 
     hour: '2-digit', 
     minute: '2-digit',
     hour12: true 
   });
+  //date
+  const dateString = date.toLocaleDateString([], {
+    month: 'short',
+    day: 'numeric',
+    year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
+  });
+  
+  if (isToday) {
+    return `Today ${timeString}`;
+  } else if (isYesterday) {
+    return `Yesterday ${timeString}`;
+  } else {
+    return `${dateString} ${timeString}`;
+  }
 };
 
 // Helper function to get user initials
@@ -106,7 +131,7 @@ export default function ChatMessage({
                 </h1>
                 <div className="flex items-center gap-2">
                   <p className="text-sm text-gray-600">
-                    {memberCount} members • {isConnected ? 'Connected' : 'Disconnected'}
+                    {memberCount} members • 
                   </p>
                   <Button
                     variant="ghost"
