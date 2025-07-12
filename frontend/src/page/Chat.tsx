@@ -55,6 +55,32 @@ export default function Chat() {
     staleTime: 1000 * 30, // 30 seconds
   });
 
+  const { data: memberCounts = {} } = useQuery({
+    queryKey: ["chat", "member-counts", activities.map(a => a._id)],
+    queryFn: async () => {
+      const counts: Record<string, number> = {};
+      await Promise.all(
+        activities.map(async (activity) => {
+          try {
+            const response = await fetch(`/api/useractivity/activity/${activity._id}`);
+            if (response.ok) {
+              const joinedUsers = await response.json();
+              counts[activity._id!] = joinedUsers.length;
+            } else {
+              counts[activity._id!] = 0;
+            }
+          } catch (error) {
+            console.error(`Error fetching member count for ${activity._id}:`, error);
+            counts[activity._id!] = 0;
+          }
+        })
+      );
+      return counts;
+    },
+    enabled: activities.length > 0,
+    staleTime: 1000 * 60, // 1 minute
+  });
+
   // Set default selected activity
   useEffect(() => {
     if (activities.length > 0 && !selectedActivity) {
@@ -72,11 +98,12 @@ export default function Chat() {
   // Transform activities to chat groups format
   const chatGroups = activities.map(activity => {
     const latestMessage = latestMessages[activity._id!];
-    
+    const memberCount = memberCounts[activity._id!] || 0;
+
     return {
       id: activity._id!,
       name: activity.title,
-      members: activity.playerCount || 0,
+      members: memberCount,
       lastMessage: latestMessage?.message || "No messages yet",
       time: latestMessage ? formatTime(latestMessage.timestamp) : "",
       unread: 0, // TODO: Implement unread count
