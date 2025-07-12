@@ -1,7 +1,6 @@
 import { Badge } from "@/components/ui/badge";
-// import ChatGroup from "@/common/chat/ChatSidebar";
 
-export interface ChatGroup {
+interface Group {
   id: string;
   name: string;
   members: number;
@@ -10,12 +9,13 @@ export interface ChatGroup {
   unread: number;
   icon: string;
   color: string;
+  sportType?: string;
 }
 
 interface ChatItemProps {
-  groups: ChatGroup[];
-  selectedGroup: ChatGroup;
-  onSelectGroup: (group: ChatGroup) => void;
+  groups: Group[];
+  selectedGroup: Group;
+  onSelectGroup: (group: Group) => void;
 }
 
 export default function ChatItem({
@@ -37,10 +37,15 @@ export default function ChatItem({
         >
           <div className="flex items-start gap-3">
             <div
-              className={`w-10 h-10 rounded-lg ${group.color} flex items-center justify-center text-lg`}
-            >
-              {group.icon}
-            </div>
+              className={`w-10 h-10 rounded-lg ${group.color} flex items-center justify-center border-2 border-gray-200`}
+              style={{
+                backgroundImage: `url(${group.icon})`,
+                backgroundSize: '70%',
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: 'center'
+              }}
+              title={`${group.sportType || 'Sport'} Chat`}
+            />
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-1">
                 <h3 className="font-medium text-gray-900 truncate">

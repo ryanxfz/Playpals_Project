@@ -9,6 +9,7 @@ import { useEnrichedActivities } from "@/hooks/useEnrichedActivities";
 import { chatService } from "@/services/chat.service";
 import { useQuery } from "@tanstack/react-query";
 import type { IActivity } from "@/services/activity.service";
+import sportIcons from "@/constants/sportIcons";
 
 const formatTime = (timestamp: Date) => {
   const now = new Date();
@@ -33,6 +34,11 @@ export default function Chat() {
   
   const { activities } = useEnrichedActivities(activitiesData);
   const [selectedActivity, setSelectedActivity] = useState<any>(null);
+
+  // function to get sport icon
+  const getSportIcon = (sportType: string) => {
+    return sportIcons[sportType] || sportIcons["General"];
+  };
 
   // Get latest messages for each activity for sidebar preview
   const { data: latestMessages = {} } = useQuery({
@@ -99,6 +105,11 @@ export default function Chat() {
   const chatGroups = activities.map(activity => {
     const latestMessage = latestMessages[activity._id!];
     const memberCount = memberCounts[activity._id!] || 0;
+    
+    // Get sport type name
+    const sportType = typeof activity.sportType === 'object' 
+      ? activity.sportType.sportName 
+      : activity.sportType;
 
     return {
       id: activity._id!,
@@ -107,9 +118,10 @@ export default function Chat() {
       lastMessage: latestMessage?.message || "No messages yet",
       time: latestMessage ? formatTime(latestMessage.timestamp) : "",
       unread: 0, // TODO: Implement unread count
-      icon: "💬", // Simple chat icon for now
-      color: "bg-gray-100", // Simple default color for now
+      icon: getSportIcon(sportType), // Use actual sport icon
+      color: "bg-gray-100", // Keep the background color
       activity: activity,
+      sportType: sportType, // Add sport type for reference
     };
   });
 
@@ -155,7 +167,13 @@ export default function Chat() {
           <ChatMessage
             activityId={selectedActivity._id}
             activityTitle={selectedActivity.title}
+            activitySportType={
+              typeof selectedActivity.sportType === 'object' 
+                ? selectedActivity.sportType.sportName 
+                : selectedActivity.sportType
+            }
             memberCount={memberCounts[selectedActivity._id] || 0}
+            hostId={typeof selectedActivity.hostId === 'object' ? selectedActivity.hostId._id : selectedActivity.hostId}
             messages={messages}
             onSendMessage={sendMessage}
             isConnected={isConnected}
