@@ -10,6 +10,18 @@ import { chatService } from "@/services/chat.service";
 import { useQuery } from "@tanstack/react-query";
 import type { IActivity } from "@/services/activity.service";
 
+const formatTime = (timestamp: Date) => {
+  const now = new Date();
+  const diff = now.getTime() - new Date(timestamp).getTime();
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+
+  if (minutes < 60) return `${minutes}m`;
+  if (hours < 24) return `${hours}h`;
+  return `${days}d`;
+};
+
 export default function Chat() {
   const { user } = useAuth();
   const { data: joinedActivities = [] } = useGetJoinedActivities(user?._id);
@@ -73,18 +85,6 @@ export default function Chat() {
       activity: activity,
     };
   });
-
-  const formatTime = (timestamp: Date) => {
-    const now = new Date();
-    const diff = now.getTime() - new Date(timestamp).getTime();
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-
-    if (minutes < 60) return `${minutes}m`;
-    if (hours < 24) return `${hours}h`;
-    return `${days}d`;
-  };
 
   if (!user) {
     return (
