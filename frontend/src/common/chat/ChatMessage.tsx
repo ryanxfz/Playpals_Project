@@ -104,19 +104,21 @@ export default function ChatMessage({
                 <h1 className="font-semibold text-gray-900">
                   {activityTitle}
                 </h1>
-                <p className="text-sm text-gray-600">
-                  {memberCount} members • {isConnected ? 'Connected' : 'Disconnected'}
-                </p>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm text-gray-600">
+                    {memberCount} members • {isConnected ? 'Connected' : 'Disconnected'}
+                  </p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowMembersList(!showMembersList)}
+                    className={`h-6 px-2 py-1 text-xs ${showMembersList ? 'bg-gray-100' : ''}`}
+                  >
+                    <Users className="h-3 w-3" />
+                  </Button>
+                </div>
               </div>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowMembersList(!showMembersList)}
-              className={`${showMembersList ? 'bg-gray-100' : ''}`}
-            >
-              <Users className="h-4 w-4" />
-            </Button>
           </div>
         </div>
 
