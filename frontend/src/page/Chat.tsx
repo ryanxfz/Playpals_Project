@@ -155,7 +155,7 @@ export default function Chat() {
           <ChatMessage
             activityId={selectedActivity._id}
             activityTitle={selectedActivity.title}
-            memberCount={selectedActivity.playerCount || 0}
+            memberCount={memberCounts[selectedActivity._id] || 0}
             messages={messages}
             onSendMessage={sendMessage}
             isConnected={isConnected}

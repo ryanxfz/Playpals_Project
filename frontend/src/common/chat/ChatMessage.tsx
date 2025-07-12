@@ -1,64 +1,53 @@
+import { useState, useEffect, useRef } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import ChatMessageHeader from "./ChatMessageHeader";
-import ChatMessageInput from "./ChatMessageInput";
-import type { IChatMessage } from "@/services/chat.service";
-import { useAuth } from "@/hooks/useAuth";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Send } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useEffect, useRef } from "react";
+import { useAuth } from "@/hooks/useAuth";
+
+interface Message {
+  _id: string;
+  activityId: string;
+  senderId: {
+    _id: string;
+    name: string;
+    email: string;
+  };
+  message: string;
+  timestamp: Date;
+  messageType: string;
+}
 
 interface ChatMessageProps {
   activityId: string;
   activityTitle: string;
   memberCount: number;
-  messages: IChatMessage[];
+  messages: Message[];
   onSendMessage: (message: string) => void;
   isConnected: boolean;
   isLoading: boolean;
 }
 
-function MessageBubble({ 
-  message, 
-  isOwn 
-}: { 
-  message: IChatMessage; 
-  isOwn: boolean;
-}) {
-  const formatTime = (timestamp: Date) => {
-    return new Date(timestamp).toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
+// Helper function to format time
+const formatTime = (timestamp: Date | string) => {
+  const date = new Date(timestamp);
+  return date.toLocaleTimeString([], { 
+    hour: '2-digit', 
+    minute: '2-digit',
+    hour12: true 
+  });
+};
 
-  return (
-    <div className={`flex gap-3 ${isOwn ? "flex-row-reverse" : ""}`}>
-      <Avatar className="w-8 h-8">
-        <AvatarFallback className="text-xs">
-          {message.senderId.name.charAt(0).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
-      <div className={`flex flex-col ${isOwn ? "items-end" : "items-start"}`}>
-        <div className="flex items-center gap-2 mb-1">
-          <span className="text-sm font-medium text-gray-900">
-            {isOwn ? "You" : message.senderId.name}
-          </span>
-          <span className="text-xs text-gray-500">
-            {formatTime(message.timestamp)}
-          </span>
-        </div>
-        <div
-          className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl ${
-            isOwn 
-              ? "bg-primary text-white" 
-              : "bg-gray-100 text-gray-900"
-          }`}
-        >
-          <p className="text-sm break-words">{message.message}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
+// Helper function to get user initials
+const getInitials = (name: string) => {
+  return name
+    .split(' ')
+    .map(word => word[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
+};
 
 export default function ChatMessage({
   activityId,
@@ -67,58 +56,130 @@ export default function ChatMessage({
   messages,
   onSendMessage,
   isConnected,
-  isLoading,
+  isLoading
 }: ChatMessageProps) {
   const { user } = useAuth();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [messageInput, setMessageInput] = useState("");
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
+  // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
-    scrollToBottom();
+    if (scrollAreaRef.current) {
+      const viewport = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
+      if (viewport) {
+        viewport.scrollTop = viewport.scrollHeight;
+      }
+    }
   }, [messages]);
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center">
-        <div className="text-gray-500">Loading chat...</div>
-      </div>
-    );
-  }
+  const handleSendMessage = () => {
+    if (messageInput.trim() && isConnected) {
+      onSendMessage(messageInput.trim());
+      setMessageInput("");
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSendMessage();
+    }
+  };
 
   return (
-    <div className="flex flex-1 flex-col">
-      <ChatMessageHeader 
-        activityTitle={activityTitle}
-        memberCount={memberCount}
-        isConnected={isConnected}
-      />
-      
-      <ScrollArea className="flex-1 p-4">
-        <div className="space-y-4">
-          {messages.length === 0 ? (
-            <div className="text-center text-gray-500 py-8">
-              <p>No messages yet. Start the conversation!</p>
+    <div className="flex flex-1 flex-col h-full">
+      {/* Header - Fixed height */}
+      <div className="bg-white border-b border-gray-200 p-4 flex-shrink-0">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-lg">
+              💬
             </div>
-          ) : (
-            messages.map((message) => (
-              <MessageBubble
-                key={message._id}
-                message={message}
-                isOwn={message.senderId._id === user?._id}
-              />
-            ))
-          )}
-          <div ref={messagesEndRef} />
+            <div>
+              <h1 className="font-semibold text-gray-900">
+                {activityTitle}
+              </h1>
+              <p className="text-sm text-gray-600">
+                {memberCount} members • {isConnected ? 'Connected' : 'Disconnected'}
+              </p>
+            </div>
+          </div>
         </div>
-      </ScrollArea>
-      
-      <ChatMessageInput 
-        onSendMessage={onSendMessage}
-        disabled={!isConnected}
-      />
+      </div>
+
+      {/* Messages Area */}
+      <div className="flex-1 overflow-hidden">
+        <ScrollArea ref={scrollAreaRef} className="h-full">
+          <div className="p-4 space-y-4">
+            {isLoading ? (
+              <div className="text-center py-8 text-gray-500">
+                Loading messages...
+              </div>
+            ) : messages.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                No messages yet. Start the conversation!
+              </div>
+            ) : (
+              messages.map((message) => {
+                const isOwn = message.senderId._id === user?._id;
+                
+                return (
+                  <div
+                    key={message._id}
+                    className={`flex gap-3 ${isOwn ? "flex-row-reverse" : ""}`}
+                  >
+                    <Avatar className="w-8 h-8 flex-shrink-0">
+                      <AvatarFallback className="text-xs">
+                        {getInitials(message.senderId.name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className={`flex flex-col max-w-[70%] ${isOwn ? "items-end" : "items-start"}`}>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-sm font-medium text-gray-900">
+                          {isOwn ? "You" : message.senderId.name}
+                        </span>
+                        <span className="text-xs text-gray-500">
+                          {formatTime(message.timestamp)}
+                        </span>
+                      </div>
+                      <div
+                        className={`px-4 py-2 rounded-2xl break-words ${
+                          isOwn
+                            ? "bg-primary text-white"
+                            : "bg-gray-100 text-gray-900"
+                        }`}
+                      >
+                        <p className="text-sm">{message.message}</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </ScrollArea>
+      </div>
+
+      {/* Message Input*/}
+      <div className="bg-white border-t border-gray-200 p-4 flex-shrink-0">
+        <div className="flex items-center gap-3">
+          <Input
+            value={messageInput}
+            onChange={(e) => setMessageInput(e.target.value)}
+            onKeyPress={handleKeyPress}
+            placeholder="Type your message..."
+            className="flex-1"
+            disabled={!isConnected}
+          />
+          <Button
+            onClick={handleSendMessage}
+            disabled={!messageInput.trim() || !isConnected}
+            size="sm"
+            className="bg-primary text-white hover:bg-primary/90"
+          >
+            <Send className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
