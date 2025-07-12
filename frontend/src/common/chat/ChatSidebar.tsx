@@ -41,7 +41,7 @@ export default function ChatSidebar({
           </div>
         ) : (
           <ChatItem
-            groups={filteredGroups} // Remove the ID conversion
+            groups={filteredGroups}
             selectedGroup={selectedGroup}
             onSelectGroup={onSelectGroup}
           />

@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 
-interface Group {
+export interface ChatGroup {
   id: string;
   name: string;
   members: number;
@@ -13,9 +13,9 @@ interface Group {
 }
 
 interface ChatItemProps {
-  groups: Group[];
-  selectedGroup: Group;
-  onSelectGroup: (group: Group) => void;
+  groups: ChatGroup[];
+  selectedGroup: ChatGroup;
+  onSelectGroup: (group: ChatGroup) => void;
 }
 
 export default function ChatItem({
