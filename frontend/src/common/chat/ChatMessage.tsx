@@ -6,6 +6,7 @@ import { Send, Users } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAuth } from "@/hooks/useAuth";
 import ChatMembersList from "./ChatMembersList";
+import sportIcons from "@/constants/sportIcons";
 
 interface Message {
   _id: string;
@@ -23,6 +24,7 @@ interface Message {
 interface ChatMessageProps {
   activityId: string;
   activityTitle: string;
+  activitySportType: string; // Add sport type prop
   memberCount: number;
   hostId?: string;
   messages: Message[];
@@ -79,6 +81,7 @@ const getInitials = (name: string) => {
 export default function ChatMessage({
   activityId,
   activityTitle,
+  activitySportType,
   memberCount,
   hostId,
   messages,
@@ -90,6 +93,11 @@ export default function ChatMessage({
   const [messageInput, setMessageInput] = useState("");
   const [showMembersList, setShowMembersList] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+  // Get sport icon based on sport type
+  const getSportIcon = (sportType: string) => {
+    return sportIcons[sportType] || sportIcons["General"];
+  };
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
@@ -122,16 +130,23 @@ export default function ChatMessage({
         <div className="bg-white border-b border-gray-200 p-4 flex-shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-lg">
-                💬
-              </div>
+              <div 
+                className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center border-2 border-gray-200"
+                style={{
+                  backgroundImage: `url(${getSportIcon(activitySportType)})`,
+                  backgroundSize: '70%',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundPosition: 'center'
+                }}
+                title={`${activitySportType} Chat`}
+              />
               <div>
                 <h1 className="font-semibold text-gray-900">
                   {activityTitle}
                 </h1>
                 <div className="flex items-center gap-2">
                   <p className="text-sm text-gray-600">
-                    {memberCount} members • 
+                    {memberCount} members • {isConnected ? 'Connected' : 'Disconnected'}
                   </p>
                   <Button
                     variant="ghost"
