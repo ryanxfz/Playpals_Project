@@ -4,6 +4,7 @@ import ChatSidebar from "@/common/chat/ChatSidebar";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
 import { useAuth } from "@/hooks/useAuth";
 import { useGetJoinedActivities } from "@/hooks/useUserActivity";
+import { useActivitiesByHost } from "@/hooks/useActivities";
 import { useActivityChat } from "@/hooks/useChat";
 import { useEnrichedActivities } from "@/hooks/useEnrichedActivities";
 import { chatService } from "@/services/chat.service";
@@ -23,19 +24,74 @@ const formatTime = (timestamp: Date) => {
   return `${days}d`;
 };
 
+// Enhanced helper function to extract sport type name
+const getSportTypeName = (activity: IActivity): string => {
+  console.log('Getting sport type for activity:', activity.title, 'Raw sportType:', activity.sportType);
+  
+  // Check if sportType is populated (object with sportName)
+  if (typeof activity.sportType === 'object' && activity.sportType !== null) {
+    if ('sportName' in activity.sportType && activity.sportType.sportName) {
+      console.log('Found sportName in populated sportType:', activity.sportType.sportName);
+      return activity.sportType.sportName;
+    }
+  }
+
+  // If it's a string ID, we need to ensure it gets enriched
+  if (typeof activity.sportType === 'string') {
+    console.warn('Sport type is still a string ID, enrichment may have failed:', activity.sportType);
+
+    const enrichedActivity = activity as any;
+    if (enrichedActivity.sportTypeDetails?.sportName) {
+      return enrichedActivity.sportTypeDetails.sportName;
+    }
+  }
+  
+  console.warn('Falling back to General for activity:', activity.title);
+  return "General";
+};
+
 export default function Chat() {
   const { user } = useAuth();
+  
+  // Get both joined and hosted activities
   const { data: joinedActivities = [] } = useGetJoinedActivities(user?._id);
+  const { data: hostedActivities = [] } = useActivitiesByHost(user?._id);
   
   // Convert joined activities to enriched activities
-  const activitiesData = joinedActivities
+  const joinedActivitiesData = joinedActivities
     .map(ua => (typeof ua.activityId === 'object' ? ua.activityId : null))
     .filter((a): a is IActivity => a !== null);
   
-  const { activities } = useEnrichedActivities(activitiesData);
+  // Combine joined and hosted activities, removing duplicates
+  const allActivitiesData = [...joinedActivitiesData];
+  
+  // Add hosted activities that aren't already in joined activities
+  hostedActivities.forEach(hostedActivity => {
+    const isAlreadyIncluded = allActivitiesData.some(
+      activity => activity._id === hostedActivity._id
+    );
+    if (!isAlreadyIncluded) {
+      allActivitiesData.push(hostedActivity);
+    }
+  });
+  
+  console.log('All activities before enrichment:', allActivitiesData.map(a => ({ 
+    title: a.title, 
+    sportType: a.sportType, 
+    id: a._id 
+  })));
+  
+  const { activities } = useEnrichedActivities(allActivitiesData);
+  
+  console.log('Activities after enrichment:', activities.map(a => ({ 
+    title: a.title, 
+    sportType: a.sportType, 
+    sportTypeDetails: (a as any).sportTypeDetails,
+    id: a._id 
+  })));
+  
   const [selectedActivity, setSelectedActivity] = useState<any>(null);
 
-  // function to get sport icon
   const getSportIcon = (sportType: string) => {
     return sportIcons[sportType] || sportIcons["General"];
   };
@@ -106,22 +162,42 @@ export default function Chat() {
     const latestMessage = latestMessages[activity._id!];
     const memberCount = memberCounts[activity._id!] || 0;
     
-    // Get sport type name
-    const sportType = typeof activity.sportType === 'object' 
-      ? activity.sportType.sportName 
-      : activity.sportType;
+    // Get sport type name using the enhanced helper function
+    const sportType = getSportTypeName(activity);
+    
+    // Check if user is the host of this activity
+    const isHost = typeof activity.hostId === 'object' 
+      ? activity.hostId._id === user?._id 
+      : activity.hostId === user?._id;
+
+    console.log(`Activity: ${activity.title}, IsHost: ${isHost}, SportType: ${sportType}, Icon: ${getSportIcon(sportType)}`);
+
+    // Format last message
+    let lastMessageText = "No messages yet";
+    if (latestMessage) {
+      if (latestMessage.senderId._id === user?._id) {
+        lastMessageText = `You: ${latestMessage.message}`;
+      } else {
+        lastMessageText = `${latestMessage.senderId.name}: ${latestMessage.message}`;
+      }
+      
+      if (lastMessageText.length > 40) {
+        lastMessageText = lastMessageText.substring(0, 40) + "...";
+      }
+    }
 
     return {
       id: activity._id!,
       name: activity.title,
       members: memberCount,
-      lastMessage: latestMessage?.message || "No messages yet",
+      lastMessage: lastMessageText,
       time: latestMessage ? formatTime(latestMessage.timestamp) : "",
-      unread: 0, // TODO: Implement unread count
-      icon: getSportIcon(sportType), // Use actual sport icon
-      color: "bg-gray-100", // Keep the background color
+      unread: 0,
+      icon: getSportIcon(sportType),
+      color: "bg-gray-100",
       activity: activity,
-      sportType: sportType, // Add sport type for reference
+      sportType: sportType,
+      isHost: isHost,
     };
   });
 
@@ -144,7 +220,7 @@ export default function Chat() {
               No Active Chats
             </h2>
             <p className="text-gray-600">
-              Join an activity to start a chat with other participants.
+              Join or host an activity to start a chat with other participants.
             </p>
           </div>
         </div>
@@ -167,11 +243,7 @@ export default function Chat() {
           <ChatMessage
             activityId={selectedActivity._id}
             activityTitle={selectedActivity.title}
-            activitySportType={
-              typeof selectedActivity.sportType === 'object' 
-                ? selectedActivity.sportType.sportName 
-                : selectedActivity.sportType
-            }
+            activitySportType={getSportTypeName(selectedActivity)}
             memberCount={memberCounts[selectedActivity._id] || 0}
             hostId={typeof selectedActivity.hostId === 'object' ? selectedActivity.hostId._id : selectedActivity.hostId}
             messages={messages}
