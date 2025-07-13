@@ -46,15 +46,32 @@ export function useActivityChat(activityId: string) {
     };
 
     const handleNewMessage = (message: IChatMessage) => {
-        console.log("New message received:", message);
-        setMessages(prev => [...prev, message]);
-        // Update React Query cache
-        queryClient.setQueryData(
-            ["chat", "messages", activityId],
-            (oldData: IChatMessage[] | undefined) => {
-            return oldData ? [...oldData, message] : [message];
-            }
-        );
+      console.log("New message received:", message);
+      setMessages(prev => [...prev, message]);
+      
+      // Update React Query cache for this activity's messages
+      queryClient.setQueryData(
+        ["chat", "messages", activityId],
+        (oldData: IChatMessage[] | undefined) => {
+          return oldData ? [...oldData, message] : [message];
+        }
+      );
+
+      // Invalidate latest messages query to update sidebar, dk what this does but it works lmao
+      queryClient.invalidateQueries({
+        queryKey: ["chat", "latest-messages"]
+      });
+
+      // update latest message for activity
+      queryClient.setQueryData(
+        ["chat", "latest-messages", [activityId]],
+        (oldData: Record<string, any> | undefined) => {
+          return {
+            ...oldData,
+            [activityId]: message
+          };
+        }
+      );
     };
 
     const handleUserJoined = (data: any) => {
@@ -88,25 +105,27 @@ export function useActivityChat(activityId: string) {
   }, [user?._id, activityId, queryClient]);
 
   const sendMessage = useCallback((message: string) => {
-    if (!user?._id || !activityId || !message.trim()){
-        console.log("Cannot send message - missing data:", { 
-            userId: user?._id, 
-            activityId, 
-            message });
-        return;
+    if (!user?._id || !activityId || !message.trim()) {
+      console.log("Cannot send message - missing data:", { 
+        userId: user?._id, 
+        activityId, 
+        message 
+      });
+      return;
     }
+    
     console.log("🔍 Frontend sending message with data:", { 
       activityId, 
       senderId: user._id, 
       message: message.trim(),
       userIdType: typeof user._id
     });
+    
     try {
       socketService.sendMessage(activityId, user._id, message.trim());
     } catch (error) {
       console.error("Error sending message:", error);
     }
-    
   }, [user?._id, activityId]);
 
   return {
