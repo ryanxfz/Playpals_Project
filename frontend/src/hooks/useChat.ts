@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { socketService } from "@/services/socket.service";
 import { chatService, type IChatMessage } from "@/services/chat.service";
 import { useAuth } from "./useAuth";
-import type { fromTheme } from "tailwind-merge";
 
 export function useChatMessages(activityId: string) {
   return useQuery<IChatMessage[]>({
