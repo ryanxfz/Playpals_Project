@@ -35,17 +35,11 @@ const getSportTypeName = (activity: IActivity): string => {
       return activity.sportType.sportName;
     }
   }
-  
-  // // Check if activity has sportTypeDetails from enriched activities
-  // if ('sportTypeDetails' in activity && activity.sportTypeDetails) {
-  //   console.log('Found sportTypeDetails:', activity.sportTypeDetails.sportName);
-  //   return activity.sportTypeDetails.sportName;
-  // }
-  
+
   // If it's a string ID, we need to ensure it gets enriched
   if (typeof activity.sportType === 'string') {
     console.warn('Sport type is still a string ID, enrichment may have failed:', activity.sportType);
-    // Try to find it in the enriched data anyway
+
     const enrichedActivity = activity as any;
     if (enrichedActivity.sportTypeDetails?.sportName) {
       return enrichedActivity.sportTypeDetails.sportName;
@@ -98,7 +92,6 @@ export default function Chat() {
   
   const [selectedActivity, setSelectedActivity] = useState<any>(null);
 
-  // function to get sport icon
   const getSportIcon = (sportType: string) => {
     return sportIcons[sportType] || sportIcons["General"];
   };
@@ -177,7 +170,6 @@ export default function Chat() {
       ? activity.hostId._id === user?._id 
       : activity.hostId === user?._id;
 
-    // Debug log for each activity
     console.log(`Activity: ${activity.title}, IsHost: ${isHost}, SportType: ${sportType}, Icon: ${getSportIcon(sportType)}`);
 
     // Format last message
