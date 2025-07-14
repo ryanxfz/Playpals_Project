@@ -96,7 +96,7 @@ export function setupChatHandlers(io: Server) {
         });
 
       } catch (error) {
-        console.error("❌ Error joining all activities:", error);
+        console.error("Error joining all activities:", error);
         socket.emit("error", { message: "Failed to join activity rooms" });
       }
     });
@@ -140,11 +140,11 @@ export function setupChatHandlers(io: Server) {
           timeout
         ]) as boolean;
 
-        console.log("✅ User can join:", isUserJoined);
+        console.log("User can join:", isUserJoined);
 
         if (isUserJoined) {
           socket.join(`activity-${activityId}`);
-          console.log(`✅ User ${userId} joined activity chat ${activityId}`);
+          console.log(`User ${userId} joined activity chat ${activityId}`);
           
           // Notify others that user joined
           socket.to(`activity-${activityId}`).emit("user-joined", {
