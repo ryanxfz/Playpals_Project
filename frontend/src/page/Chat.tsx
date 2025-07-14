@@ -12,6 +12,7 @@ import { socketService } from "@/services/socket.service";
 import { useQuery } from "@tanstack/react-query";
 import type { IActivity } from "@/services/activity.service";
 import sportIcons from "@/constants/sportIcons";
+import { useLocation } from "react-router-dom";
 
 const formatTime = (timestamp: Date) => {
   const now = new Date();
@@ -59,7 +60,10 @@ const getSportTypeName = (activity: IActivity): string => {
 
 export default function Chat() {
   const { user } = useAuth();
-  
+  const location = useLocation();
+
+  const selectedActivityIdFromNav = location.state?.selectedActivityId;
+
   // Use global chat listener for sidebar updates
   useGlobalChatListener();
   
@@ -164,10 +168,24 @@ export default function Chat() {
 
   // Set default selected activity
   useEffect(() => {
-    if (activities.length > 0 && !selectedActivity) {
-      setSelectedActivity(activities[0]);
-    }
-  }, [activities, selectedActivity]);
+      if (activities.length > 0) {
+        if (selectedActivityIdFromNav) {
+          // Find the activity by ID from navigation
+          const activityFromNav = activities.find(a => a._id === selectedActivityIdFromNav);
+          if (activityFromNav) {
+            setSelectedActivity(activityFromNav);
+            // Clear the state after using it to prevent reselecting on refresh
+            window.history.replaceState({}, document.title);
+          } else {
+            // Fall back to first activity if ID not found
+            setSelectedActivity(activities[0]);
+          }
+        } else if (!selectedActivity) {
+          // Default behavior when no ID is provided
+          setSelectedActivity(activities[0]);
+        }
+      }
+    }, [activities, selectedActivity, selectedActivityIdFromNav]);
 
   const {
     messages,

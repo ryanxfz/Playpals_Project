@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { useDeleteActivity, useUpdateActivity } from '@/hooks/useActivities';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
-
+import { navigateToActivityChat } from "@/lib/utils";
 
 function isVenueObject(venue: ActivityVenue): venue is { _id: string; name: string; address: string; location?: { latitude: number; longitude: number } } {
   return typeof venue === "object" && venue !== null && "_id" in venue;
@@ -184,6 +184,13 @@ const handleCancel = async () => {
     }
   };
 
+  const handleOpenChat = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent card click action
+    if (game._id) {
+      navigateToActivityChat(navigate, game._id);
+    }
+  };
+
   const { reverseGeocode, isGeocoding } = useGeocoding();
   const [fullAddress, setFullAddress] = useState<string>("");
 
@@ -248,48 +255,51 @@ const handleCancel = async () => {
                     <Menu className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-48" align="end">
-                  <DropdownMenuItem>
-                    <MessageCircleMore />
-                    Open Chat
-                  </DropdownMenuItem>
-                  {game.status === "upcoming" && type === "joined" && (
-                    <DropdownMenuItem 
-                      className="text-red-600"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleLeaveConfirmation();
-                      }}
-                    >
-                      <LogOut className="text-red-600" />
-                      Leave Game
+                  <DropdownMenuContent className="w-48" align="end">
+                    <DropdownMenuItem onClick={handleOpenChat}>
+                      <MessageCircleMore className="mr-2 h-4 w-4" />
+                      Open Chat
                     </DropdownMenuItem>
-                  )}
-                  {game.status === "upcoming" && type === "hosted" && (
-                    <DropdownMenuItem 
-                      className="text-red-600"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleCancelConfirmation();
-                      }}
-                    >
-                      <Ban className=" text-red-600" />
-                      Cancel Game
-                    </DropdownMenuItem>
-                  )}
-                 {game.status !== "upcoming" && (
-                    <DropdownMenuItem 
-                      className="text-red-600"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteFromProfile(e);
-                      }}
-                    >
-                      <Trash className=" text-red-600" />
-                      Remove Game
-                    </DropdownMenuItem>
-                  )}
-                </DropdownMenuContent>
+                    
+                    {game.status === "upcoming" && type === "joined" && (
+                      <DropdownMenuItem 
+                        className="text-red-600"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleLeaveConfirmation();
+                        }}
+                      >
+                        <LogOut className="mr-2 h-4 w-4 text-red-600" />
+                        Leave Game
+                      </DropdownMenuItem>
+                    )}
+                    
+                    {game.status === "upcoming" && type === "host" && (
+                      <DropdownMenuItem 
+                        className="text-red-600"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCancelConfirmation();
+                        }}
+                      >
+                        <Ban className="mr-2 h-4 w-4 text-red-600" />
+                        Cancel Game
+                      </DropdownMenuItem>
+                    )}
+                    
+                    {(game.status === "completed" || game.status === "cancelled") && (
+                      <DropdownMenuItem 
+                        className="text-red-600"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteFromProfile(e);
+                        }}
+                      >
+                        <Trash className="mr-2 h-4 w-4 text-red-600" />
+                        Remove from Profile
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
               </DropdownMenu>
             </div>
             <CardTitle className="text-base font-semibold">

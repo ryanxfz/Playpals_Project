@@ -28,6 +28,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Trash2 } from "lucide-react";
 import EditGameModal from "@/common/profile/EditGameModal";
 import type { IActivity } from '@/services/activity.service';
+import { navigateToActivityChat } from "@/lib/utils";
 
 export default function HostDetails() {
   const location = useLocation();
@@ -85,6 +86,12 @@ export default function HostDetails() {
   if (!activity) {
     return <Navigate to="/profile" replace />;
   }
+
+  const handleOpenChat = () => {
+    if (activity?._id) {
+      navigateToActivityChat(navigate, activity._id);
+    }
+  };
   
   const gameData = {
     sport: typeof activity.sportType === 'string' ? sportType?.sportName : activity.sportType.sportName,
@@ -247,7 +254,11 @@ const handleKickPlayer = async () => {
             <div>
               <div className='flex gap-2'>
               <CardTitle className="text-2xl pb-4">{activity.title}</CardTitle>
-              <Button variant="ghost" size={'sm'}><MessageCircleMore/></Button>
+                  <Button 
+                    variant="ghost" 
+                    size={'sm'}
+                    onClick={handleOpenChat}
+                  ><MessageCircleMore/></Button>
               </div>
               <div className="flex items-center gap-2">
                 <Badge className={getSportColor(gameData.sport)}>

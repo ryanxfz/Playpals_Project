@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import { activityService } from "@/services/activity.service";
+import type { NavigateFunction } from "react-router-dom";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -54,3 +55,11 @@ export async function updatePastActivitiesStatus(): Promise<number> {
     throw error;
   }
 }
+
+export const navigateToActivityChat = (
+  navigate: NavigateFunction,
+  activityId: string 
+) => {
+  navigate('/chat', {state: {selectedActivityId: activityId}})
+};
+
