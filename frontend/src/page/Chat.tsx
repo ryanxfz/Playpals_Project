@@ -5,9 +5,10 @@ import ProtectedPageWrapper from "@/components/ui/page-wrapper";
 import { useAuth } from "@/hooks/useAuth";
 import { useGetJoinedActivities } from "@/hooks/useUserActivity";
 import { useActivitiesByHost } from "@/hooks/useActivities";
-import { useActivityChat } from "@/hooks/useChat";
+import { useActivityChat, useGlobalChatListener } from "@/hooks/useChat";
 import { useEnrichedActivities } from "@/hooks/useEnrichedActivities";
 import { chatService } from "@/services/chat.service";
+import { socketService } from "@/services/socket.service";
 import { useQuery } from "@tanstack/react-query";
 import type { IActivity } from "@/services/activity.service";
 import sportIcons from "@/constants/sportIcons";
@@ -24,7 +25,7 @@ const formatTime = (timestamp: Date) => {
   return `${days}d`;
 };
 
-// Enhanced helper function to extract sport type name
+//helper function to extract sport type name
 const getSportTypeName = (activity: IActivity): string => {
   console.log('Getting sport type for activity:', activity.title, 'Raw sportType:', activity.sportType);
   
@@ -36,10 +37,16 @@ const getSportTypeName = (activity: IActivity): string => {
     }
   }
 
+  // // Check if activity has sportTypeDetails from enriched activities
+  // if ('sportTypeDetails' in activity && activity.sportTypeDetails) {
+  //   console.log('Found sportTypeDetails:', activity.sportTypeDetails.sportName);
+  //   return activity.sportTypeDetails.sportName;
+  // }
+
   // If it's a string ID, we need to ensure it gets enriched
   if (typeof activity.sportType === 'string') {
     console.warn('Sport type is still a string ID, enrichment may have failed:', activity.sportType);
-
+    // Try to find it in the enriched data anyway
     const enrichedActivity = activity as any;
     if (enrichedActivity.sportTypeDetails?.sportName) {
       return enrichedActivity.sportTypeDetails.sportName;
@@ -52,6 +59,9 @@ const getSportTypeName = (activity: IActivity): string => {
 
 export default function Chat() {
   const { user } = useAuth();
+  
+  // Use global chat listener for sidebar updates
+  useGlobalChatListener();
   
   // Get both joined and hosted activities
   const { data: joinedActivities = [] } = useGetJoinedActivities(user?._id);
@@ -92,6 +102,14 @@ export default function Chat() {
   
   const [selectedActivity, setSelectedActivity] = useState<any>(null);
 
+  // Join all activities when component mounts
+  useEffect(() => {
+    if (user?._id && activities.length > 0) {
+      console.log('Joining all activities for user:', user._id);
+      socketService.joinAllActivities(user._id);
+    }
+  }, [user?._id, activities]);
+
   const getSportIcon = (sportType: string) => {
     return sportIcons[sportType] || sportIcons["General"];
   };
@@ -114,7 +132,8 @@ export default function Chat() {
       return messages;
     },
     enabled: activities.length > 0,
-    staleTime: 1000 * 30, // 30 seconds
+    staleTime: 1000 * 10, // Reduced to 10 seconds for faster updates
+    refetchInterval: 1000 * 15, // Auto-refresh every 15 seconds as backup
   });
 
   const { data: memberCounts = {} } = useQuery({
