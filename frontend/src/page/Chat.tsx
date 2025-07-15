@@ -170,22 +170,17 @@ export default function Chat() {
   useEffect(() => {
       if (activities.length > 0) {
         if (selectedActivityIdFromNav) {
-          // Find the activity by ID from navigation
           const activityFromNav = activities.find(a => a._id === selectedActivityIdFromNav);
           if (activityFromNav) {
             setSelectedActivity(activityFromNav);
-            // Clear the state after using it to prevent reselecting on refresh
-            window.history.replaceState({}, document.title);
           } else {
-            // Fall back to first activity if ID not found
             setSelectedActivity(activities[0]);
           }
         } else if (!selectedActivity) {
-          // Default behavior when no ID is provided
           setSelectedActivity(activities[0]);
         }
       }
-    }, [activities, selectedActivity, selectedActivityIdFromNav]);
+    }, [activities, selectedActivityIdFromNav]);
 
   const {
     messages,
@@ -273,7 +268,16 @@ export default function Chat() {
           selectedGroup={chatGroups.find(g => g.id === selectedActivity?._id) || chatGroups[0]}
           onSelectGroup={(group) => {
             const activity = activities.find(a => a._id === group.id);
-            if (activity) setSelectedActivity(activity);
+            if (activity) {
+              // Always update the selected activity
+              setSelectedActivity(activity);
+              
+              // Only clear navigation state when manually selecting
+              if (selectedActivityIdFromNav) {
+                console.log("Clearing navigation state after manual selection");
+                window.history.replaceState({}, document.title);
+              }
+            }
           }}
         />
         {selectedActivity && (
