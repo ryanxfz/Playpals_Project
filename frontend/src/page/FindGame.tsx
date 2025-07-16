@@ -139,7 +139,6 @@ export default function FindGames() {
       latitude: activity.venueDetails.location.latitude,
       sport: activity.sportTypeDetails.sportName ?? "",
       label: activity.title,
-      description: activity.description,
       isSelected: activity._id === selectedActivityId,
     }));
   }, [filteredActivities, selectedActivityId]);

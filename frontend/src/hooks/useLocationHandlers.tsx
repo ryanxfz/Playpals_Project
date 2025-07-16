@@ -6,6 +6,7 @@ interface CustomLocation {
   address: string;
   latitude: number;
   longitude: number;
+  venueName?: string;
 }
 
 interface LocationState {
@@ -212,6 +213,7 @@ export const useLocationHandlersWithHostedLocations = (
         longitude: location.longitude,
         sportType: currentSportType,
         address: location.address,
+        venueName: location.venueName || "Custom Location", // Use venue name if available, otherwise "Custom Location"
         isCustomLocation: true,
         isPersistent: false, // Temporary location from picker
       };

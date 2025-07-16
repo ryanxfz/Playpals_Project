@@ -8,7 +8,6 @@ export interface MarkerData {
   latitude: number;
   sport: string;
   label?: string;
-  description?: string;
   isSelected?: boolean;
   isRemovable?: boolean;
   hasHostedEvent?: boolean;
@@ -30,6 +29,7 @@ export const useMapComponent = (
     address: string;
     latitude: number;
     longitude: number;
+    venueName?: string;
   }) => void,
   enableLocationPicker?: boolean
 ) => {

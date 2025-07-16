@@ -6,7 +6,6 @@ export interface MarkerData {
   latitude: number;
   sport: string;
   label?: string;
-  description?: string;
   source?: "mapbox" | "osm";
 }
 
@@ -227,9 +226,6 @@ const fetchOSMVenues = async (
           latitude: lat,
           sport: sport,
           label: name,
-          description: `${
-            element.tags.leisure || element.tags.sport || "Sport venue"
-          } in ${element.tags["addr:city"] || "Germany"}`,
           source: "osm" as const,
         };
       })

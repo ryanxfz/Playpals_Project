@@ -7,7 +7,6 @@ interface MarkerData {
   latitude: number;
   sport: string;
   label?: string;
-  description?: string;
 }
 
 interface VenueData {
@@ -15,7 +14,6 @@ interface VenueData {
   latitude: number;
   sport: string;
   label?: string;
-  description?: string;
   source?: string;
   hasHostedEvent?: boolean;
 }

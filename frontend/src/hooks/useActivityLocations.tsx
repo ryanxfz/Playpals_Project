@@ -20,6 +20,7 @@ export interface HostedLocation {
   longitude: number;
   sportType: string;
   address: string;
+  venueName?: string;
   isCustomLocation: boolean;
   isPersistent: boolean;
   venueId?: string;
@@ -31,26 +32,37 @@ const isCustomVenue = (venue: ActivityVenue): boolean => {
     return false; // String venues are venue IDs, not custom locations
   }
 
-  return (
-    !venue._id || // No database ID means custom location
+  if (!venue._id) {
+    return true;
+  }
+
+
+  if (
     venue.name === "Custom Location" ||
     venue.address === "Custom Location" ||
-    (venue.address?.includes("Custom") ?? false) ||
-    // Check if venue name equals venue address (indicating a custom location)
-    (venue.name !== undefined &&
-      venue.address !== undefined &&
-      venue.name === venue.address) ||
-    // Check if the venue name looks like an address
-    (venue.name !== undefined &&
-      (venue.name.includes(",") ||
-        venue.name.includes("Street") ||
-        venue.name.includes("Str.") ||
-        venue.name.includes("Road") ||
-        venue.name.includes("Ave") ||
-        venue.name.includes("Boulevard") ||
-        venue.name.includes("Germany") ||
-        venue.name.includes("Deutschland")))
-  );
+    (venue.address?.includes("Custom") ?? false)
+  ) {
+    return true;
+  }
+
+  if (
+    venue.name !== undefined &&
+    venue.address !== undefined &&
+    venue.name === venue.address &&
+    venue.name.length > 10
+  ) {
+    return true;
+  }
+
+  if (
+    venue.name !== undefined &&
+    /^\d+\s/.test(venue.name) &&
+    (venue.name.split(',').length >= 2 ||
+     (venue.name.includes("Germany") || venue.name.includes("Deutschland")))
+  ) {
+    return true;
+  }
+  return false;
 };
 
 // Utility function to extract sport type name
@@ -176,6 +188,7 @@ export const useHostedLocations = (
             venue.address ||
             venue.name ||
             (isCustom ? "Custom Location" : "Venue"),
+          venueName: venue.name || (isCustom ? "Custom Location" : "Venue"), // Preserve original venue name
           isCustomLocation: isCustom,
           isPersistent: true, // All hosted activities are persistent
           venueId: isCustom ? undefined : venue._id,

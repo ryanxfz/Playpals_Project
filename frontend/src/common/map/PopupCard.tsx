@@ -107,7 +107,6 @@ export function UserLocationPopupCard({
 interface MarkerPopupCardProps {
   onClose: () => void;
   label?: string;
-  description?: string;
   sport?: string;
   latitude: number;
   longitude: number;
@@ -117,6 +116,7 @@ interface MarkerPopupCardProps {
     address: string;
     latitude: number;
     longitude: number;
+    venueName?: string;
   }) => void;
   onRemoveCustomLocation?: (latitude: number, longitude: number) => void;
   hasHostedEvent?: boolean;
@@ -126,7 +126,6 @@ interface MarkerPopupCardProps {
 export function MarkerPopupCard({
   onClose,
   label = "Location",
-  description,
   sport,
   latitude,
   longitude,
@@ -163,9 +162,10 @@ export function MarkerPopupCard({
   const handleChooseLocation = () => {
     if (onChooseLocation) {
       onChooseLocation({
-        address: label,
+        address: address || label,
         latitude,
         longitude,
+        venueName: label,
       });
     }
   };
@@ -196,13 +196,6 @@ export function MarkerPopupCard({
           <span title={label}>{label}</span>
         </div>
       </div>
-
-      {description && (
-        <div className="text-sm text-muted-foreground leading-relaxed">
-          {description}
-        </div>
-      )}
-
       <div className="flex items-center gap-2 text-muted-foreground text-xs">
         <MapPin className="w-3 h-3" />
         <span className="font-mono">

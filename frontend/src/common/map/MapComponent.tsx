@@ -13,7 +13,6 @@ interface VenueData {
   latitude: number;
   sport: string;
   label?: string;
-  description?: string;
   source?: string;
   hasHostedEvent?: boolean;
   isCustomLocation?: boolean;
@@ -37,6 +36,7 @@ interface MapComponentProps {
     address: string;
     latitude: number;
     longitude: number;
+    venueName?: string;
   }) => void;
   onRemoveCustomLocation?: (latitude: number, longitude: number) => void;
   enableLocationPicker?: boolean;
@@ -169,8 +169,9 @@ export default function MapComponent({
           longitude: hostedLocation.longitude,
           latitude: hostedLocation.latitude,
           sport: hostedLocation.sportType,
-          label: hostedLocation.isCustomLocation ? "Custom Hosted Location" : "Hosted Venue",
-          description: hostedLocation.address,
+          label: hostedLocation.isCustomLocation 
+            ? "Custom Hosted Location" 
+            : (hostedLocation.venueName || hostedLocation.address),
           isRemovable: !hostedLocation.isPersistent,
           hasHostedEvent: hostedLocation.isPersistent,
           isCustomLocation: hostedLocation.isCustomLocation,
@@ -283,7 +284,6 @@ export default function MapComponent({
             <MarkerPopupCard
               onClose={() => setSelectedMarker(null)}
               label={selectedMarker.label}
-              description={selectedMarker.description}
               sport={selectedMarker.sport}
               latitude={selectedMarker.latitude}
               longitude={selectedMarker.longitude}

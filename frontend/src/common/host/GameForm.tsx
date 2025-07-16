@@ -25,6 +25,7 @@ interface CustomLocation {
   address: string;
   latitude: number;
   longitude: number;
+  venueName?: string;
 }
 
 export interface GameFormRef {

@@ -33,6 +33,7 @@ export const useGameForm = () => {
     longitude: number;
     display_name: string;
     full_address?: string;
+    venueName?: string;
   } | null>(null);
 
   const [locationSearchTimeout, setLocationSearchTimeout] =
@@ -77,13 +78,17 @@ export const useGameForm = () => {
     address: string;
     latitude: number;
     longitude: number;
+    venueName?: string;
   }) => {
-    form.setValue("location", locationData.address);
+    // Use venue name if provided (for OSM venues), otherwise use address
+    const displayName = locationData.venueName || locationData.address;
+    form.setValue("location", displayName);
     setSelectedLocation({
       latitude: locationData.latitude,
       longitude: locationData.longitude,
-      display_name: locationData.address,
+      display_name: displayName,
       full_address: locationData.address,
+      venueName: locationData.venueName, // Store venue name separately
     });
     toast.success("Location set from map!");
   };
@@ -145,8 +150,8 @@ export const useGameForm = () => {
 
     const gameData = {
       venue: {
-        name: data.location,
-        address: data.location,
+        name: coordinates?.venueName || data.location, // Use venue name if available, otherwise location input
+        address: coordinates?.full_address || coordinates?.display_name || data.location, // Use geocoded address
         location: {
           latitude: coordinates?.latitude || 0,
           longitude: coordinates?.longitude || 0,
