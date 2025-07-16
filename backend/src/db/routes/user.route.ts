@@ -55,7 +55,7 @@ router.post("/login", async (req: Request, res: Response) => {
       res.status(400).json({ error: "invalid credentials" });
       return;
     }
-    const token = signJwt({ email: user.email, id: user._id }, "1h");
+    const token = signJwt({ email: user.email, id: user._id }, "24h");
     res.status(200).json({
       success: true,
       message: "Login successful",

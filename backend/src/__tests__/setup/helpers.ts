@@ -35,7 +35,7 @@ export const createTestUser = async (userData: Partial<TestUser> = {}): Promise<
 };
 
 export const generateAuthToken = (userId: string, email: string): string => {
-  return signJwt({ id: userId, email }, '1h');
+  return signJwt({ id: userId, email }, '24h');
 };
 
 export const createAuthHeaders = (token: string) => ({
