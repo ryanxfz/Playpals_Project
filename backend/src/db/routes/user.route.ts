@@ -93,6 +93,7 @@ router.get("/me", async (req: Request, res: Response) => {
     const authHeader = req.headers.authorization ?? "";
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       res.status(401).json({ error: "No token provided" });
+      return;
     }
 
     const token = authHeader.split(" ")[1];
@@ -108,6 +109,7 @@ router.get("/me", async (req: Request, res: Response) => {
     const user = await getUserById(decoded.id);
     if (!user) {
       res.status(404).json({ error: "User not found" });
+      return;
     }
 
     // Return user without password
@@ -127,6 +129,7 @@ router.get("/:id", async (req: Request, res: Response) => {
     const result = await getUserById(req.params.id);
     if (!result) {
       res.status(404).json({ error: "User not found" });
+      return;
     }
     res.status(200).json(result);
   } catch (error) {
@@ -156,6 +159,7 @@ router.delete("/:id", async (req: Request, res: Response) => {
     const result = await deleteUser(req.params.id);
     if (!result) {
       res.status(404).json({ error: "User not found or already deleted" });
+      return;
     }
     res
       .status(200)

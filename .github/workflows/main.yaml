@@ -30,6 +30,13 @@ jobs:
         working-directory: ./backend
         run: pnpm install
 
+      - name: Run backend tests
+        working-directory: ./backend
+        run: pnpm test
+        env:
+          JWT_SECRET: test-secret-key
+          NODE_ENV: test
+
       - name: Build backend
         working-directory: ./backend
         run: pnpm run build
@@ -56,6 +63,12 @@ jobs:
       - name: Install frontend dependencies
         working-directory: ./frontend
         run: pnpm install
+
+      - name: Run frontend tests
+        working-directory: ./frontend
+        run: pnpm test
+        env:
+          VITE_MAPBOX_ACCESS_TOKEN: ${{ secrets.VITE_MAPBOX_ACCESS_TOKEN }}
 
       - name: Build frontend
         working-directory: ./frontend
