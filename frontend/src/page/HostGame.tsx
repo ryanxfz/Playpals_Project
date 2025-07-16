@@ -15,7 +15,10 @@ import type { GameFormRef } from "@/common/host/GameForm";
 import { MapPinCheck, MapPinX } from "lucide-react";
 import { useHostGameState } from "@/hooks/useHostGameState";
 import { useLocationHandlersWithHostedLocations } from "@/hooks/useLocationHandlers";
-import { useHostedLocations, type HostedLocation } from "@/hooks/useActivityLocations";
+import {
+  useHostedLocations,
+  type HostedLocation,
+} from "@/hooks/useActivityLocations";
 import type { IActivity } from "@/services/activity.service";
 
 const HostGameHeader = () => (
@@ -86,7 +89,11 @@ const MapControls = ({
   venuesLoading?: boolean;
 }) => (
   <div className="flex mb-4 items-center gap-2">
-    <RadiusSelector value={radius} onValueChange={onRadiusChange} loading={venuesLoading} />
+    <RadiusSelector
+      value={radius}
+      onValueChange={onRadiusChange}
+      loading={venuesLoading}
+    />
     <Button
       variant={enableLocationPicker ? "default" : "outline"}
       size={"default"}
@@ -139,12 +146,12 @@ export default function HostGame() {
     setEnableLocationPicker
   );
 
-  // Process hosted activities into locations
-  useHostedLocations(
-    hostedActivities,
-    allSportTypes,
-    setHostedLocations
+  const activeHostedActivities = hostedActivities.filter(
+    (activity) => activity.status !== "completed"
   );
+
+  // Process hosted activities into locations
+  useHostedLocations(activeHostedActivities, allSportTypes, setHostedLocations);
 
   // Derived data
   const upcomingGames = hostedActivities
