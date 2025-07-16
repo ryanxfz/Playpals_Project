@@ -167,7 +167,7 @@ export const useHostedLocations = (
 ) => {
   useEffect(() => {
     if (hostedActivities.length > 0 && allSportTypes.length > 0) {
-      const hostedLocations: HostedLocation[] = [];
+      const persistentHostedLocations: HostedLocation[] = [];
 
       hostedActivities.forEach((activity) => {
         const venue = activity.venue;
@@ -180,7 +180,7 @@ export const useHostedLocations = (
         const sportType = getSportTypeName(activity.sportType, allSportTypes);
         const isCustom = isCustomVenue(venue);
 
-        hostedLocations.push({
+        persistentHostedLocations.push({
           latitude: venue.location.latitude,
           longitude: venue.location.longitude,
           sportType: sportType,
@@ -195,16 +195,26 @@ export const useHostedLocations = (
         });
       });
 
-      // Only update state if array actually changed
+      // Update state while preserving temporary locations
       setHostedLocations((prev) => {
-        if (!arraysEqual(prev, hostedLocations)) {
-          return hostedLocations;
+        // Keep existing temporary locations (not persistent)
+        const temporaryLocations = prev.filter((loc) => !loc.isPersistent);
+        
+        // Combine temporary locations with new persistent locations
+        const newHostedLocations = [...temporaryLocations, ...persistentHostedLocations];
+        
+        // Only update if array actually changed
+        if (!arraysEqual(prev, newHostedLocations)) {
+          return newHostedLocations;
         }
         return prev;
       });
     } else if (hostedActivities.length === 0) {
-      // If no hosted activities, clear the array only if it's not already empty
-      setHostedLocations((prev) => (prev.length > 0 ? [] : prev));
+      // If no hosted activities, only clear persistent locations, keep temporary ones
+      setHostedLocations((prev) => {
+        const temporaryLocations = prev.filter((loc) => !loc.isPersistent);
+        return temporaryLocations.length !== prev.length ? temporaryLocations : prev;
+      });
     }
   }, [hostedActivities, allSportTypes, setHostedLocations]);
 };

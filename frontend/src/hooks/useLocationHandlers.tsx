@@ -275,8 +275,9 @@ export const useLocationHandlersWithHostedLocations = (
   );
 
   const toggleLocationPicker = useCallback(
-    (enableLocationPicker: boolean) => {
-      if (enableLocationPicker) {
+    (currentEnableLocationPicker: boolean) => {
+      // If we're turning OFF the location picker (canceling), clear temporary locations
+      if (currentEnableLocationPicker) {
         // Keep only persistent locations when canceling
         setHostedLocations((prev) => {
           return prev.filter((loc) => loc.isPersistent);
@@ -287,7 +288,8 @@ export const useLocationHandlersWithHostedLocations = (
           gameFormRef.current.clearCustomLocation();
         }
       }
-      setEnableLocationPicker(!enableLocationPicker);
+      // Toggle the location picker state
+      setEnableLocationPicker(!currentEnableLocationPicker);
     },
     [gameFormRef, setHostedLocations, setEnableLocationPicker]
   );
