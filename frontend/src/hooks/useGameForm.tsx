@@ -79,6 +79,7 @@ export const useGameForm = () => {
     latitude: number;
     longitude: number;
     venueName?: string;
+    sportType?: string;
   }) => {
     // Use venue name if provided (for OSM venues), otherwise use address
     const displayName = locationData.venueName || locationData.address;
@@ -90,7 +91,21 @@ export const useGameForm = () => {
       full_address: locationData.address,
       venueName: locationData.venueName, // Store venue name separately
     });
-    toast.success("Location set from map!");
+
+    // Auto-select sport type if provided from venue
+    if (locationData.sportType && sportTypes.length > 0) {
+      const matchingSportType = sportTypes.find(
+        (sport) => sport.sportName.toLowerCase() === locationData.sportType?.toLowerCase()
+      );
+      if (matchingSportType && matchingSportType._id) {
+        form.setValue("sport", matchingSportType._id);
+        toast.success(`Location and sport (${locationData.sportType}) set from map!`);
+      } else {
+        toast.success("Location set from map!");
+      }
+    } else {
+      toast.success("Location set from map!");
+    }
   };
 
   const handleLocationChange = async (address: string) => {

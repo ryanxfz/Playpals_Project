@@ -117,6 +117,7 @@ interface MarkerPopupCardProps {
     latitude: number;
     longitude: number;
     venueName?: string;
+    sportType?: string;
   }) => void;
   onRemoveCustomLocation?: (latitude: number, longitude: number) => void;
   hasHostedEvent?: boolean;
@@ -166,6 +167,7 @@ export function MarkerPopupCard({
         latitude,
         longitude,
         venueName: label,
+        sportType: sport, // Pass the sport type from the venue
       });
     }
   };

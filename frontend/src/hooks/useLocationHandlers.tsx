@@ -7,6 +7,7 @@ interface CustomLocation {
   latitude: number;
   longitude: number;
   venueName?: string;
+  sportType?: string;
 }
 
 interface LocationState {

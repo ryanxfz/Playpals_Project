@@ -39,7 +39,7 @@ export const TitleField = ({ control }: { control: Control<GameFormData> }) => (
     name="title"
     render={({ field }) => (
       <FormItem>
-        <FormLabel>Game Title</FormLabel>
+        <FormLabel>Game Title <span className="text-red-500">*</span></FormLabel>
         <FormControl>
           <Input placeholder="Enter game title" {...field} />
         </FormControl>
@@ -90,7 +90,7 @@ export const SportField = ({
     name="sport"
     render={({ field }) => (
       <FormItem>
-        <FormLabel>Sport</FormLabel>
+        <FormLabel>Sport <span className="text-red-500">*</span></FormLabel>
         <Select
           onValueChange={(value) => {
             field.onChange(value);
@@ -136,7 +136,7 @@ export const MaxPlayersField = ({
     name="maxPlayers"
     render={({ field }) => (
       <FormItem>
-        <FormLabel>Max Players</FormLabel>
+        <FormLabel>Max Players <span className="text-red-500">*</span></FormLabel>
         <FormControl>
           <Input
             type="number"
@@ -162,7 +162,7 @@ export const DateField = ({ control }: { control: Control<GameFormData> }) => {
       name="date"
       render={({ field }) => (
         <FormItem className="flex flex-col">
-          <FormLabel>Date</FormLabel>
+          <FormLabel>Date <span className="text-red-500">*</span></FormLabel>
           <Popover>
             <PopoverTrigger asChild>
               <FormControl>
@@ -204,7 +204,7 @@ export const TimeField = ({ control }: { control: Control<GameFormData> }) => (
     name="time"
     render={({ field }) => (
       <FormItem>
-        <FormLabel>Time</FormLabel>
+        <FormLabel>Time <span className="text-red-500">*</span></FormLabel>
         <FormControl>
           <div className="relative">
             <Input
@@ -238,7 +238,7 @@ export function LocationField({
       name="location"
       render={({ field }) => (
         <FormItem>
-          <FormLabel>Location *</FormLabel>
+          <FormLabel>Location <span className="text-red-500">*</span></FormLabel>
           <FormControl>
             <div className="relative">
               <Input

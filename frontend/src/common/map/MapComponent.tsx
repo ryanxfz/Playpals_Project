@@ -37,6 +37,7 @@ interface MapComponentProps {
     latitude: number;
     longitude: number;
     venueName?: string;
+    sportType?: string;
   }) => void;
   onRemoveCustomLocation?: (latitude: number, longitude: number) => void;
   enableLocationPicker?: boolean;

@@ -30,6 +30,7 @@ export const useMapComponent = (
     latitude: number;
     longitude: number;
     venueName?: string;
+    sportType?: string;
   }) => void,
   enableLocationPicker?: boolean
 ) => {
