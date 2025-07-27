@@ -1,3 +1,7 @@
+// Set up environment variables before any imports
+process.env.DATABASE_URI = process.env.DATABASE_URI || "mongodb://localhost:27017/test";
+process.env.DATABASE_NAME = process.env.DATABASE_NAME || "TestDB";
+
 import mongoose from "mongoose";
 import {
   connectToMongoDB,
