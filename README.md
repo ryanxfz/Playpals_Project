@@ -1,6 +1,12 @@
 # FWE_Project - PlayPals
 A web application for finding and hosting local sports activities, connecting sports enthusiasts, and building communities.
 
+Gruppe: TRAP
+- Thierry Joel Jonathan Ong
+- Patrick Chiu
+- Ryan Zebua
+- Bryan Austin Suhartaa
+
 ## ✨ Features
 
 Activity Management
