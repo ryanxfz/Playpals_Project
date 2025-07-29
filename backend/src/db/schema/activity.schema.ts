@@ -9,7 +9,7 @@ export interface IActivity {
   venue: mongoose.Types.ObjectId;
   maxPlayers: number;
   hostId: mongoose.Types.ObjectId;
-  status: "upcoming" | "completed" | "cancelled";
+  status: "UPCOMING" | "COMPLETED" | "CANCELLED"; // Update this line
 }
 
 const activitySchema = new Schema<IActivity>(
@@ -49,11 +49,11 @@ const activitySchema = new Schema<IActivity>(
     status: {
       type: String,
       enum: [
-        "upcoming",
-        "completed",
-        "cancelled"
+        "UPCOMING",     // was "upcoming"
+        "COMPLETED",    // was "completed"  
+        "CANCELLED" 
       ],
-      default: "upcoming",
+      default: "UPCOMING",
     }
   },
   {

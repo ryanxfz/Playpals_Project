@@ -169,7 +169,7 @@ const handleKickPlayer = async () => {
       id: activity._id,
       activity: {
         ...activity,
-        status: "cancelled"
+        status: "CANCELLED"
       }
     });
     
@@ -415,7 +415,7 @@ const handleKickPlayer = async () => {
                     <Edit className="mr-2 h-4 w-4" />
                     Edit Game Details
                   </Button>
-                  { activity.status === "upcoming" && (
+                  { activity.status === "UPCOMING" && (
                   <Button 
                     variant="destructive" 
                     className="flex-1 w-full justify-start bg-red-50 hover:bg-red-100 text-red-600 border-red-200" 

@@ -147,7 +147,7 @@ export default function HostGame() {
   );
 
   const activeHostedActivities = hostedActivities.filter(
-    (activity) => activity.status !== "completed"
+    (activity) => activity.status !== "COMPLETED"
   );
 
   // Process hosted activities into locations
@@ -155,7 +155,7 @@ export default function HostGame() {
 
   // Derived data
   const upcomingGames = hostedActivities
-    .filter((game) => game.status === "upcoming")
+    .filter((game) => game.status === "UPCOMING")
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const handleViewAll = () => {
