@@ -1,4 +1,3 @@
-import type { CANCELLED } from "dns";
 import { Landing, Chat, FindGame, HostGame, Profile, HostDetails } from "./page";
 
 export const routes = {
