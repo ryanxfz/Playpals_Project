@@ -67,8 +67,20 @@ export default function FindGames() {
 
   const queryClient = useQueryClient();
   const userLocation = useUserLocation();
+  const [isEnrichingData, setIsEnrichingData] = useState(true);
   const { activities, clearProcessed } =
     useEnrichedActivities(availableActivities);
+
+  useEffect(() => {
+    if (availableActivities.length > 0 && activities.length > 0) {
+      setIsEnrichingData(false);
+    } else if (availableActivities.length === 0) {
+      setIsEnrichingData(false);
+    }
+  }, [availableActivities.length, activities.length]);
+
+  // Determine overall loading state
+  const isLoading = isEnrichingData || isLoadingFilter;
 
   // Handle loading state for radius changes
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -183,6 +195,7 @@ export default function FindGames() {
     [user?._id, joinActivityMutation, clearProcessed]
   );
 
+
   return (
     <ProtectedPageWrapper>
       <div className="flex flex-col gap-4">
@@ -238,7 +251,21 @@ export default function FindGames() {
             <h2 className="text-lg font-bold mb-4">Games Nearby</h2>
             <ScrollArea style={{ maxHeight: "calc(100vh - 250px)" }}>
               <div className="flex flex-col gap-4 pr-4">
-                {filteredActivities.map((activity) => (
+                {isLoading ? (
+                // Loading state
+                <div className="flex flex-col items-center justify-center py-8 space-y-2">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                  <p className="text-sm text-gray-500">Loading activities...</p>
+                </div>
+              ) : filteredActivities.length === 0 ? (
+              // Empty state
+                <div className="flex flex-col items-center justify-center py-8 space-y-2">
+                  <p className="text-sm text-gray-500">No activities found</p>
+                  <p className="text-xs text-gray-400">Try adjusting your filters</p>
+                </div>
+              ) : (
+                // Activities list
+                filteredActivities.map((activity) => (
                   <ActivityWithRealTimeFilter
                     key={activity._id}
                     activity={activity}
@@ -248,15 +275,16 @@ export default function FindGames() {
                         activity._id || "",
                         activity.venueDetails.location.longitude,
                         activity.venueDetails.location.latitude
-                      )
-                    }
-                    onJoin={(e) => handleJoin(e, activity._id!)}
-                  />
-                ))}
-              </div>
-            </ScrollArea>
+                    )
+                  }
+                  onJoin={(e) => handleJoin(e, activity._id!)}
+                />
+              ))
+            )}
           </div>
-        </div>
+        </ScrollArea>
+      </div>
+      </div>
       </div>
     </ProtectedPageWrapper>
   );
