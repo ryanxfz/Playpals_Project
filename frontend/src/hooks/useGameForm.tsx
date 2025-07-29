@@ -179,7 +179,7 @@ export const useGameForm = () => {
         sportType: data.sport,
         maxPlayers: data.maxPlayers,
         hostId: currentUser._id,
-        status: "upcoming" as const,
+        status: "UPCOMING" as const,
       },
       userId: currentUser._id,
     };

@@ -37,8 +37,7 @@ export interface IActivity {
   venue: ActivityVenue;
   maxPlayers: number;
   hostId: ActivityHost;
-  status: "upcoming" | "completed" | "cancelled";
-  createdAt?: Date;
+  status: "UPCOMING" | "COMPLETED" | "CANCELLED";  createdAt?: Date;
   updatedAt?: Date;
 }
 

@@ -261,7 +261,7 @@ const handleCancel = async () => {
                       Open Chat
                     </DropdownMenuItem>
                     
-                    {game.status === "upcoming" && type === "joined" && (
+                    {game.status === "UPCOMING" && type === "joined" && (
                       <DropdownMenuItem 
                         className="text-red-600"
                         onClick={(e) => {
@@ -274,8 +274,7 @@ const handleCancel = async () => {
                       </DropdownMenuItem>
                     )}
                     
-                    {game.status === "upcoming" && type === "host" && (
-                      <DropdownMenuItem 
+                      {game.status === "UPCOMING" && type === "host" && (                      <DropdownMenuItem 
                         className="text-red-600"
                         onClick={(e) => {
                           e.stopPropagation();

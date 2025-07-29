@@ -124,8 +124,7 @@ export const useFindActivity = (userId?: string) => {
     if (!activity._id) return false;
 
     const activityDate = new Date(activity.date);
-    const isUpcoming = activityDate > now && activity.status === "upcoming";
-    const isNotJoined = !joinedActivityIds.includes(activity._id);
+    const isUpcoming = activityDate > now && activity.status === "UPCOMING";    const isNotJoined = !joinedActivityIds.includes(activity._id);
     const isNotHosted = !hostedActivityIds.includes(activity._id);
 
     // Check if the activity still has available slots
@@ -180,8 +179,8 @@ export const useCreateGame = () => {
         sportType: string;
         maxPlayers: number;
         hostId: string;
-        status: "upcoming" | "completed" | "cancelled";
-      };
+        status: "UPCOMING" | "COMPLETED" | "CANCELLED";
+    };
       userId: string;
     }) => {
       const venue = await createVenueMutation.mutateAsync(gameData.venue);

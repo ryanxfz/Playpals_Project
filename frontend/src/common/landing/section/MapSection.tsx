@@ -10,7 +10,7 @@ export default function MapSection() {
   
   // Filter to only upcoming activities for the landing page
   const upcomingActivities = useMemo(() => {
-    return rawActivities.filter(activity => activity.status === "upcoming");
+    return rawActivities.filter(activity => activity.status === "UPCOMING");
   }, [rawActivities]);
   
   // Enrich activities with venue and sport type details

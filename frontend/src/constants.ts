@@ -1,3 +1,4 @@
+import type { CANCELLED } from "dns";
 import { Landing, Chat, FindGame, HostGame, Profile, HostDetails } from "./page";
 
 export const routes = {
@@ -79,9 +80,9 @@ const SPORT_COLORS: Record<string, string> = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  completed: "bg-gray-300 text-gray-800",
-  upcoming: "bg-primary text-white",
-  cancelled: "bg-red-500 text-white",
+  COMPLETED: "bg-gray-300 text-gray-800",
+  UPCOMING: "bg-primary text-white",
+  CANCELLED: "bg-red-500 text-white",
 };
 
 export const getSportColor = (sport: string): string => {
