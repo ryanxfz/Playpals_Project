@@ -169,7 +169,7 @@ const handleKickPlayer = async () => {
       id: activity._id,
       activity: {
         ...activity,
-        status: "cancelled"
+        status: "CANCELLED"
       }
     });
     
