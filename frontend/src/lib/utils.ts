@@ -37,12 +37,12 @@ export async function updatePastActivitiesStatus(): Promise<number> {
     const now = new Date();
     const pastActivities = activities.filter(activity => 
       new Date(activity.date) < now && 
-      activity.status !== "completed"
+      activity.status !== "COMPLETED"
     );
     
     const updatePromises = pastActivities.map(activity => 
       activityService.updateActivity(activity._id as string, { 
-        status: "completed" 
+        status: "COMPLETED" 
       })
     );
     

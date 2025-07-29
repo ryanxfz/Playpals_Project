@@ -148,7 +148,7 @@ const handleCancel = async () => {
       id: game._id,
       activity: {
         ...game,
-        status: "cancelled"
+        status: "CANCELLED"
       }
     });
 
@@ -286,7 +286,7 @@ const handleCancel = async () => {
                       </DropdownMenuItem>
                     )}
                     
-                    {(game.status === "completed" || game.status === "cancelled") && (
+                    {(game.status === "COMPLETED" || game.status === "CANCELLED") && (
                       <DropdownMenuItem 
                         className="text-red-600"
                         onClick={(e) => {
