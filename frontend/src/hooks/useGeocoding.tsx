@@ -52,7 +52,7 @@ interface OSMResponse {
   elements: OSMElement[];
 }
 
-interface GeocodingResult {
+export interface GeocodingResult {
   latitude: number;
   longitude: number;
   display_name: string;
@@ -79,50 +79,55 @@ export const useSportVenues = (): UseSportVenuesReturn => {
   const abortControllerRef = useRef<AbortController | null>(null);
   const lastRequestTime = useRef<number>(0);
 
-  const fetchVenues = useCallback(async (bounds: Bounds, selectedSportType?: string) => {
-    const now = Date.now();
-    if (now - lastRequestTime.current < 3000) {
-      return;
-    }
-    lastRequestTime.current = now;
-
-    const cacheKey = `${Math.round(bounds.north * 100)}-${Math.round(
-      bounds.south * 100
-    )}-${Math.round(bounds.east * 100)}-${Math.round(bounds.west * 100)}-${selectedSportType || 'all'}`;
-
-    const cached = cache.current.get(cacheKey);
-    if (cached && now - cached.timestamp < 600000) {
-      setVenues(cached.data);
-      return;
-    }
-
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-
-    abortControllerRef.current = new AbortController();
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const osmVenues = await fetchOSMVenues(
-        bounds,
-        abortControllerRef.current.signal,
-        selectedSportType
-      );
-      cache.current.set(cacheKey, { data: osmVenues, timestamp: now });
-
-      setVenues(osmVenues);
-    } catch (err) {
-      if (err instanceof Error && err.name !== "AbortError") {
-        setError(`Error fetching venues: ${err.message}`);
-        console.error("Error fetching venues:", err);
+  const fetchVenues = useCallback(
+    async (bounds: Bounds, selectedSportType?: string) => {
+      const now = Date.now();
+      if (now - lastRequestTime.current < 3000) {
+        return;
       }
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      lastRequestTime.current = now;
+
+      const cacheKey = `${Math.round(bounds.north * 100)}-${Math.round(
+        bounds.south * 100
+      )}-${Math.round(bounds.east * 100)}-${Math.round(bounds.west * 100)}-${
+        selectedSportType || "all"
+      }`;
+
+      const cached = cache.current.get(cacheKey);
+      if (cached && now - cached.timestamp < 600000) {
+        setVenues(cached.data);
+        return;
+      }
+
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+
+      abortControllerRef.current = new AbortController();
+
+      setLoading(true);
+      setError(null);
+
+      try {
+        const osmVenues = await fetchOSMVenues(
+          bounds,
+          abortControllerRef.current.signal,
+          selectedSportType
+        );
+        cache.current.set(cacheKey, { data: osmVenues, timestamp: now });
+
+        setVenues(osmVenues);
+      } catch (err) {
+        if (err instanceof Error && err.name !== "AbortError") {
+          setError(`Error fetching venues: ${err.message}`);
+          console.error("Error fetching venues:", err);
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    []
+  );
 
   const clearVenues = useCallback(() => {
     setVenues([]);
@@ -167,7 +172,7 @@ const fetchOSMVenues = async (
       sportFilter = `["sport"~"^(${osmSportName})$"]`;
     }
   }
-  
+
   const overpassQuery =
     selectedSportType && selectedSportType !== "General" && sportFilter
       ? `
