@@ -239,7 +239,7 @@ export function useGlobalChatListener() {
       });
     };
 
-    const handleJoinedAllActivities = (data: any) => {
+    const handleJoinedAllActivities = () => {
       if (joinAllTimeout) clearTimeout(joinAllTimeout);
     };
 
