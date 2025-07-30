@@ -36,22 +36,27 @@ export function useActivityChat(activityId: string) {
 
     const socket = socketService.connect();
     let joinTimeout: NodeJS.Timeout;
-    
+
     const handleConnect = () => {
       setIsConnected(true);
       if (activityId && user?._id) {
         // Add retry logic for joining
         const attemptJoin = (retries = 3) => {
           try {
-            if (typeof activityId === "string" && typeof user._id === "string") {
+            if (
+              typeof activityId === "string" &&
+              typeof user._id === "string"
+            ) {
               socketService.joinActivity(activityId, user._id);
             } else {
-              console.warn("Cannot join activity: activityId or user._id is not a string", { activityId, userId: user._id });
+              console.warn(
+                "Cannot join activity: activityId or user._id is not a string",
+                { activityId, userId: user._id }
+              );
               return;
             }
             joinTimeout = setTimeout(() => {
               if (retries > 0) {
-                console.log(`Retrying join activity... (${retries} attempts left)`);
                 attemptJoin(retries - 1);
               }
             }, 2000);
@@ -69,33 +74,30 @@ export function useActivityChat(activityId: string) {
     };
 
     const handleNewMessage = (message: IChatMessage) => {
-      console.log("New message received:", message);
-      
       // Validate message before processing
       if (!message || !message.activityId) {
         console.warn("Invalid message received:", message);
         return;
       }
-      
+
       // Only update local messages if it's for the current activity
       if (message.activityId === activityId) {
-        setMessages(prev => {
+        setMessages((prev) => {
           // Check for duplicate messages
-          const isDuplicate = prev.some(msg => msg._id === message._id);
+          const isDuplicate = prev.some((msg) => msg._id === message._id);
           if (isDuplicate) {
-            console.log("Duplicate message ignored:", message._id);
             return prev;
           }
           return [...prev, message];
         });
-        
+
         // Update React Query cache for this activity's messages
         queryClient.setQueryData(
           ["chat", "messages", activityId],
           (oldData: IChatMessage[] | undefined) => {
             if (!oldData) return [message];
             // Check for duplicates in cache too
-            const isDuplicate = oldData.some(msg => msg._id === message._id);
+            const isDuplicate = oldData.some((msg) => msg._id === message._id);
             return isDuplicate ? oldData : [...oldData, message];
           }
         );
@@ -107,7 +109,7 @@ export function useActivityChat(activityId: string) {
         (oldData: Record<string, any> | undefined) => {
           return {
             ...oldData,
-            [message.activityId]: message
+            [message.activityId]: message,
           };
         }
       );
@@ -115,7 +117,7 @@ export function useActivityChat(activityId: string) {
       // Invalidate to ensure sidebar updates
       queryClient.invalidateQueries({
         queryKey: ["chat", "latest-messages"],
-        exact: false
+        exact: false,
       });
     };
 
@@ -152,34 +154,24 @@ export function useActivityChat(activityId: string) {
     };
   }, [user?._id, activityId, queryClient]);
 
-  const sendMessage = useCallback((message: string) => {
-    if (!user?._id || !activityId || !message.trim()) {
-      console.log("Cannot send message - missing data:", { 
-        userId: user?._id, 
-        activityId, 
-        message 
-      });
-      return;
-    }
-    
-    if (!isConnected) {
-      console.log("Cannot send message - not connected");
-      return;
-    }
-    
-    console.log("🔍 Frontend sending message with data:", { 
-      activityId, 
-      senderId: user._id, 
-      message: message.trim(),
-      userIdType: typeof user._id
-    });
-    
-    try {
-      socketService.sendMessage(activityId, user._id, message.trim());
-    } catch (error) {
-      console.error("Error sending message:", error);
-    }
-  }, [user?._id, activityId, isConnected]);
+  const sendMessage = useCallback(
+    (message: string) => {
+      if (!user?._id || !activityId || !message.trim()) {
+        return;
+      }
+
+      if (!isConnected) {
+        return;
+      }
+
+      try {
+        socketService.sendMessage(activityId, user._id, message.trim());
+      } catch (error) {
+        console.error("Error sending message:", error);
+      }
+    },
+    [user?._id, activityId, isConnected]
+  );
 
   return {
     messages,
@@ -212,7 +204,6 @@ export function useGlobalChatListener() {
           }
           joinAllTimeout = setTimeout(() => {
             if (retries > 0) {
-              console.log(`Retrying join all activities... (${retries} attempts left)`);
               attemptJoinAll(retries - 1);
             }
           }, 3000);
@@ -224,21 +215,19 @@ export function useGlobalChatListener() {
     };
 
     const handleGlobalMessage = (message: IChatMessage) => {
-      console.log("Global message received for sidebar:", message);
-      
       // Validate message
       if (!message || !message.activityId) {
         console.warn("Invalid global message received:", message);
         return;
       }
-      
+
       // Update the latest messages cache for sidebar
       queryClient.setQueryData(
         ["chat", "latest-messages"],
         (oldData: Record<string, any> | undefined) => {
           return {
             ...oldData,
-            [message.activityId]: message
+            [message.activityId]: message,
           };
         }
       );
@@ -246,12 +235,11 @@ export function useGlobalChatListener() {
       // Invalidate to trigger re-render
       queryClient.invalidateQueries({
         queryKey: ["chat", "latest-messages"],
-        exact: false
+        exact: false,
       });
     };
 
     const handleJoinedAllActivities = (data: any) => {
-      console.log("✅ Successfully joined all activities:", data);
       if (joinAllTimeout) clearTimeout(joinAllTimeout);
     };
 

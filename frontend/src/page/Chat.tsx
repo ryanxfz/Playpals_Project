@@ -28,12 +28,9 @@ const formatTime = (timestamp: Date) => {
 
 //helper function to extract sport type name
 const getSportTypeName = (activity: IActivity): string => {
-  console.log('Getting sport type for activity:', activity.title, 'Raw sportType:', activity.sportType);
-  
   // Check if sportType is populated (object with sportName)
-  if (typeof activity.sportType === 'object' && activity.sportType !== null) {
-    if ('sportName' in activity.sportType && activity.sportType.sportName) {
-      console.log('Found sportName in populated sportType:', activity.sportType.sportName);
+  if (typeof activity.sportType === "object" && activity.sportType !== null) {
+    if ("sportName" in activity.sportType && activity.sportType.sportName) {
       return activity.sportType.sportName;
     }
   }
@@ -45,16 +42,19 @@ const getSportTypeName = (activity: IActivity): string => {
   // }
 
   // If it's a string ID, we need to ensure it gets enriched
-  if (typeof activity.sportType === 'string') {
-    console.warn('Sport type is still a string ID, enrichment may have failed:', activity.sportType);
+  if (typeof activity.sportType === "string") {
+    console.warn(
+      "Sport type is still a string ID, enrichment may have failed:",
+      activity.sportType
+    );
     // Try to find it in the enriched data anyway
     const enrichedActivity = activity as any;
     if (enrichedActivity.sportTypeDetails?.sportName) {
       return enrichedActivity.sportTypeDetails.sportName;
     }
   }
-  
-  console.warn('Falling back to General for activity:', activity.title);
+
+  console.warn("Falling back to General for activity:", activity.title);
   return "General";
 };
 
@@ -66,50 +66,36 @@ export default function Chat() {
 
   // Use global chat listener for sidebar updates
   useGlobalChatListener();
-  
+
   // Get both joined and hosted activities
   const { data: joinedActivities = [] } = useGetJoinedActivities(user?._id);
   const { data: hostedActivities = [] } = useActivitiesByHost(user?._id);
-  
+
   // Convert joined activities to enriched activities
   const joinedActivitiesData = joinedActivities
-    .map(ua => (typeof ua.activityId === 'object' ? ua.activityId : null))
+    .map((ua) => (typeof ua.activityId === "object" ? ua.activityId : null))
     .filter((a): a is IActivity => a !== null);
-  
+
   // Combine joined and hosted activities, removing duplicates
   const allActivitiesData = [...joinedActivitiesData];
-  
+
   // Add hosted activities that aren't already in joined activities
-  hostedActivities.forEach(hostedActivity => {
+  hostedActivities.forEach((hostedActivity) => {
     const isAlreadyIncluded = allActivitiesData.some(
-      activity => activity._id === hostedActivity._id
+      (activity) => activity._id === hostedActivity._id
     );
     if (!isAlreadyIncluded) {
       allActivitiesData.push(hostedActivity);
     }
   });
-  
-  console.log('All activities before enrichment:', allActivitiesData.map(a => ({ 
-    title: a.title, 
-    sportType: a.sportType, 
-    id: a._id 
-  })));
-  
+
   const { activities } = useEnrichedActivities(allActivitiesData);
-  
-  console.log('Activities after enrichment:', activities.map(a => ({ 
-    title: a.title, 
-    sportType: a.sportType, 
-    sportTypeDetails: (a as any).sportTypeDetails,
-    id: a._id 
-  })));
-  
+
   const [selectedActivity, setSelectedActivity] = useState<any>(null);
 
   // Join all activities when component mounts
   useEffect(() => {
     if (user?._id && activities.length > 0) {
-      console.log('Joining all activities for user:', user._id);
       socketService.joinAllActivities(user._id);
     }
   }, [user?._id, activities]);
@@ -120,7 +106,7 @@ export default function Chat() {
 
   // Get latest messages for each activity for sidebar preview
   const { data: latestMessages = {} } = useQuery({
-    queryKey: ["chat", "latest-messages", activities.map(a => a._id)],
+    queryKey: ["chat", "latest-messages", activities.map((a) => a._id)],
     queryFn: async () => {
       const messages: Record<string, any> = {};
       await Promise.all(
@@ -129,7 +115,10 @@ export default function Chat() {
             const latest = await chatService.getLatestMessage(activity._id!);
             messages[activity._id!] = latest;
           } catch (error) {
-            console.error(`Error fetching latest message for ${activity._id}:`, error);
+            console.error(
+              `Error fetching latest message for ${activity._id}:`,
+              error
+            );
           }
         })
       );
@@ -141,13 +130,15 @@ export default function Chat() {
   });
 
   const { data: memberCounts = {} } = useQuery({
-    queryKey: ["chat", "member-counts", activities.map(a => a._id)],
+    queryKey: ["chat", "member-counts", activities.map((a) => a._id)],
     queryFn: async () => {
       const counts: Record<string, number> = {};
       await Promise.all(
         activities.map(async (activity) => {
           try {
-            const response = await fetch(`/api/useractivity/activity/${activity._id}`);
+            const response = await fetch(
+              `/api/useractivity/activity/${activity._id}`
+            );
             if (response.ok) {
               const joinedUsers = await response.json();
               counts[activity._id!] = joinedUsers.length;
@@ -155,7 +146,10 @@ export default function Chat() {
               counts[activity._id!] = 0;
             }
           } catch (error) {
-            console.error(`Error fetching member count for ${activity._id}:`, error);
+            console.error(
+              `Error fetching member count for ${activity._id}:`,
+              error
+            );
             counts[activity._id!] = 0;
           }
         })
@@ -168,41 +162,39 @@ export default function Chat() {
 
   // Set default selected activity
   useEffect(() => {
-      if (activities.length > 0) {
-        if (selectedActivityIdFromNav) {
-          const activityFromNav = activities.find(a => a._id === selectedActivityIdFromNav);
-          if (activityFromNav) {
-            setSelectedActivity(activityFromNav);
-          } else {
-            setSelectedActivity(activities[0]);
-          }
-        } else if (!selectedActivity) {
+    if (activities.length > 0) {
+      if (selectedActivityIdFromNav) {
+        const activityFromNav = activities.find(
+          (a) => a._id === selectedActivityIdFromNav
+        );
+        if (activityFromNav) {
+          setSelectedActivity(activityFromNav);
+        } else {
           setSelectedActivity(activities[0]);
         }
+      } else if (!selectedActivity) {
+        setSelectedActivity(activities[0]);
       }
-    }, [activities, selectedActivityIdFromNav]);
+    }
+  }, [activities, selectedActivityIdFromNav]);
 
-  const {
-    messages,
-    isLoading,
-    isConnected,
-    sendMessage,
-  } = useActivityChat(selectedActivity?._id || "");
+  const { messages, isLoading, isConnected, sendMessage } = useActivityChat(
+    selectedActivity?._id || ""
+  );
 
   // Transform activities to chat groups format
-  const chatGroups = activities.map(activity => {
+  const chatGroups = activities.map((activity) => {
     const latestMessage = latestMessages[activity._id!];
     const memberCount = memberCounts[activity._id!] || 0;
-    
+
     // Get sport type name using the enhanced helper function
     const sportType = getSportTypeName(activity);
-    
-    // Check if user is the host of this activity
-    const isHost = typeof activity.hostId === 'object' 
-      ? activity.hostId._id === user?._id 
-      : activity.hostId === user?._id;
 
-    console.log(`Activity: ${activity.title}, IsHost: ${isHost}, SportType: ${sportType}, Icon: ${getSportIcon(sportType)}`);
+    // Check if user is the host of this activity
+    const isHost =
+      typeof activity.hostId === "object"
+        ? activity.hostId._id === user?._id
+        : activity.hostId === user?._id;
 
     // Format last message
     let lastMessageText = "No messages yet";
@@ -212,7 +204,7 @@ export default function Chat() {
       } else {
         lastMessageText = `${latestMessage.senderId.name}: ${latestMessage.message}`;
       }
-      
+
       if (lastMessageText.length > 40) {
         lastMessageText = lastMessageText.substring(0, 40) + "...";
       }
@@ -265,16 +257,18 @@ export default function Chat() {
       <div className="h-[90vh] bg-gray-50 flex">
         <ChatSidebar
           groups={chatGroups}
-          selectedGroup={chatGroups.find(g => g.id === selectedActivity?._id) || chatGroups[0]}
+          selectedGroup={
+            chatGroups.find((g) => g.id === selectedActivity?._id) ||
+            chatGroups[0]
+          }
           onSelectGroup={(group) => {
-            const activity = activities.find(a => a._id === group.id);
+            const activity = activities.find((a) => a._id === group.id);
             if (activity) {
               // Always update the selected activity
               setSelectedActivity(activity);
-              
+
               // Only clear navigation state when manually selecting
               if (selectedActivityIdFromNav) {
-                console.log("Clearing navigation state after manual selection");
                 window.history.replaceState({}, document.title);
               }
             }
@@ -286,7 +280,11 @@ export default function Chat() {
             activityTitle={selectedActivity.title}
             activitySportType={getSportTypeName(selectedActivity)}
             memberCount={memberCounts[selectedActivity._id] || 0}
-            hostId={typeof selectedActivity.hostId === 'object' ? selectedActivity.hostId._id : selectedActivity.hostId}
+            hostId={
+              typeof selectedActivity.hostId === "object"
+                ? selectedActivity.hostId._id
+                : selectedActivity.hostId
+            }
             messages={messages}
             onSendMessage={sendMessage}
             isConnected={isConnected}

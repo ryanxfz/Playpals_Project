@@ -49,7 +49,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (cachedUser) {
         try {
           setUser(JSON.parse(cachedUser));
-          console.log("User from cached storage: ", cachedUser);
         } catch (error) {
           console.error("Error parsing cached user:", error);
           handleAuthError();
@@ -67,7 +66,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .catch((error) => {
           console.error("Token validation error:", error);
           if (error instanceof AuthError) {
-            console.log("AuthError detected, logging out user");
             handleAuthError();
           }
         })
