@@ -39,7 +39,9 @@ export const TitleField = ({ control }: { control: Control<GameFormData> }) => (
     name="title"
     render={({ field }) => (
       <FormItem>
-        <FormLabel>Game Title <span className="text-red-500">*</span></FormLabel>
+        <FormLabel>
+          Game Title <span className="text-red-500">*</span>
+        </FormLabel>
         <FormControl>
           <Input placeholder="Enter game title" {...field} />
         </FormControl>
@@ -90,7 +92,9 @@ export const SportField = ({
     name="sport"
     render={({ field }) => (
       <FormItem>
-        <FormLabel>Sport <span className="text-red-500">*</span></FormLabel>
+        <FormLabel>
+          Sport <span className="text-red-500">*</span>
+        </FormLabel>
         <Select
           onValueChange={(value) => {
             field.onChange(value);
@@ -136,14 +140,32 @@ export const MaxPlayersField = ({
     name="maxPlayers"
     render={({ field }) => (
       <FormItem>
-        <FormLabel>Max Players <span className="text-red-500">*</span></FormLabel>
+        <FormLabel>
+          Max Players <span className="text-red-500">*</span>
+        </FormLabel>
         <FormControl>
           <Input
             type="number"
             min="2"
             max="50"
             {...field}
-            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+            value={field.value || ""}
+            onKeyDown={(e) => {
+              if (!["Tab", "ArrowUp", "ArrowDown"].includes(e.key)) {
+                e.preventDefault();
+              }
+            }}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (value === "") {
+                field.onChange(2);
+              } else {
+                const numValue = parseInt(value, 10);
+                if (!isNaN(numValue) && numValue >= 2 && numValue <= 50) {
+                  field.onChange(numValue);
+                }
+              }
+            }}
           />
         </FormControl>
         <FormMessage />
@@ -162,7 +184,9 @@ export const DateField = ({ control }: { control: Control<GameFormData> }) => {
       name="date"
       render={({ field }) => (
         <FormItem className="flex flex-col">
-          <FormLabel>Date <span className="text-red-500">*</span></FormLabel>
+          <FormLabel>
+            Date <span className="text-red-500">*</span>
+          </FormLabel>
           <Popover>
             <PopoverTrigger asChild>
               <FormControl>
@@ -204,7 +228,9 @@ export const TimeField = ({ control }: { control: Control<GameFormData> }) => (
     name="time"
     render={({ field }) => (
       <FormItem>
-        <FormLabel>Time <span className="text-red-500">*</span></FormLabel>
+        <FormLabel>
+          Time <span className="text-red-500">*</span>
+        </FormLabel>
         <FormControl>
           <div className="relative">
             <Input
@@ -238,7 +264,9 @@ export function LocationField({
       name="location"
       render={({ field }) => (
         <FormItem>
-          <FormLabel>Location <span className="text-red-500">*</span></FormLabel>
+          <FormLabel>
+            Location <span className="text-red-500">*</span>
+          </FormLabel>
           <FormControl>
             <div className="relative">
               <Input
