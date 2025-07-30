@@ -147,7 +147,8 @@ export default function HostGame() {
   );
 
   const activeHostedActivities = hostedActivities.filter(
-    (activity) => activity.status !== "COMPLETED"
+    (activity) =>
+      activity.status !== "COMPLETED" && activity.status !== "CANCELLED"
   );
 
   // Process hosted activities into locations

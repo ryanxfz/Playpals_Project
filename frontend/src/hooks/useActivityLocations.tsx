@@ -36,7 +36,6 @@ const isCustomVenue = (venue: ActivityVenue): boolean => {
     return true;
   }
 
-
   if (
     venue.name === "Custom Location" ||
     venue.address === "Custom Location" ||
@@ -57,8 +56,9 @@ const isCustomVenue = (venue: ActivityVenue): boolean => {
   if (
     venue.name !== undefined &&
     /^\d+\s/.test(venue.name) &&
-    (venue.name.split(',').length >= 2 ||
-     (venue.name.includes("Germany") || venue.name.includes("Deutschland")))
+    (venue.name.split(",").length >= 2 ||
+      venue.name.includes("Germany") ||
+      venue.name.includes("Deutschland"))
   ) {
     return true;
   }
@@ -188,22 +188,22 @@ export const useHostedLocations = (
             venue.address ||
             venue.name ||
             (isCustom ? "Custom Location" : "Venue"),
-          venueName: venue.name || (isCustom ? "Custom Location" : "Venue"), // Preserve original venue name
+          venueName: venue.name || (isCustom ? "Custom Location" : "Venue"),
           isCustomLocation: isCustom,
-          isPersistent: true, // All hosted activities are persistent
+          isPersistent: true,
           venueId: isCustom ? undefined : venue._id,
         });
       });
 
       // Update state while preserving temporary locations
       setHostedLocations((prev) => {
-        // Keep existing temporary locations (not persistent)
         const temporaryLocations = prev.filter((loc) => !loc.isPersistent);
-        
-        // Combine temporary locations with new persistent locations
-        const newHostedLocations = [...temporaryLocations, ...persistentHostedLocations];
-        
-        // Only update if array actually changed
+
+        const newHostedLocations = [
+          ...temporaryLocations,
+          ...persistentHostedLocations,
+        ];
+
         if (!arraysEqual(prev, newHostedLocations)) {
           return newHostedLocations;
         }
@@ -213,7 +213,9 @@ export const useHostedLocations = (
       // If no hosted activities, only clear persistent locations, keep temporary ones
       setHostedLocations((prev) => {
         const temporaryLocations = prev.filter((loc) => !loc.isPersistent);
-        return temporaryLocations.length !== prev.length ? temporaryLocations : prev;
+        return temporaryLocations.length !== prev.length
+          ? temporaryLocations
+          : prev;
       });
     }
   }, [hostedActivities, allSportTypes, setHostedLocations]);
