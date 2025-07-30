@@ -26,8 +26,6 @@ export const ActivityHistoryCard = ({
   if (isLoading) return <Loader />;
   if (!isAuthenticated || !user) return <NotAuthenticated />;
 
-  console.log(joinedActivities);
-
   return (
     <Card className="w-full h-full max-w-d pl-8 pr-8">
       <Tabs defaultValue={activeTab} className="h-full flex flex-col">
@@ -37,7 +35,7 @@ export const ActivityHistoryCard = ({
         </TabsList>
 
         <TabsContent value="joined" className="flex-grow overflow-hidden">
-          <ActivityHistoryContent activities={joinedActivities} type="joined"/>
+          <ActivityHistoryContent activities={joinedActivities} type="joined" />
         </TabsContent>
 
         <TabsContent value="hosted" className="flex-grow overflow-hidden">
