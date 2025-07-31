@@ -1,4 +1,4 @@
-import { LocateFixed, Plus, Minus } from "lucide-react";
+import { LocateFixed, Plus, Minus, Satellite } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface MapActionsProps {
@@ -6,6 +6,7 @@ interface MapActionsProps {
   onZoomToUserLocation: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
+  onToggleMapStyle: () => void;
 }
 
 export const MapActions = ({
@@ -13,6 +14,7 @@ export const MapActions = ({
   onZoomToUserLocation,
   onZoomIn,
   onZoomOut,
+  onToggleMapStyle,
 }: MapActionsProps) => {
   return (
     <div className="absolute bottom-6 right-2 z-10 flex flex-col gap-2">
@@ -47,6 +49,15 @@ export const MapActions = ({
         className="bg-white hover:bg-gray-50 border-gray-300 shadow-md"
       >
         <Minus className="w-4 h-4 text-gray-600" />
+      </Button>
+      {/* Toggle for Satellite view */}
+      <Button
+        variant={"outline"}
+        size={"icon"}
+        onClick={onToggleMapStyle}
+        className={`shadow-md border-gray-300`}
+      >
+        <Satellite className="w-4 h-4 text-gray-600" />
       </Button>
     </div>
   );

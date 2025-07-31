@@ -5,7 +5,7 @@ import { MapMarkers } from "@/common/map/MapMarkers";
 import { UserLocationPopupCard, MarkerPopupCard } from "@/common/map/PopupCard";
 import { MapActions } from "@/common/map/MapActions";
 import "./MapComponent.css";
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useState } from "react";
 import type { HostedLocation } from "@/hooks/useActivityLocations";
 
 interface VenueData {
@@ -98,6 +98,15 @@ export default function MapComponent({
     enableLocationPicker
   );
 
+  const [currentMapStyle, setCurrentMapStyle] = useState(mapStyle);
+
+  const toggleMapStyle = () => {
+    const newStyle = currentMapStyle.includes("satellite")
+      ? "mapbox://styles/mapbox/streets-v12"
+      : "mapbox://styles/mapbox/satellite-v9";
+    setCurrentMapStyle(newStyle);
+  };
+
   const checkIfVenueHasHostedEvent = useCallback(
     (venueLat: number, venueLng: number) => {
       // Check in hosted locations
@@ -164,15 +173,15 @@ export default function MapComponent({
   const handleMarkerClickWithRemovable = useCallback(
     (marker: MarkerData | VenueData | HostedLocation) => {
       // Handle HostedLocation objects
-      if ('isPersistent' in marker) {
+      if ("isPersistent" in marker) {
         const hostedLocation = marker as HostedLocation;
         handleMarkerClick({
           longitude: hostedLocation.longitude,
           latitude: hostedLocation.latitude,
           sport: hostedLocation.sportType,
-          label: hostedLocation.isCustomLocation 
-            ? "Custom Hosted Location" 
-            : (hostedLocation.venueName || hostedLocation.address),
+          label: hostedLocation.isCustomLocation
+            ? "Custom Hosted Location"
+            : hostedLocation.venueName || hostedLocation.address,
           isRemovable: !hostedLocation.isPersistent,
           hasHostedEvent: hostedLocation.isPersistent,
           isCustomLocation: hostedLocation.isCustomLocation,
@@ -207,6 +216,7 @@ export default function MapComponent({
         onZoomToUserLocation={zoomToUserLocation}
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
+        onToggleMapStyle={toggleMapStyle}
       />
 
       <Map
@@ -216,7 +226,7 @@ export default function MapComponent({
         onMove={(evt) => setViewState(evt.viewState)}
         onClick={handleMapClick}
         style={{ width, height }}
-        mapStyle={mapStyle}
+        mapStyle={currentMapStyle}
         cursor={enableLocationPicker ? "crosshair" : "grab"}
       >
         <MapMarkers
