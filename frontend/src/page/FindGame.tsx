@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import RadiusSelector from "@/common/filter/RadiusSelector";
 import ProtectedPageWrapper from "@/components/ui/page-wrapper";
+import DateFilter, { type DateFilterValue } from "@/common/filter/DateFilter";
 import { useAuth } from "@/hooks/useAuth";
 import { useFindActivity } from "@/hooks/useActivities";
 import { calculateDistance } from "@/lib/utils";
@@ -16,6 +17,7 @@ import { useEnrichedActivities } from "@/hooks/useEnrichedActivities";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import type { ActivityVenue } from "@/hooks/useEnrichedActivities";
 import { toast } from "sonner";
+import type { DateRange } from "react-day-picker";
 // Component to filter individual activity based on real-time player count
 function ActivityWithRealTimeFilter({
   activity,
@@ -65,6 +67,12 @@ export default function FindGames() {
   );
   const [isLoadingFilter, setIsLoadingFilter] = useState(false);
 
+  const [selectedDateFilter, setSelectedDateFilter] =
+    useState<DateFilterValue>("all");
+  const [customDateRange, setCustomDateRange] = useState<DateRange | undefined>(
+    undefined
+  );
+
   const queryClient = useQueryClient();
   const userLocation = useUserLocation();
   const [isEnrichingData, setIsEnrichingData] = useState(true);
@@ -84,24 +92,24 @@ export default function FindGames() {
 
   // Handle loading state for radius changes
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  
+
   useEffect(() => {
     setIsLoadingFilter(true);
-    
+
     if (loadingTimeoutRef.current) {
       clearTimeout(loadingTimeoutRef.current);
     }
-    
+
     loadingTimeoutRef.current = setTimeout(() => {
       setIsLoadingFilter(false);
     }, 500); // 500ms delay to simulate filtering
-    
+
     return () => {
       if (loadingTimeoutRef.current) {
         clearTimeout(loadingTimeoutRef.current);
       }
     };
-  }, [radius, selectedSportType]);
+  }, [radius, selectedSportType, selectedDateFilter, customDateRange]);
 
   useEffect(() => {
     updatePastActivitiesStatus()
@@ -113,13 +121,68 @@ export default function FindGames() {
       .catch((error) => console.error("Failed to update activities:", error));
   }, [queryClient]);
 
+  const matchesDateFilter = useCallback(
+    (activity: ActivityVenue) => {
+      if (selectedDateFilter === "all") return true;
+
+      const activityDate = new Date(activity.date);
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+
+      const resetTime = (date: Date) => {
+        const newDate = new Date(date);
+        newDate.setHours(0, 0, 0, 0);
+        return newDate;
+      };
+
+      const activityDateReset = resetTime(activityDate);
+      const todayReset = resetTime(today);
+      const tomorrowReset = resetTime(tomorrow);
+
+      switch (selectedDateFilter) {
+        case "today":
+          return activityDateReset.getTime() === todayReset.getTime();
+        case "tomorrow":
+          return activityDateReset.getTime() === tomorrowReset.getTime();
+        case "thisWeek": {
+          const weekStart = new Date(todayReset);
+          weekStart.setDate(todayReset.getDate() - todayReset.getDay());
+          const weekEnd = new Date(weekStart);
+          weekEnd.setDate(weekStart.getDate() + 6);
+          return activityDateReset >= weekStart && activityDateReset <= weekEnd;
+        }
+        case "custom":
+          if (customDateRange?.from) {
+            const fromDate = resetTime(customDateRange.from);
+            const toDate = customDateRange.to
+              ? resetTime(customDateRange.to)
+              : fromDate;
+            return activityDateReset >= fromDate && activityDateReset <= toDate;
+          }
+          return false;
+        default:
+          return true;
+      }
+    },
+    [selectedDateFilter, customDateRange]
+  );
+
   const filteredActivities = useMemo(() => {
     return activities.filter((activity) => {
+      // Date Filter
+      if (!matchesDateFilter(activity)) {
+        return false;
+      }
+
+      // Sport type Filter
       if (selectedSportType && selectedSportType !== "all") {
         if (activity.sportTypeDetails._id !== selectedSportType) {
           return false;
         }
       }
+
+      // Distance filter
       if (userLocation) {
         const distance = calculateDistance(
           userLocation.latitude,
@@ -129,6 +192,8 @@ export default function FindGames() {
         );
         if (distance > radius) return false;
       }
+
+      // Search query filter
       if (searchQuery) {
         return (
           activity.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -142,7 +207,14 @@ export default function FindGames() {
       }
       return true;
     });
-  }, [activities, selectedSportType, userLocation, radius, searchQuery]);
+  }, [
+    activities,
+    selectedSportType,
+    userLocation,
+    radius,
+    searchQuery,
+    matchesDateFilter,
+  ]);
 
   const markers = useMemo(() => {
     return filteredActivities.map((activity) => ({
@@ -156,17 +228,17 @@ export default function FindGames() {
   }, [filteredActivities, selectedActivityId]);
 
   const handleCardClick = useCallback(
-  (activityId: string, longitude: number, latitude: number) => {
-    setSelectedActivityId(null); // clear it temporarily
+    (activityId: string, longitude: number, latitude: number) => {
+      setSelectedActivityId(null);
 
       setTimeout(() => {
-        setSelectedActivityId(activityId); // re-set it to trigger popup
+        setSelectedActivityId(activityId);
         setMapViewState((prevState) => ({
           ...prevState,
           longitude,
           latitude,
         }));
-      }, 10); // short delay is enough
+      }, 10);
     },
     []
   );
@@ -195,6 +267,14 @@ export default function FindGames() {
     [user?._id, joinActivityMutation, clearProcessed]
   );
 
+  const handleDateFilterChange = (value: DateFilterValue) => {
+    setSelectedDateFilter(value);
+  };
+
+  const handleCustomDateChange = (dateRange: DateRange | undefined) => {
+    setCustomDateRange(dateRange);
+  };
+
 
   return (
     <ProtectedPageWrapper>
@@ -215,7 +295,11 @@ export default function FindGames() {
               />
             </div>
             <div className="flex items-center gap-4">
-              <RadiusSelector value={radius} onValueChange={setRadius} loading={isLoadingFilter} />
+              <RadiusSelector
+                value={radius}
+                onValueChange={setRadius}
+                loading={isLoadingFilter}
+              />
             </div>
             <div className="w-80">
               <Input
@@ -228,6 +312,13 @@ export default function FindGames() {
             </div>
           </div>
         </div>
+
+        <DateFilter
+          value={selectedDateFilter}
+          customDateRange={customDateRange}
+          onValueChange={handleDateFilterChange}
+          onCustomChange={handleCustomDateChange}
+        />
 
         <div className="flex flex-row gap-6">
           <div className="flex-1">
@@ -252,39 +343,43 @@ export default function FindGames() {
             <ScrollArea style={{ maxHeight: "calc(100vh - 250px)" }}>
               <div className="flex flex-col gap-4 pr-4">
                 {isLoading ? (
-                // Loading state
-                <div className="flex flex-col items-center justify-center py-8 space-y-2">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
-                  <p className="text-sm text-gray-500">Loading activities...</p>
-                </div>
-              ) : filteredActivities.length === 0 ? (
-              // Empty state
-                <div className="flex flex-col items-center justify-center py-8 space-y-2">
-                  <p className="text-sm text-gray-500">No activities found</p>
-                  <p className="text-xs text-gray-400">Try adjusting your filters</p>
-                </div>
-              ) : (
-                // Activities list
-                filteredActivities.map((activity) => (
-                  <ActivityWithRealTimeFilter
-                    key={activity._id}
-                    activity={activity}
-                    isSelected={activity._id === selectedActivityId}
-                    onCardClick={() =>
-                      handleCardClick(
-                        activity._id || "",
-                        activity.venueDetails.location.longitude,
-                        activity.venueDetails.location.latitude
-                    )
-                  }
-                  onJoin={(e) => handleJoin(e, activity._id!)}
-                />
-              ))
-            )}
+                  // Loading state
+                  <div className="flex flex-col items-center justify-center py-8 space-y-2">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                    <p className="text-sm text-gray-500">
+                      Loading activities...
+                    </p>
+                  </div>
+                ) : filteredActivities.length === 0 ? (
+                  // Empty state
+                  <div className="flex flex-col items-center justify-center py-8 space-y-2">
+                    <p className="text-sm text-gray-500">No activities found</p>
+                    <p className="text-xs text-gray-400">
+                      Try adjusting your filters
+                    </p>
+                  </div>
+                ) : (
+                  // Activities list
+                  filteredActivities.map((activity) => (
+                    <ActivityWithRealTimeFilter
+                      key={activity._id}
+                      activity={activity}
+                      isSelected={activity._id === selectedActivityId}
+                      onCardClick={() =>
+                        handleCardClick(
+                          activity._id || "",
+                          activity.venueDetails.location.longitude,
+                          activity.venueDetails.location.latitude
+                        )
+                      }
+                      onJoin={(e) => handleJoin(e, activity._id!)}
+                    />
+                  ))
+                )}
+              </div>
+            </ScrollArea>
           </div>
-        </ScrollArea>
-      </div>
-      </div>
+        </div>
       </div>
     </ProtectedPageWrapper>
   );
