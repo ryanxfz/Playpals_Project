@@ -275,7 +275,6 @@ export default function FindGames() {
     setCustomDateRange(dateRange);
   };
 
-
   return (
     <ProtectedPageWrapper>
       <div className="flex flex-col gap-4">
@@ -325,7 +324,7 @@ export default function FindGames() {
             <div
               className="w-full rounded-lg overflow-hidden border"
               style={{
-                height: "calc(100vh - 200px)",
+                height: "calc(100vh - 225px)",
               }}
             >
               <MapComponent
@@ -340,7 +339,7 @@ export default function FindGames() {
 
           <div className="w-80 flex flex-col">
             <h2 className="text-lg font-bold mb-4">Games Nearby</h2>
-            <ScrollArea style={{ maxHeight: "calc(100vh - 250px)" }}>
+            <ScrollArea style={{ maxHeight: "calc(100vh - 275px)" }}>
               <div className="flex flex-col gap-4 pr-4">
                 {isLoading ? (
                   // Loading state
